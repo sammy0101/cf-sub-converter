@@ -1,5 +1,5 @@
 # Complete Project Codebase
-Generated on: Sat Nov 28 17:31:53 UTC 2026
+Generated on: Sat Nov 28 17:40:37 UTC 2026
 
 ## File: Honk_Rules.DAE
 ````DAE
@@ -7584,6 +7584,7 @@ export interface ProxyNode {
   network?: string;
   wsPath?: string;
   wsHeaders?: Record<string, string>;
+  earlyDataLength?: number;
   grpcServiceName?: string;
   reality?: RealityConfig;
   obfs?: string;

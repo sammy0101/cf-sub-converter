@@ -49,6 +49,7 @@ export interface ProxyNode {
   network?: string;
   wsPath?: string;
   wsHeaders?: Record<string, string>;
+  earlyDataLength?: number;
   grpcServiceName?: string;
   reality?: RealityConfig;
   obfs?: string;

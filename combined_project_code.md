@@ -1,5 +1,5 @@
 # Complete Project Codebase
-Generated on: Sat Nov 28 17:41:09 UTC 2026
+Generated on: Sat Nov 28 17:42:13 UTC 2026
 
 ## File: Honk_Rules.DAE
 ````DAE
@@ -6521,11 +6521,13 @@ export function parseClashProxyItem(p: Record<string, unknown>, index: number): 
 
     let earlyDataLength: number | undefined = undefined;
     if (wsOpts?.['max-early-data']) {
-      earlyDataLength = parseInt(String(wsOpts['max-early-data']), 10);
+      const parsedEd = parseInt(String(wsOpts['max-early-data']), 10);
+      if (!isNaN(parsedEd) && parsedEd > 0) earlyDataLength = parsedEd;
     } else if (wsPath) {
       const edMatch = wsPath.match(/[?&]ed=([0-9]+)/);
       if (edMatch && edMatch[1]) {
-        earlyDataLength = parseInt(edMatch[1], 10);
+        const parsedEd = parseInt(edMatch[1], 10);
+        if (!isNaN(parsedEd) && parsedEd > 0) earlyDataLength = parsedEd;
       }
     }
 
@@ -6560,6 +6562,7 @@ export function parseClashProxyItem(p: Record<string, unknown>, index: number): 
       flow,
       wsPath,
       wsHeaders,
+      earlyDataLength,
       reality,
       xhttpPath,
       xhttpHost,
@@ -6668,6 +6671,19 @@ export function parseClashProxyItem(p: Record<string, unknown>, index: number): 
     const wsOpts = p['ws-opts'] as Record<string, unknown> | undefined;
     const wsPath = wsOpts?.path ? String(wsOpts.path) : undefined;
     const wsHeaders = wsOpts?.headers as Record<string, string> | undefined;
+    const cipher = p.cipher ? String(p.cipher) : 'auto';
+
+    let earlyDataLength: number | undefined = undefined;
+    if (wsOpts?.['max-early-data']) {
+      const parsedEd = parseInt(String(wsOpts['max-early-data']), 10);
+      if (!isNaN(parsedEd) && parsedEd > 0) earlyDataLength = parsedEd;
+    } else if (wsPath) {
+      const edMatch = wsPath.match(/[?&]ed=([0-9]+)/);
+      if (edMatch && edMatch[1]) {
+        const parsedEd = parseInt(edMatch[1], 10);
+        if (!isNaN(parsedEd) && parsedEd > 0) earlyDataLength = parsedEd;
+      }
+    }
 
     const node: ProxyNode = {
       type: 'vmess',
@@ -6675,11 +6691,13 @@ export function parseClashProxyItem(p: Record<string, unknown>, index: number): 
       server,
       port,
       uuid,
+      cipher,
       tls,
       sni,
       network,
       wsPath,
       wsHeaders,
+      earlyDataLength,
       udp: p.udp !== undefined ? Boolean(p.udp) : true,
       clashObj: { ...p, network }
     };
@@ -6689,14 +6707,19 @@ export function parseClashProxyItem(p: Record<string, unknown>, index: number): 
       server,
       server_port: port,
       uuid,
-      security: 'auto',
+      security: cipher,
       packet_encoding: 'xudp'
     };
     if (tls) {
       sb.tls = { enabled: true, server_name: sni, insecure: p['skip-cert-verify'] ? Boolean(p['skip-cert-verify']) : false };
     }
     if (network === 'ws') {
-      sb.transport = { type: 'ws', path: wsPath || '/', headers: wsHeaders };
+      const wsTransport: Record<string, unknown> = { type: 'ws', path: wsPath || '/', headers: wsHeaders };
+      if (earlyDataLength) {
+        wsTransport.max_early_data = earlyDataLength;
+        wsTransport.early_data_header_name = 'Sec-WebSocket-Protocol';
+      }
+      sb.transport = wsTransport;
     }
     node.singboxObj = sb;
     return node;

@@ -50,10 +50,14 @@ export async function toSingBoxWithTemplate(
       for (const [domain, dohUrl] of dohMap.entries()) {
         let serverHost = dohUrl;
         let serverPath = '/dns-query';
+        let serverPort: number | undefined = undefined;
         try {
           const u = new URL(dohUrl);
           serverHost = u.hostname;
-          serverPath = u.pathname || '/dns-query';
+          serverPath = `${u.pathname || '/dns-query'}${u.search}`;
+          if (u.port) {
+            serverPort = parseInt(u.port, 10) || undefined;
+          }
         } catch {}
 
         const tag = `ech-doh-${domain.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
@@ -64,6 +68,9 @@ export async function toSingBoxWithTemplate(
             server: serverHost,
             domain_resolver: 'system-dns'
           };
+          if (serverPort) {
+            dnsServerObj.server_port = serverPort;
+          }
           if (serverPath && serverPath !== '/') {
             dnsServerObj.path = serverPath;
           }
@@ -72,7 +79,7 @@ export async function toSingBoxWithTemplate(
 
         const alreadyExists = config.dns.rules.some((r: Record<string, unknown>) => {
           const doms = r.domain as string[] | undefined;
-          return Array.isArray(doms) && doms.includes(domain);
+          return Array.isArray(doms) && doms.includes(domain) && r.server === tag;
         });
 
         if (!alreadyExists) {

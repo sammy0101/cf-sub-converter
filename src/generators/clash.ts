@@ -59,10 +59,24 @@ export async function toClashWithTemplate(
       dnsObj['nameserver-policy'] = {};
     }
     const policy = dnsObj['nameserver-policy'] as Record<string, string[]>;
+
+    const hasProxyServerNs =
+      Array.isArray(dnsObj['proxy-server-nameserver']) && dnsObj['proxy-server-nameserver'].length > 0;
+    if (
+      hasProxyServerNs &&
+      (!dnsObj['proxy-server-nameserver-policy'] || typeof dnsObj['proxy-server-nameserver-policy'] !== 'object')
+    ) {
+      dnsObj['proxy-server-nameserver-policy'] = {};
+    }
+    const proxyPolicy = dnsObj['proxy-server-nameserver-policy'] as Record<string, string[]> | undefined;
+
     for (const n of nodesWithCustomDoh) {
       const domain = n.echQueryServerName || n.sni || n.server;
       if (domain && !isIpAddress(domain)) {
         policy[domain] = [n.echDoh!];
+        if (proxyPolicy) {
+          proxyPolicy[domain] = [n.echDoh!];
+        }
       }
     }
   }

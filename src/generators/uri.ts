@@ -6,6 +6,14 @@ function formatHost(host: string): string {
   return host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
 }
 
+function buildWsPathWithEarlyData(wsPath: string | undefined, earlyDataLength: number | undefined): string {
+  const basePath = wsPath || '/';
+  if (!earlyDataLength || earlyDataLength <= 0) return basePath;
+  if (/[?&]ed=[0-9]+/i.test(basePath)) return basePath;
+  const sep = basePath.includes('?') ? '&' : '?';
+  return `${basePath}${sep}ed=${earlyDataLength}`;
+}
+
 export function toRawLinks(nodes: ProxyNode[]): string {
   const links = nodes
     .map(node => {
@@ -18,18 +26,21 @@ export function toRawLinks(nodes: ProxyNode[]): string {
           params.set('security', node.reality ? 'reality' : node.tls ? 'tls' : 'none');
           params.set('type', node.network || 'tcp');
           if (node.flow) params.set('flow', node.flow);
-          if (node.sni) params.set('sni', node.sni);
-          if (node.fingerprint) params.set('fp', node.fingerprint);
-          if (node.alpn && node.alpn.length > 0) params.set('alpn', node.alpn.join(','));
-          if (node.ech) {
-            if (node.echDoh && node.echQueryServerName) {
-              params.set('ech', `${node.echQueryServerName}+${node.echDoh}`);
-            } else if (node.echDoh) {
-              params.set('ech', node.echDoh);
-            } else if (node.echQueryServerName) {
-              params.set('ech', node.echQueryServerName);
-            } else {
-              params.set('ech', '1');
+          if (node.tls || node.reality) {
+            if (node.sni) params.set('sni', node.sni);
+            if (node.fingerprint) params.set('fp', node.fingerprint);
+            if (node.alpn && node.alpn.length > 0) params.set('alpn', node.alpn.join(','));
+            if (node.skipCertVerify) params.set('allowInsecure', '1');
+            if (node.ech) {
+              if (node.echDoh && node.echQueryServerName) {
+                params.set('ech', `${node.echQueryServerName}+${node.echDoh}`);
+              } else if (node.echDoh) {
+                params.set('ech', node.echDoh);
+              } else if (node.echQueryServerName) {
+                params.set('ech', node.echQueryServerName);
+              } else {
+                params.set('ech', '1');
+              }
             }
           }
           if (node.reality) {
@@ -38,7 +49,7 @@ export function toRawLinks(nodes: ProxyNode[]): string {
             if (node.reality.spiderX) params.set('spx', node.reality.spiderX);
           }
           if (node.network === 'ws') {
-            if (node.wsPath) params.set('path', node.wsPath);
+            params.set('path', buildWsPathWithEarlyData(node.wsPath, node.earlyDataLength));
             if (node.wsHeaders?.Host) params.set('host', node.wsHeaders.Host);
           }
           if (node.network === 'xhttp' || node.network === 'splithttp') {
@@ -62,6 +73,10 @@ export function toRawLinks(nodes: ProxyNode[]): string {
           return `hysteria2://${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
         }
         if (node.type === 'vmess') {
+          const vmessPath =
+            node.network === 'ws'
+              ? buildWsPathWithEarlyData(node.wsPath, node.earlyDataLength)
+              : node.wsPath || '';
           const vmessObj = {
             v: '2',
             ps: node.name,
@@ -69,11 +84,11 @@ export function toRawLinks(nodes: ProxyNode[]): string {
             port: node.port,
             id: node.uuid,
             aid: (node.clashObj as Record<string, unknown>)?.alterId || 0,
-            scy: 'auto',
+            scy: node.cipher || 'auto',
             net: node.network,
             type: 'none',
             host: node.wsHeaders?.Host || '',
-            path: node.wsPath || '',
+            path: vmessPath,
             tls: node.tls ? 'tls' : '',
             sni: node.sni || ''
           };

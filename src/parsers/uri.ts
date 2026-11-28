@@ -197,7 +197,10 @@ export function parseVless(urlStr: string): ProxyNode {
   let earlyDataLength: number | undefined = undefined;
   const edMatch = rawPath.match(/[?&]ed=([0-9]+)/) || (params.get('ed') ? [null, params.get('ed')] : null);
   if (edMatch && edMatch[1]) {
-    earlyDataLength = parseInt(edMatch[1], 10);
+    const parsedEd = parseInt(edMatch[1], 10);
+    if (!isNaN(parsedEd) && parsedEd > 0) {
+      earlyDataLength = parsedEd;
+    }
   }
 
   const cleanPath = stripEarlyDataParam(rawPath);
@@ -223,6 +226,7 @@ export function parseVless(urlStr: string): ProxyNode {
     tls: isTls,
     flow: params.get('flow') || undefined,
     network: netType,
+    earlyDataLength,
     grpcServiceName,
     sni: sniHost,
     alpn: customAlpn,
@@ -587,11 +591,15 @@ export function parseVmess(vmessUrl: string): ProxyNode {
   let earlyDataLength: number | undefined = undefined;
   const edMatch = rawPath.match(/[?&]ed=([0-9]+)/);
   if (edMatch && edMatch[1]) {
-    earlyDataLength = parseInt(edMatch[1], 10);
+    const parsedEd = parseInt(edMatch[1], 10);
+    if (!isNaN(parsedEd) && parsedEd > 0) {
+      earlyDataLength = parsedEd;
+    }
   }
   const cleanPath = stripEarlyDataParam(rawPath);
 
   const isTls = config.tls === 'tls';
+  const cipher = config.scy || 'auto';
 
   const node: ProxyNode = {
     type: 'vmess',
@@ -599,12 +607,13 @@ export function parseVmess(vmessUrl: string): ProxyNode {
     server: config.add,
     port: parseInt(String(config.port || ''), 10) || (isTls ? 443 : 80),
     uuid: config.id,
-    cipher: 'auto',
+    cipher,
     tls: isTls,
     sni: config.sni || config.host,
     network: netType,
-    wsPath: cleanPath,
+    wsPath: netType === 'ws' ? cleanPath : undefined,
     wsHeaders: config.host ? { Host: config.host } : undefined,
+    earlyDataLength,
     skipCertVerify: true
   };
 
@@ -614,7 +623,7 @@ export function parseVmess(vmessUrl: string): ProxyNode {
     server: node.server,
     server_port: node.port,
     uuid: node.uuid,
-    security: 'auto',
+    security: cipher,
     packet_encoding: 'xudp'
   };
 
@@ -642,7 +651,7 @@ export function parseVmess(vmessUrl: string): ProxyNode {
     port: node.port,
     uuid: node.uuid,
     alterId: parseInt(String(config.aid || 0), 10) || 0,
-    cipher: config.scy || 'auto',
+    cipher,
     udp: true,
     tls: node.tls,
     servername: node.sni || config.host || node.server,

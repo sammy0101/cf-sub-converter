@@ -60,7 +60,7 @@ export function isIpAddress(str: string): boolean {
   return /^(\d{1,3}\.){3}\d{1,3}$/.test(str) || str.includes(':');
 }
 
-// 嚴格依據輸入解析 ECH，不腦補任何預設網域
+// 嚴格依據輸入解析 ECH，並相容 URLSearchParams 將未編碼 + 轉為空白的情況
 export function parseEchInfo(val: string | null | undefined): EchInfo {
   if (!val) return { enabled: false };
   const raw = val.trim();
@@ -74,13 +74,20 @@ export function parseEchInfo(val: string | null | undefined): EchInfo {
     return { enabled: true };
   }
 
-  // 2. 格式: domain+doh (例如: custom-domain.com+https://1.1.1.1/dns-query)
-  if (raw.includes('+')) {
-    const parts = raw.split('+');
+  // 還原 EdgeTunnel 等生成器未將分隔符 + 編碼為 %2B 時，被 URLSearchParams 轉成空白的情況
+  const normalized = raw.replace(/\s+(?=https?:\/\/)/i, '+');
+
+  // 2. 格式: domain+doh (例如: cloudflare-ech.com+https://example.com/custom-path)
+  if (normalized.includes('+')) {
+    const parts = normalized.split('+');
     const domainPart = parts[0]?.trim();
     const dohPart = parts.slice(1).join('+').trim();
     const validDoh = /^https?:\/\//i.test(dohPart) ? dohPart : undefined;
-    const validDomain = domainPart && !isIpAddress(domainPart) ? domainPart : undefined;
+    const isSwitchToken = domainPart ? ['1', 'true'].includes(domainPart.toLowerCase()) : false;
+    const validDomain =
+      domainPart && !isSwitchToken && !isIpAddress(domainPart) && !/\s/.test(domainPart)
+        ? domainPart
+        : undefined;
     return {
       enabled: true,
       domain: validDomain,
@@ -89,18 +96,18 @@ export function parseEchInfo(val: string | null | undefined): EchInfo {
   }
 
   // 3. 只有以 https:// 或 http:// 開頭，才認定為 DoH
-  if (/^https?:\/\//i.test(raw)) {
+  if (/^https?:\/\//i.test(normalized)) {
     return {
       enabled: true,
-      doh: raw
+      doh: normalized
     };
   }
 
   // 4. 其餘普通字串且非 IP，視為使用者明確輸入的自訂 ECH 查詢網域名稱
-  if (!isIpAddress(raw)) {
+  if (!isIpAddress(normalized) && !/\s/.test(normalized)) {
     return {
       enabled: true,
-      domain: raw
+      domain: normalized
     };
   }
 

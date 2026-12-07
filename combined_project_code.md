@@ -1,5 +1,346 @@
 # Complete Project Codebase
-Generated on: Sat Nov 28 17:42:46 UTC 2026
+Generated on: Mon Dec  7 13:15:44 UTC 2026
+
+## File: Clash_Rules.YAML
+````YAML
+port: 7890
+socks-port: 7891
+mixed-port: 7893
+redir-port: 7892
+tproxy-port: 7895
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: info
+ipv6: false
+external-controller: 0.0.0.0:9090
+tcp-concurrent: true
+unified-delay: true
+
+fast-open: false
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  override-destination: true
+  sniff:
+    QUIC:
+      ports: [443]
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80, 8080, 8880]
+      override-destination: true
+  force-domain:
+    - "+.netflix.com"
+    - "+.nflxvideo.net"
+    - "+.amazonaws.com"
+    - "+.media.dssott.com"
+  skip-domain:
+    - "+.apple.com"
+    - "Mijia Cloud"
+    - "dlg.io.mi.com"
+    - "+.oray.com"
+    - "+.sunlogin.net"
+    - "+.push.apple.com"
+  parse-pure-ip: true
+  force-dns-mapping: true
+
+dns:
+  enable: true
+  ipv6: false
+  listen: 0.0.0.0:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  respect-rules: true
+  fake-ip-filter:
+    # 1. 本地局域網與保留頂級域
+    - '*.lan'
+    - '*.localdomain'
+    - '*.example'
+    - '*.invalid'
+    - '*.localhost'
+    - '*.test'
+    - '*.local'
+    - '*.home.arpa'
+    # 2. 網絡連通性測試 (NCSI / 門戶認證)
+    - '*.msftconnecttest.com'
+    - '*.msftncsi.com'
+    - 'msftconnecttest.com'
+    - 'msftncsi.com'
+    - 'captive.apple.com'
+    - 'connectivitycheck.gstatic.com'
+    - 'connectivitycheck.platform.hicloud.com'
+    - 'detectportal.firefox.com'
+    - '+.market.xiaomi.com'
+    # 3. NTP 時間同步服務
+    - 'time.*.com'
+    - 'time.*.gov'
+    - 'time.*.edu.cn'
+    - 'time.*.apple.com'
+    - 'time.apple.com'
+    - 'time-ios.apple.com'
+    - 'ntp.*.com'
+    - '+.pool.ntp.org'
+    # 4. 主機遊戲聯機與 STUN NAT 穿透
+    - 'stun.*.*'
+    - 'stun.*.*.*'
+    - '+.stun.*.*'
+    - '+.stun.*.*.*'
+    - '*.srv.nintendo.net'
+    - '*.stun.playstation.net'
+    - '+.playstation.net'
+    - '+.playstation.com'
+    - '+.sonyentertainmentnetwork.com'
+    - 'xbox.*.microsoft.com'
+    - '*.xboxlive.com'
+    - '*.battlenet.com.cn'
+    - '*.wotblitz.cn'
+    - '*.wggames.cn'
+    - '*.wowsblitz.cn'
+    # 5. Aethersailor 專屬推薦：Google Play 商店更新防轉圈
+    - '+.services.googleapis.cn'
+    - '+.googleapis.cn'
+    - '+.xn--ngstr-lra8j.com'
+    - 'clientservices.googleapis.com'
+    # 6. 規則集直連 (國內域名與私有網段返回真實 IP)
+    - 'rule-set:cn'
+    - 'rule-set:private'
+    - 'rule-set:apple'
+
+  default-nameserver:
+    - system
+    - 119.29.29.29
+    - 223.5.5.5
+    - 1.1.1.1
+    - 8.8.8.8
+
+  direct-nameserver:
+    - system
+
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+    - https://1.1.1.1/dns-query
+
+  nameserver-policy:
+    "rule-set:private":
+      - system
+    "rule-set:cn":
+      - system
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+    "rule-set:apple":
+      - system
+
+  nameserver:
+    - https://8.8.8.8/dns-query
+    - https://1.1.1.1/dns-query
+
+proxies:
+
+proxy-groups:
+  - name: 🚀 節點選擇
+    type: select
+    proxies:
+      - ⚡ 自動選擇
+      - DIRECT
+
+  - name: ⚡ 自動選擇
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    proxies:
+
+  - name: 💬 AI 服務
+    type: select
+    proxies:
+      - ⚡ 自動選擇
+      - 🚀 節點選擇
+
+  - name: 🍎 蘋果服務
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 節點選擇
+
+  - name: Ⓜ️ 微軟服務
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 節點選擇
+
+  - name: 🎮 遊戲平台
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 節點選擇
+
+  - name: 🌐 非中國
+    type: select
+    proxies:
+      - 🚀 節點選擇
+      - DIRECT
+
+  - name: 🇨🇳 國內服務
+    type: select
+    proxies:
+      - DIRECT
+      - 🚀 節點選擇
+
+  - name: 🏠 私有網絡
+    type: select
+    proxies:
+      - DIRECT
+
+  - name: 🐟 漏網之魚
+    type: select
+    proxies:
+      - 🚀 節點選擇
+      - DIRECT
+
+  - name: 🛑 廣告攔截
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+rule-providers:
+  my-ai:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/sammy0101/myself/refs/heads/main/geosite_ai_hk_proxy.mrs"
+    path: ./ruleset/my-ai.mrs
+    interval: 86400
+
+  category-ads-all:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs"
+    path: ./ruleset/category-ads-all.mrs
+    interval: 86400
+
+  private:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"
+    path: ./ruleset/private.mrs
+    interval: 86400
+
+  private-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs"
+    path: ./ruleset/private-ip.mrs
+    interval: 86400
+
+  microsoft:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"
+    path: ./ruleset/microsoft.mrs
+    interval: 86400
+
+  steam:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs"
+    path: ./ruleset/steam.mrs
+    interval: 86400
+
+  epicgames:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/epicgames.mrs"
+    path: ./ruleset/epicgames.mrs
+    interval: 86400
+
+  ea:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ea.mrs"
+    path: ./ruleset/ea.mrs
+    interval: 86400
+
+  ubisoft:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ubisoft.mrs"
+    path: ./ruleset/ubisoft.mrs
+    interval: 86400
+
+  blizzard:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/blizzard.mrs"
+    path: ./ruleset/blizzard.mrs
+    interval: 86400
+
+  apple:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"
+    path: ./ruleset/apple.mrs
+    interval: 86400
+
+  geolocation-non-cn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs"
+    path: ./ruleset/geolocation-non-cn.mrs
+    interval: 86400
+
+  cn:
+    type: http
+    behavior: domain
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
+    path: ./ruleset/cn.mrs
+    interval: 86400
+
+  cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"
+    path: ./ruleset/cn-ip.mrs
+    interval: 86400
+
+rules:
+  - RULE-SET,category-ads-all,🛑 廣告攔截
+  - RULE-SET,private,🏠 私有網絡
+  - RULE-SET,private-ip,🏠 私有網絡,no-resolve
+  - RULE-SET,my-ai,💬 AI 服務
+  - RULE-SET,microsoft,Ⓜ️ 微軟服務
+  - RULE-SET,steam,🎮 遊戲平台
+  - RULE-SET,epicgames,🎮 遊戲平台
+  - RULE-SET,ea,🎮 遊戲平台
+  - RULE-SET,ubisoft,🎮 遊戲平台
+  - RULE-SET,blizzard,🎮 遊戲平台
+  - RULE-SET,apple,🍎 蘋果服務
+  - RULE-SET,geolocation-non-cn,🌐 非中國
+  - RULE-SET,cn,🇨🇳 國內服務
+  - RULE-SET,cn-ip,🇨🇳 國內服務,no-resolve
+  - MATCH,🐟 漏網之魚
+
+````
 
 ## File: .github/workflows/deploy.yml
 ````yml
@@ -123,3258 +464,6 @@ jobs:
 
 ````
 
-## File: wrangler.toml
-````toml
-name = "my-sub-converter"
-main = "src/index.ts"
-compatibility_date = "2024-04-01"
-
-[placement]
-mode = "smart"
-
-[[kv_namespaces]]
-binding = "SUB_CACHE"
-id = "KV_ID_PLACEHOLDER"
-
-[vars]
-# 💥 私密管理密碼（選填）：設定後將保護「已儲存的配置」管理區域，避免他人檢視或竄改
-# PAGE_PASSWORD = "your_secret_password"
-
-````
-
-## File: Honk_Rules.DAE
-````DAE
-# ==============================================================================
-# OpenWrt Honk-Core / DAE 完整設定檔 (由 CF Sub Converter 動態產生，適配 Honk 最新規範)
-# 儲存路徑: /etc/honk/config.dae
-# 可在 GitHub 倉庫直接修改此檔案，客戶端拉取時即時生效！
-# ==============================================================================
-
-global {
-    # 綁定外網介面 (預設 auto 自動偵測。若為 PPPoE 撥接上網，可能需手動改為 pppoe-wan)
-    wan_interface: auto
-    # 綁定內網介面 (請務必確認你的路由器 LAN 網卡名稱，預設為 br-lan。多網卡可用逗號隔開)
-    lan_interface: br-lan
-
-    dial_mode: domain
-    allow_insecure: false
-    auto_config_kernel_parameter: true
-    data_dir: '/etc/honk'
-    log_level: info
-    log_file: ''
-
-    tcp_check_url: 'https://www.gstatic.com/generate_204'
-    tcp_check_http_method: HEAD
-    # 個別獨立加上引號，並採用 Google Public DNS 官方正確域名 dns.google:53
-    udp_check_dns: 'dns.google:53', '8.8.8.8', '2001:4860:4860::8888'
-    check_interval: 300s
-    check_tolerance: 50ms
-
-    # 基礎引導 DNS (用於節點與訂閱連結的初始解析)
-    bootstrap_resolver: '1.1.1.1:53'
-
-    # 【Honk 最新特性】保存成功獲取的訂閱正文到運行目錄，重啟或斷網時可離線恢復節點
-    store_subscribe: true
-
-    # 【Honk 最新特性】持有有歧義 LAN 轉發 UDP 首包，徹底消除遊戲或 UDP 連線首包丟失
-    nfqueue_enable: true
-
-    # 【Honk 最新特性】預熱與撥號預算：大訂閱基線關閉額外 UDP/TCP 預熱，保護路由器記憶體
-    udp_warm_node_count: 0
-    preconnect_node_count: 0
-}
-
-# ==============================================================================
-# 原生 Web API 與 Doona Web UI (內網瀏覽 http://<路由器IP>:9527)
-# ==============================================================================
-experimental {
-    native_api {
-        enabled: true
-        # Doona 面板監聽位址 (0.0.0.0 代表允許內網所有設備透過路由器 IP 訪問)
-        listen: '0.0.0.0:9527'
-        password_auth: true
-        config_write: true
-        ui: 'embedded'
-    }
-    cache_file {
-        enabled: true
-        store_dns: true
-    }
-}
-
-# ==============================================================================
-# 訂閱配置 (直連下載，每 12 小時自動更新)
-# ==============================================================================
-subscription {
-    {{SUB_TAG}}: '{{SUB_URL}}' {
-        route: direct
-        # 訂閱自動更新間隔 (43200 秒 = 12 小時，可自行更改)
-        interval: 43200s
-    }
-}
-
-# ==============================================================================
-# 策略分流群組 (Group)
-# 全面採用 Honk 主打的 policy: score 自適應綜合評分策略
-# ==============================================================================
-group {
-    # AI 服務
-    AI {
-        policy: score
-    }
-
-    # 微軟服務
-    Microsoft {
-        policy: score
-    }
-
-    # 遊戲平台
-    Game {
-        policy: score
-    }
-
-    # 蘋果服務
-    Apple {
-        policy: score
-    }
-
-    # 國外主流網站 (非中國)
-    Global {
-        policy: score
-    }
-
-    # 漏網之魚 (預設兜底)
-    Fallback {
-        policy: score
-    }
-}
-
-# ==============================================================================
-# DNS 智慧解析 (localdns 走本機 dnsmasq，即 OpenWrt 原生 system DNS)
-# ==============================================================================
-dns {
-    # 向上游攜帶 ECS (客戶端近似網段)，改善國內 CDN 解析在地性
-    client_subnet: auto
-
-    upstream {
-        googledns: 'tcp+udp://8.8.8.8:53'
-        googledoh: 'https://8.8.8.8/dns-query'
-        cfdns: 'tcp+udp://1.1.1.1:53'
-        cfdoh: 'https://1.1.1.1/dns-query'
-        localdns: 'udp://127.0.0.1:53'
-    }
-    routing {
-        request {
-            # 拒絕 HTTPS 記錄查詢，防止客戶端因 ECH 握手異常中斷
-            qtype(https) -> reject
-            qname(geosite:category-ads-all) -> reject
-            qname(geosite:cn) -> localdns
-            fallback: googledoh
-        }
-        response {
-            # 漏網國內網域挽救：若海外 DoH 回傳中國大陸 IP，退回 localdns 重新解析以獲得最優 CDN
-            upstream(googledoh) && ip(geoip:cn) -> localdns
-            upstream(cfdoh) && ip(geoip:cn) -> localdns
-            fallback: accept
-        }
-    }
-}
-
-# ==============================================================================
-# eBPF 流量路由規則
-# ==============================================================================
-routing {
-    # 核心系統服務與 DNS 直連，防回環加固
-    pname(dnsmasq, systemd-resolved) && l4proto(udp) && dport(53) -> direct(must)
-    pname(NetworkManager, systemd-networkd, systemd-resolved, dhcpcd) -> direct
-    pname(sing-box, mihomo, frpc, einat) -> direct(must)
-
-    dip(224.0.0.0/3, 'ff00::/8') -> direct
-
-    # 1. 🏠 私有網絡 (旁路由環境採用純 direct，保留 eBPF 狀態追蹤)
-    dip(geoip:private) -> direct
-
-    # 2. 🛑 廣告攔截
-    domain(geosite:category-ads-all) -> block
-
-    # 3. 💬 AI 服務 (動態注入目標為 AI 組)
-    {{AI_RULES}}
-
-    # 4. Ⓜ️ 微軟服務
-    domain(geosite:microsoft) -> Microsoft
-
-    # 5. 🎮 遊戲平台
-    domain(geosite:steam, geosite:epicgames, geosite:ea, geosite:ubisoft, geosite:blizzard) -> Game
-
-    # 6. 🍎 蘋果服務
-    domain(geosite:apple) -> Apple
-
-    # 7. 🌐 非中國 (國外網站)
-    domain(geosite:geolocation-!cn) -> Global
-
-    # 8. 🇨🇳 國內服務 (中國國內網域與 IP 全部直連)
-    domain(geosite:cn) -> direct
-    dip(geoip:cn) -> direct
-
-    # 9. 🐟 漏網之魚 (最終兜底)
-    fallback: Fallback
-}
-
-````
-
-## File: src/services/auth.ts
-````ts
-// src/services/auth.ts
-import { Env } from '../types';
-import { timingSafeEqualStr } from '../utils';
-
-export function hasPasswordConfigured(env: Env): boolean {
-  return Boolean(env.PAGE_PASSWORD && env.PAGE_PASSWORD.trim() !== '');
-}
-
-export function checkAuth(request: Request, env: Env): boolean {
-  if (!hasPasswordConfigured(env)) {
-    return true;
-  }
-  const clientPwd = request.headers.get('X-Password') || '';
-  return timingSafeEqualStr(clientPwd, env.PAGE_PASSWORD!.trim());
-}
-
-````
-
-## File: src/services/audit.ts
-````ts
-// src/services/audit.ts
-import { Env, OperationLogAction, OperationLogEntry } from '../types';
-import { sendTgNotification } from './telegram';
-
-export const LOGS_KEY = 'operation_logs';
-export const MAX_LOGS = 200;
-
-interface CfProperties {
-  country?: string;
-  city?: string;
-  asn?: number;
-  asOrganization?: string;
-}
-
-export function formatUtc8Time(date = new Date()): string {
-  const utc8 = new Date(date.getTime() + 8 * 60 * 60 * 1000);
-  const y = utc8.getUTCFullYear();
-  const m = String(utc8.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(utc8.getUTCDate()).padStart(2, '0');
-  const hh = String(utc8.getUTCHours()).padStart(2, '0');
-  const mm = String(utc8.getUTCMinutes()).padStart(2, '0');
-  const ss = String(utc8.getUTCSeconds()).padStart(2, '0');
-  return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
-}
-
-export function sanitizeLogUrl(rawUrl: string): string {
-  try {
-    const u = new URL(rawUrl);
-    const urlVal = u.searchParams.get('url');
-    if (urlVal && urlVal.length > 48) {
-      u.searchParams.set('url', urlVal.slice(0, 48) + '...');
-    }
-    const tokenVal = u.searchParams.get('token');
-    if (tokenVal) {
-      const masked = tokenVal.length > 8 ? `${tokenVal.slice(0, 3)}***${tokenVal.slice(-3)}` : '***';
-      u.searchParams.set('token', masked);
-    }
-    const result = u.toString().replace(/%2A/g, '*');
-    return result.length > 160 ? result.slice(0, 157) + '...' : result;
-  } catch {
-    return rawUrl.length > 160 ? rawUrl.slice(0, 157) + '...' : rawUrl;
-  }
-}
-
-export function getClientMeta(request: Request): { ip: string; region: string; asn: string; ua: string } {
-  const ip =
-    request.headers.get('CF-Connecting-IP') ||
-    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
-    'Unknown';
-  const cf = (request as unknown as { cf?: CfProperties }).cf;
-  const country = cf?.country ? String(cf.country) : '';
-  const city = cf?.city ? String(cf.city) : '';
-  const region = [country, city].filter(Boolean).join(' ') || 'Unknown';
-  const asnNum = cf?.asn ? `AS${cf.asn}` : '';
-  const asOrg = cf?.asOrganization ? String(cf.asOrganization) : '';
-  const asn = [asnNum, asOrg].filter(Boolean).join(' ') || 'Unknown';
-  const rawUa = request.headers.get('User-Agent') || 'Unknown';
-  const ua = rawUa.length > 150 ? rawUa.slice(0, 147) + '...' : rawUa;
-  return { ip, region, asn, ua };
-}
-
-export async function appendOperationLog(
-  request: Request,
-  env: Env,
-  action: OperationLogAction,
-  ctxForTg?: ExecutionContext
-): Promise<void> {
-  if (!env.SUB_CACHE) return;
-  try {
-    const meta = getClientMeta(request);
-    const entry: OperationLogEntry = {
-      time: formatUtc8Time(),
-      ip: meta.ip,
-      region: meta.region,
-      asn: meta.asn,
-      action,
-      url: sanitizeLogUrl(request.url),
-      ua: meta.ua
-    };
-    const raw = await env.SUB_CACHE.get(LOGS_KEY);
-    let logs: OperationLogEntry[] = [];
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        logs = parsed as OperationLogEntry[];
-      }
-    }
-    logs.unshift(entry);
-    if (logs.length > MAX_LOGS) {
-      logs.length = MAX_LOGS;
-    }
-    await env.SUB_CACHE.put(LOGS_KEY, JSON.stringify(logs));
-
-    if (ctxForTg && typeof ctxForTg.waitUntil === 'function') {
-      ctxForTg.waitUntil(sendTgNotification(env, entry));
-    } else {
-      await sendTgNotification(env, entry);
-    }
-  } catch {}
-}
-
-export function scheduleLog(
-  request: Request,
-  env: Env,
-  ctx: ExecutionContext | undefined,
-  action: OperationLogAction
-): void {
-  const task = appendOperationLog(request, env, action);
-  if (ctx && typeof ctx.waitUntil === 'function') {
-    ctx.waitUntil(task);
-  } else {
-    void task;
-  }
-}
-
-````
-
-## File: src/services/node-loader.ts
-````ts
-// src/services/node-loader.ts
-import { ProxyNode } from '../types';
-import { parseContent } from '../parsers';
-import { deduplicateNodeNames, groupNodesByFlag } from '../utils';
-import { fetchWithTimeout } from '../generators/common';
-
-export interface TrafficInfo {
-  totalUpload: number;
-  totalDownload: number;
-  totalTotal: number;
-  minExpire: number;
-  hasTrafficInfo: boolean;
-}
-
-export interface LoadNodesResult {
-  nodes: ProxyNode[];
-  errors: string[];
-  traffic: TrafficInfo;
-}
-
-interface UpstreamFetchOutcome {
-  parsed: ProxyNode[];
-  hasInfo: boolean;
-  upload: number;
-  download: number;
-  total: number;
-  expire: number;
-  error?: string;
-}
-
-function parseUserInfoHeader(userInfo: string | null): {
-  hasInfo: boolean;
-  upload: number;
-  download: number;
-  total: number;
-  expire: number;
-} {
-  if (!userInfo) {
-    return { hasInfo: false, upload: 0, download: 0, total: 0, expire: 0 };
-  }
-  const uploadMatch = userInfo.match(/upload=(\d+)/i);
-  const downloadMatch = userInfo.match(/download=(\d+)/i);
-  const totalMatch = userInfo.match(/total=(\d+)/i);
-  const expireMatch = userInfo.match(/expire=(\d+)/i);
-
-  return {
-    hasInfo: true,
-    upload: uploadMatch ? parseInt(uploadMatch[1], 10) : 0,
-    download: downloadMatch ? parseInt(downloadMatch[1], 10) : 0,
-    total: totalMatch ? parseInt(totalMatch[1], 10) : 0,
-    expire: expireMatch ? parseInt(expireMatch[1], 10) : 0
-  };
-}
-
-async function fetchUpstreamDirect(upstreamUrl: string): Promise<UpstreamFetchOutcome> {
-  const userAgents = ['v2rayNG/1.8.5', 'clash.meta'];
-  let lastError = '無法獲取上游訂閱內容';
-
-  for (let attempt = 0; attempt < userAgents.length; attempt++) {
-    try {
-      const separator = upstreamUrl.includes('?') ? '&' : '?';
-      const fetchUrl = `${upstreamUrl}${separator}t=${Date.now()}`;
-      const resp = await fetchWithTimeout(
-        fetchUrl,
-        { headers: { 'User-Agent': userAgents[attempt], Accept: '*/*' } },
-        9000
-      );
-
-      if (!resp.ok) {
-        lastError = `HTTP ${resp.status}`;
-      } else {
-        const text = await resp.text();
-        if (!text || text.trim().startsWith('<')) {
-          lastError = '上游回傳空白或 HTML 頁面';
-        } else {
-          const parsed = await parseContent(text);
-          if (parsed.length > 0) {
-            const info = parseUserInfoHeader(resp.headers.get('subscription-userinfo'));
-            return { parsed, ...info };
-          }
-          lastError = '未解析到任何有效節點';
-        }
-      }
-    } catch (err: unknown) {
-      lastError = err instanceof Error ? err.message : String(err);
-    }
-
-    if (attempt === 0) {
-      await new Promise(resolve => setTimeout(resolve, 250));
-    }
-  }
-
-  return {
-    parsed: [],
-    hasInfo: false,
-    upload: 0,
-    download: 0,
-    total: 0,
-    expire: 0,
-    error: `[${upstreamUrl}] 失敗原因: ${lastError}`
-  };
-}
-
-export async function loadNodes(urlParam: string): Promise<ProxyNode[]> {
-  const trimmed = urlParam.trim();
-  if (!trimmed) return [];
-
-  if (/\[Interface\]/i.test(trimmed) && /\[Peer\]/i.test(trimmed)) {
-    try {
-      return await parseContent(trimmed);
-    } catch {
-      return [];
-    }
-  }
-
-  if (/["']private_key["']/i.test(trimmed) && (trimmed.includes('{') || trimmed.includes('['))) {
-    try {
-      return await parseContent(trimmed);
-    } catch {
-      return [];
-    }
-  }
-
-  if (/(^|\n)\s*proxies\s*:/i.test(trimmed)) {
-    try {
-      return await parseContent(trimmed);
-    } catch {
-      return [];
-    }
-  }
-
-  const inputs = urlParam
-    .split(/[\n\r|]+/)
-    .map(i => i.trim())
-    .filter(Boolean);
-
-  const results = await Promise.all(
-    inputs.map(async t => {
-      if (t.startsWith('http')) {
-        const res = await fetchUpstreamDirect(t);
-        return res.parsed;
-      }
-      try {
-        return await parseContent(t);
-      } catch {
-        return [] as ProxyNode[];
-      }
-    })
-  );
-
-  return results.flat();
-}
-
-export async function loadNodesWithTraffic(urlParam: string): Promise<LoadNodesResult> {
-  const allNodes: ProxyNode[] = [];
-  const errors: string[] = [];
-  let totalUpload = 0;
-  let totalDownload = 0;
-  let totalTotal = 0;
-  let minExpire = 0;
-  let hasTrafficInfo = false;
-
-  const trimmedParam = urlParam.trim();
-
-  if (/\[Interface\]/i.test(trimmedParam) && /\[Peer\]/i.test(trimmedParam)) {
-    try {
-      const parsed = await parseContent(trimmedParam);
-      allNodes.push(...parsed);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      errors.push(`[WireGuard 配置] 失敗原因: ${msg}`);
-    }
-  } else if (/["']private_key["']/i.test(trimmedParam) && (trimmedParam.includes('{') || trimmedParam.includes('['))) {
-    try {
-      const parsed = await parseContent(trimmedParam);
-      allNodes.push(...parsed);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      errors.push(`[MASQUE 配置] 失敗原因: ${msg}`);
-    }
-  } else if (/(^|\n)\s*proxies\s*:/i.test(trimmedParam)) {
-    try {
-      const parsed = await parseContent(trimmedParam);
-      allNodes.push(...parsed);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      errors.push(`[Clash YAML 配置] 失敗原因: ${msg}`);
-    }
-  } else {
-    const inputs = urlParam
-      .split(/[\n\r|]+/)
-      .map(s => s.trim())
-      .filter(Boolean);
-
-    const batchResults = await Promise.all(
-      inputs.map(async (trimmed): Promise<UpstreamFetchOutcome> => {
-        if (trimmed.startsWith('http')) {
-          return fetchUpstreamDirect(trimmed);
-        }
-
-        try {
-          const parsed = await parseContent(trimmed);
-          return { parsed, hasInfo: false, upload: 0, download: 0, total: 0, expire: 0 };
-        } catch (err: unknown) {
-          const msg = err instanceof Error ? err.message : String(err);
-          return { parsed: [], hasInfo: false, upload: 0, download: 0, total: 0, expire: 0, error: msg };
-        }
-      })
-    );
-
-    for (const item of batchResults) {
-      allNodes.push(...item.parsed);
-      if (item.error) {
-        errors.push(item.error);
-      }
-
-      if (item.hasInfo) {
-        hasTrafficInfo = true;
-        totalUpload += item.upload;
-        totalDownload += item.download;
-        totalTotal += item.total;
-        if (item.expire > 0 && (minExpire === 0 || item.expire < minExpire)) {
-          minExpire = item.expire;
-        }
-      }
-    }
-  }
-
-  return {
-    nodes: allNodes,
-    errors,
-    traffic: { totalUpload, totalDownload, totalTotal, minExpire, hasTrafficInfo }
-  };
-}
-
-function buildFilterRegex(param: string): RegExp {
-  const parts = param
-    .split('|')
-    .map(part => {
-      const trimmed = part.trim();
-      if (!trimmed) return '';
-      const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return escaped.replace(/[xXｘＸ×]/g, '[xXｘＸ×]');
-    })
-    .filter(Boolean);
-  return new RegExp(parts.join('|'), 'i');
-}
-
-export function filterAndRenameNodes(
-  nodes: ProxyNode[],
-  includeParam: string,
-  excludeParam: string,
-  renameParam: string
-): ProxyNode[] {
-  let filteredNodes = nodes;
-
-  if (renameParam) {
-    const rules = renameParam.split('|');
-    for (const rule of rules) {
-      const trimmedRule = rule.trim();
-      if (!trimmedRule) continue;
-
-      if (trimmedRule.startsWith('DEL-')) {
-        const search = trimmedRule.substring(4);
-        if (search) {
-          filteredNodes.forEach(node => {
-            if (node.name) node.name = node.name.split(search).join('');
-          });
-        }
-      } else if (trimmedRule.includes('-')) {
-        const idx = trimmedRule.indexOf('-');
-        const search = trimmedRule.substring(0, idx).trim();
-        const replace = trimmedRule.substring(idx + 1).trim();
-
-        if (search && replace !== undefined) {
-          if (search.toUpperCase() === 'ALL') {
-            filteredNodes.forEach(node => {
-              node.name = replace;
-            });
-          } else {
-            filteredNodes.forEach(node => {
-              if (node.name) node.name = node.name.split(search).join(replace);
-            });
-          }
-        }
-      }
-    }
-  }
-
-  if (includeParam) {
-    const includeRegex = buildFilterRegex(includeParam);
-    filteredNodes = filteredNodes.filter(node => includeRegex.test(node.name));
-  }
-
-  if (excludeParam) {
-    const excludeRegex = buildFilterRegex(excludeParam);
-    filteredNodes = filteredNodes.filter(node => !excludeRegex.test(node.name));
-  }
-
-  const sortedNodes = groupNodesByFlag(filteredNodes);
-  return deduplicateNodeNames(sortedNodes);
-}
-
-````
-
-## File: src/services/telegram.ts
-````ts
-// src/services/telegram.ts
-import {
-  Env,
-  OperationLogAction,
-  OperationLogEntry,
-  TgConfig,
-  TgConfigPublicView
-} from '../types';
-
-export const TG_CONFIG_KEY = 'tg_config';
-
-export function maskBotToken(token: string): string {
-  const t = token.trim();
-  if (!t) return '';
-  if (t.length <= 12) return '***';
-  return `${t.slice(0, 6)}***${t.slice(-4)}`;
-}
-
-export function escapeHtmlForTg(str: string): string {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function getActionEmoji(action: OperationLogAction): string {
-  if (action === '獲取訂閱') return '🟢';
-  if (action === '登入後台') return '🟠';
-  if (action === '登入失敗' || action === '異常存取') return '🔴';
-  return '🔵';
-}
-
-export async function getStoredTgConfig(env: Env): Promise<TgConfig> {
-  if (!env.SUB_CACHE) {
-    return { enabled: false, botToken: '', chatId: '' };
-  }
-  try {
-    const raw = await env.SUB_CACHE.get(TG_CONFIG_KEY);
-    if (!raw) return { enabled: false, botToken: '', chatId: '' };
-    const parsed = JSON.parse(raw) as Partial<TgConfig>;
-    return {
-      enabled: Boolean(parsed.enabled),
-      botToken: typeof parsed.botToken === 'string' ? parsed.botToken : '',
-      chatId: typeof parsed.chatId === 'string' ? parsed.chatId : ''
-    };
-  } catch {
-    return { enabled: false, botToken: '', chatId: '' };
-  }
-}
-
-export function toPublicTgView(cfg: TgConfig): TgConfigPublicView {
-  return {
-    enabled: cfg.enabled,
-    hasToken: Boolean(cfg.botToken),
-    maskedToken: maskBotToken(cfg.botToken),
-    chatId: cfg.chatId
-  };
-}
-
-export async function postTelegramMessage(
-  botToken: string,
-  chatId: string,
-  text: string
-): Promise<{ ok: boolean; error?: string }> {
-  try {
-    const cleanToken = botToken.trim().replace(/[^a-zA-Z0-9:_-]/g, '');
-    if (!cleanToken) return { ok: false, error: 'Bot Token 格式無效' };
-    const resp = await fetch(`https://api.telegram.org/bot${cleanToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId.trim(),
-        text,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true
-      })
-    });
-    const data = (await resp.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
-    if (!resp.ok || !data?.ok) {
-      return { ok: false, error: data?.description || `HTTP ${resp.status}` };
-    }
-    return { ok: true };
-  } catch (err: unknown) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) };
-  }
-}
-
-export async function sendTgNotification(env: Env, entry: OperationLogEntry): Promise<void> {
-  if (!env.SUB_CACHE) return;
-  try {
-    const cfg = await getStoredTgConfig(env);
-    if (!cfg.enabled || !cfg.botToken || !cfg.chatId) return;
-
-    const emoji = getActionEmoji(entry.action);
-    const msg = [
-      `🔔 <b>SubConverter Pro 操作通知</b>`,
-      ``,
-      `📌 <b>操作類型：</b>${emoji} ${escapeHtmlForTg(entry.action)}`,
-      `🕒 <b>時間 (UTC+8)：</b><code>${escapeHtmlForTg(entry.time)}</code>`,
-      `🌐 <b>IP：</b><code>${escapeHtmlForTg(entry.ip)}</code>`,
-      `📍 <b>地區：</b>${escapeHtmlForTg(entry.region)}`,
-      `🏢 <b>ASN：</b>${escapeHtmlForTg(entry.asn)}`,
-      `🔗 <b>URL：</b><code>${escapeHtmlForTg(entry.url)}</code>`,
-      `📱 <b>UA：</b><code>${escapeHtmlForTg(entry.ua)}</code>`
-    ].join('\n');
-
-    await postTelegramMessage(cfg.botToken, cfg.chatId, msg);
-  } catch {}
-}
-
-````
-
-## File: src/utils.ts
-````ts
-// src/utils.ts
-import { ProxyNode } from './types';
-
-// --- Constant-Time 字串比對（防時序側信道） ---
-export function timingSafeEqualStr(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const bufA = enc.encode(a);
-  const bufB = enc.encode(b);
-  const maxLen = Math.max(bufA.length, bufB.length);
-  let diff = bufA.length ^ bufB.length;
-  for (let i = 0; i < maxLen; i++) {
-    diff |= (bufA[i] ?? 0) ^ (bufB[i] ?? 0);
-  }
-  return diff === 0;
-}
-
-// --- 安全 Base64 解碼 ---
-export function safeBase64Decode(str: string): string {
-  try {
-    let b64 = str.replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/=]/g, '');
-    while (b64.length % 4) b64 += '=';
-
-    const binaryStr = atob(b64);
-    const bytes = new Uint8Array(binaryStr.length);
-    for (let i = 0; i < binaryStr.length; i++) {
-      bytes[i] = binaryStr.charCodeAt(i);
-    }
-    return new TextDecoder('utf-8').decode(bytes);
-  } catch {
-    return '';
-  }
-}
-
-export function utf8ToBase64(str: string): string {
-  try {
-    return btoa(
-      encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => {
-        return String.fromCharCode(parseInt(p1, 16));
-      })
-    );
-  } catch {
-    return btoa(str);
-  }
-}
-
-export function tryDecodeURIComponent(str: string): string {
-  try {
-    return decodeURIComponent(str);
-  } catch {
-    return str;
-  }
-}
-
-// --- 自動加入國旗 Emoji 的智慧辨識系統 ---
-export function addFlag(name: string): string {
-  if (/[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF]/.test(name)) {
-    return name;
-  }
-
-  const upper = name.toUpperCase();
-
-  const isMatch = (codes: string, keywords: string): boolean => {
-    const codeRegex = new RegExp(`(?:^|[^A-Z])(${codes})(?![A-Z])`);
-    const keywordRegex = new RegExp(`(${keywords})`);
-    return codeRegex.test(upper) || keywordRegex.test(upper);
-  };
-
-  if (isMatch('HK|HKG', '香港|深港|HONGKONG|HONG KONG')) return '🇭🇰 ' + name;
-  if (isMatch('TW|TWN|TPE', '台灣|台湾|台北|新北|彰化')) return '🇹🇼 ' + name;
-  if (isMatch('JP|JPN|TYO|OSA|NRT|HND|KIX', '日本|东京|大阪|埼玉|慢日|川日|JAPAN')) return '🇯🇵 ' + name;
-  if (isMatch('SG|SGP|SIN', '新加坡|狮城|SINGAPORE')) return '🇸🇬 ' + name;
-  if (isMatch('US|USA|LAX|SFO|SJC|SEA|NYC|JFK|EWR', '美国|美利堅|洛杉矶|圣何塞|硅谷|波特兰|西雅图|AMERICA|UNITED STATES')) return '🇺🇸 ' + name;
-  if (isMatch('KR|KOR|ICN|SEL', '韩国|首尔|KOREA')) return '🇰🇷 ' + name;
-  if (isMatch('UK|GB|GBR|LHR|LON', '英国|英國|伦敦|BRITAIN|ENGLAND')) return '🇬🇧 ' + name;
-  if (isMatch('NL|NLD|AMS', '荷兰|荷蘭|阿姆斯特丹|NETHERLANDS')) return '🇳🇱 ' + name;
-  if (isMatch('BR|BRA|SAO', '巴西|圣保罗|聖保羅|BRAZIL')) return '🇧🇷 ' + name;
-  if (isMatch('EG|EGY|CAI', '埃及|开罗|開羅|EGYPT')) return '🇪🇬 ' + name;
-  if (isMatch('VN|VNM|HAN|SGN', '越南|河内|河內|西贡|VIETNAM')) return '🇻🇳 ' + name;
-  if (isMatch('MO|MAC|MFM', '澳門|澳门')) return '🇲🇴 ' + name;
-  if (isMatch('KH|KHM|PNH', '柬埔寨|金边|金邊|CAMBODIA')) return '🇰🇭 ' + name;
-  if (isMatch('GR|GRC|ATH', '希腊|希臘|雅典|GREECE')) return '🇬🇷 ' + name;
-  if (isMatch('PL|POL|WAW', '波兰|波蘭|华沙|華沙|POLAND')) return '🇵🇱 ' + name;
-  if (isMatch('IT|ITA|MIL', '意大利|義大利|米兰|羅馬|ITALY')) return '🇮🇹 ' + name;
-  if (isMatch('ES|ESP|MAD', '西班牙|马德里|巴塞隆納|SPAIN')) return '🇪🇸 ' + name;
-  // 先匹配法國明確標識（避免 "France FRA" 被 FRA 當成法蘭克福）
-  if (isMatch('FR|CDG|PAR', '法国|法國|巴黎|FRANCE')) return '🇫🇷 ' + name;
-  if (isMatch('DE|DEU|FRA', '德国|德國|法兰克福|法蘭克福|GERMANY|FRANKFURT')) return '🇩🇪 ' + name;
-  if (isMatch('RU|RUS', '俄罗斯|俄羅斯|莫斯科|RUSSIA')) return '🇷🇺 ' + name;
-  if (isMatch('CH|CHE|ZRH', '瑞士|苏黎世|日内瓦|SWITZERLAND')) return '🇨🇭 ' + name;
-  if (isMatch('SE|SWE|ARN', '瑞典|斯德哥尔摩|SWEDEN')) return '🇸🇪 ' + name;
-  if (isMatch('NO|NOR|OSL', '挪威|奥斯陆|NORWAY')) return '🇳🇴 ' + name;
-  if (isMatch('FI|FIN|HEL', '芬兰|芬蘭|赫尔辛基|FINLAND')) return '🇫🇮 ' + name;
-  if (isMatch('DK|DNK|CPH', '丹麦|丹麥|哥本哈根|DENMARK')) return '🇩🇰 ' + name;
-  if (isMatch('IE|IRL|DUB', '爱尔兰|愛爾蘭|都柏林|IRELAND')) return '🇮🇪 ' + name;
-  if (isMatch('PT|PRT|LIS', '葡萄牙|里斯本|PORTUGAL')) return '🇵🇹 ' + name;
-  if (isMatch('TH|THA|BKK', '泰国|泰國|曼谷|THAILAND')) return '🇹🇭 ' + name;
-  if (isMatch('MY|MYS|KUL', '马来西亚|馬來西亞|吉隆坡|MALAYSIA')) return '🇲🇾 ' + name;
-  if (isMatch('PH|PHL|MNL', '菲律宾|菲律賓|马尼拉|PHILIPPINES')) return '🇵🇭 ' + name;
-  if (isMatch('ID|IDN|CGK', '印度尼西亚|印尼|雅加达|INDONESIA')) return '🇮🇩 ' + name;
-  if (isMatch('TR|TUR|IST', '土耳其|伊斯坦堡|TURKEY')) return '🇹🇷 ' + name;
-  if (isMatch('IN|IND|BOM', '印度|孟买|INDIA')) return '🇮🇳 ' + name;
-  if (isMatch('CA|CAN|YVR|YYZ', '加拿大|多伦多|温哥华|CANADA')) return '🇨🇦 ' + name;
-  if (isMatch('AU|AUS|SYD|MEL', '澳大利亚|澳洲|悉尼|墨本|AUSTRALIA')) return '🇦🇺 ' + name;
-  if (isMatch('CN|CHN', '中国|回国|国内|北京|上海|廣州|深圳|CHINA')) return '🇨🇳 ' + name;
-  if (isMatch('NZ|NZL|AKL', '新西兰|紐西蘭|奥克兰|NEW ZEALAND')) return '🇳🇿 ' + name;
-  if (isMatch('AE|ARE|DXB', '阿联酋|迪拜|杜拜|UAE')) return '🇦🇪 ' + name;
-  if (isMatch('SA|SAU|RUH', '沙特|沙烏地阿拉伯|利雅德|SAUDI')) return '🇸🇦 ' + name;
-  if (isMatch('IL|ISR|TLV', '以色列|特拉维夫|ISRAEL')) return '🇮🇱 ' + name;
-  if (isMatch('KZ|KAZ', '哈萨克斯坦|哈薩克|KAZAKHSTAN')) return '🇰🇿 ' + name;
-  if (isMatch('PK|PAK', '巴基斯坦|PAKISTAN')) return '🇵🇰 ' + name;
-  if (isMatch('ZA|ZAF|CPT', '南非|开普敦|SOUTH AFRICA')) return '🇿🇦 ' + name;
-
-  return '🇺🇳 ' + name;
-}
-
-// 按國旗進行歸類排序（🇺🇳 置於頂部）
-export function groupNodesByFlag(nodes: ProxyNode[]): ProxyNode[] {
-  const groups = new Map<string, ProxyNode[]>();
-  const flagOrder: string[] = [];
-
-  for (const node of nodes) {
-    const flaggedName = addFlag(node.name || 'node');
-
-    let flag = '🇺🇳';
-    const match = flaggedName.match(/^([\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF])/);
-    if (match) {
-      flag = match[1];
-    }
-
-    if (!groups.has(flag)) {
-      groups.set(flag, []);
-      flagOrder.push(flag);
-    }
-    groups.get(flag)!.push(node);
-  }
-
-  const standardOrder = [
-    '🇭🇰', '🇹🇼', '🇯🇵', '🇸🇬', '🇰🇷',
-    '🇺🇸', '🇬🇧', '🇨🇦', '🇦🇺',
-    '🇲🇴', '🇨🇳', '🇹🇭', '🇻🇳', '🇲🇾', '🇵🇭', '🇮🇩',
-    '🇩🇪', '🇫🇷', '🇳🇱', '🇷🇺', '🇮🇳', '🇹🇷'
-  ];
-
-  flagOrder.sort((a, b) => {
-    if (a === '🇺🇳' && b !== '🇺🇳') return -1;
-    if (b === '🇺🇳' && a !== '🇺🇳') return 1;
-
-    const idxA = standardOrder.indexOf(a);
-    const idxB = standardOrder.indexOf(b);
-
-    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
-    if (idxA !== -1) return -1;
-    if (idxB !== -1) return 1;
-
-    return a.localeCompare(b);
-  });
-
-  const result: ProxyNode[] = [];
-  for (const flag of flagOrder) {
-    result.push(...groups.get(flag)!);
-  }
-  return result;
-}
-
-// 去重複命名與標籤對齊
-export function deduplicateNodeNames(nodes: ProxyNode[]): ProxyNode[] {
-  const seenKey = new Set<string>();
-  const nameCount = new Map<string, number>();
-
-  return nodes.filter(node => {
-    const credKey =
-      node.type === 'wireguard'
-        ? `${node.wireguard?.privateKey || ''}:${node.wireguard?.publicKey || ''}:${node.wireguard?.localAddress.join(',') || ''}`
-        : node.type === 'masque'
-          ? `${node.masque?.privateKey || ''}:${node.masque?.publicKey || ''}:${node.masque?.localIpv4 || ''}`
-          : `${node.uuid || ''}:${node.password || ''}:${node.cipher || ''}`;
-    const transportKey = `${node.network || ''}:${node.wsPath || node.xhttpPath || node.grpcServiceName || ''}:${node.sni || ''}:${node.wsHeaders?.Host || ''}`;
-    const key = `${node.type}:${node.server}:${node.port}:${credKey}:${transportKey}`;
-
-    if (seenKey.has(key)) return false;
-    seenKey.add(key);
-
-    let baseName = node.name || 'node';
-    baseName = addFlag(baseName);
-
-    if (!nameCount.has(baseName)) {
-      nameCount.set(baseName, 1);
-      node.name = baseName;
-    } else {
-      const count = nameCount.get(baseName)! + 1;
-      nameCount.set(baseName, count);
-      node.name = `${baseName}_${count}`;
-    }
-
-    if (node.singboxObj) {
-      node.singboxObj.tag = node.name;
-    }
-    if (node.clashObj) {
-      node.clashObj.name = node.name;
-    }
-
-    return true;
-  });
-}
-
-````
-
-## File: src/routes/favs.ts
-````ts
-// src/routes/favs.ts
-import { Env } from '../types';
-import { hasPasswordConfigured, checkAuth } from '../services/auth';
-import { appendOperationLog } from '../services/audit';
-
-const FAVS_KEY = 'favorites';
-
-const RESERVED_EXACT_KEYS = new Set([
-  'favorites',
-  'operation_logs',
-  'tg_config',
-  'sub',
-  'logs',
-  'favs',
-  'tg-config',
-  'tg-test',
-  'version',
-  'favicon.ico',
-  'argo',
-  'api'
-]);
-
-const RESERVED_PREFIXES = ['script:', 'lkg:', 'argo/', 'api/'];
-
-function isReservedPath(name: string): boolean {
-  const lower = name.trim().toLowerCase();
-  if (!lower) return true;
-  if (RESERVED_EXACT_KEYS.has(lower)) return true;
-  if (RESERVED_PREFIXES.some(prefix => lower.startsWith(prefix))) return true;
-  if (lower.includes('/') || lower.includes('?') || lower.includes('#')) return true;
-  return false;
-}
-
-async function getFavs(env: Env): Promise<Array<Record<string, string>>> {
-  const data = await env.SUB_CACHE.get(FAVS_KEY);
-  return data ? (JSON.parse(data) as Array<Record<string, string>>) : [];
-}
-
-async function saveFavs(env: Env, favs: Array<Record<string, string>>): Promise<void> {
-  await env.SUB_CACHE.put(FAVS_KEY, JSON.stringify(favs));
-}
-
-function jsonError(error: string, status: number): Response {
-  return new Response(JSON.stringify({ error }), {
-    status,
-    headers: {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*'
-    }
-  });
-}
-
-export async function handleFavsRoutes(
-  request: Request,
-  env: Env,
-  ctx: ExecutionContext,
-  url: URL
-): Promise<Response | null> {
-  if (request.method === 'POST' && url.pathname === '/save') {
-    try {
-      const body = (await request.json()) as {
-        path?: string;
-        content?: string;
-        include?: string;
-        exclude?: string;
-        rename?: string;
-        token?: string;
-      };
-      const cleanPath = (body.path || '').trim();
-      if (!cleanPath || !body.content) return jsonError('缺少短連結名稱或節點內容', 400);
-      if (isReservedPath(cleanPath)) {
-        return jsonError('該短連結名稱為系統保留字或包含不合法字元 (/, ?, #)', 400);
-      }
-
-      const cleanToken = (body.token || '').trim();
-      const passwordConfigured = hasPasswordConfigured(env);
-      const isAdmin = checkAuth(request, env);
-
-      // 安全防線 1：禁止未經授權透過 /save 覆蓋後台「已儲存的配置」所管理的短連結
-      const favs = await getFavs(env);
-      const matchedFavIdx = favs.findIndex(
-        f => f.name && f.name.trim().toLowerCase() === cleanPath.toLowerCase()
-      );
-      if (matchedFavIdx !== -1 && passwordConfigured && !isAdmin) {
-        return jsonError('該配置屬於後台管理收藏，需要管理密碼授權才可修改', 403);
-      }
-
-      // 安全防線 2：若該短連結已存在且設有 Token 保護，禁止未授權或 Token 不符的覆蓋
-      const existingRaw =
-        (await env.SUB_CACHE.get(cleanPath)) ||
-        (cleanPath !== cleanPath.toLowerCase() ? await env.SUB_CACHE.get(cleanPath.toLowerCase()) : null);
-      if (existingRaw) {
-        try {
-          const existingParsed = JSON.parse(existingRaw) as { token?: string };
-          const existingToken = (existingParsed.token || '').trim();
-          if (existingToken) {
-            if (passwordConfigured && !isAdmin) {
-              return jsonError('該短連結已受 Token 保護，需要管理密碼授權才可修改', 403);
-            }
-            if (!passwordConfigured && cleanToken !== existingToken) {
-              return jsonError('Token 不符，禁止覆蓋', 403);
-            }
-          }
-        } catch {}
-      }
-
-      const saveData = {
-        content: body.content,
-        include: body.include || '',
-        exclude: body.exclude || '',
-        rename: body.rename || '',
-        token: cleanToken
-      };
-      const jsonStr = JSON.stringify(saveData);
-
-      await env.SUB_CACHE.put(cleanPath, jsonStr);
-      if (cleanPath !== cleanPath.toLowerCase()) {
-        await env.SUB_CACHE.put(cleanPath.toLowerCase(), jsonStr);
-      }
-
-      // 若管理員已解鎖且該短連結存在於 favorites，同步更新 favorites 以避免前後端資料漂移
-      if (matchedFavIdx !== -1 && (!passwordConfigured || isAdmin)) {
-        favs[matchedFavIdx] = {
-          name: favs[matchedFavIdx].name || cleanPath,
-          url: body.content,
-          include: body.include || '',
-          exclude: body.exclude || '',
-          rename: body.rename || '',
-          token: cleanToken
-        };
-        await saveFavs(env, favs);
-      }
-
-      await appendOperationLog(request, env, '儲存短連結', ctx);
-
-      return new Response('OK', {
-        status: 200,
-        headers: { 'Access-Control-Allow-Origin': '*' }
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return jsonError(`儲存短連結失敗: ${msg}`, 500);
-    }
-  }
-
-  if (url.pathname !== '/favs') {
-    return null;
-  }
-
-  if (request.method === 'GET') {
-    if (!checkAuth(request, env)) {
-      if ((request.headers.get('X-Password') || '').trim() !== '') {
-        await appendOperationLog(request, env, '登入失敗', ctx);
-      }
-      return new Response(JSON.stringify({ error: '密碼錯誤或未授權', locked: true }), {
-        status: 401,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-          'Access-Control-Allow-Origin': '*'
-        }
-      });
-    }
-    if (hasPasswordConfigured(env) && request.headers.get('X-Login-Attempt') === '1') {
-      await appendOperationLog(request, env, '登入後台', ctx);
-    }
-    const favs = await getFavs(env);
-    return new Response(JSON.stringify(favs), {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store, no-cache, must-revalidate',
-        'Access-Control-Allow-Origin': '*'
-      }
-    });
-  }
-
-  if (request.method === 'POST') {
-    if (!checkAuth(request, env)) {
-      if ((request.headers.get('X-Password') || '').trim() !== '') {
-        await appendOperationLog(request, env, '登入失敗', ctx);
-      }
-      return jsonError('密碼錯誤或未授權', 401);
-    }
-    try {
-      const body = (await request.json()) as Record<string, string>;
-      if (!body.name || !body.url) return jsonError('缺少配置名稱或節點內容', 400);
-      const cleanName = body.name.trim();
-      if (isReservedPath(cleanName)) {
-        return jsonError('該配置名稱為系統保留字或包含不合法字元 (/, ?, #)', 400);
-      }
-
-      const cleanToken = (body.token || '').trim();
-      const favs = await getFavs(env);
-      if (favs.some(f => f.name && f.name.trim().toLowerCase() === cleanName.toLowerCase())) {
-        return jsonError('已存在相同名稱的配置，請改用編輯或更換名稱', 400);
-      }
-
-      favs.push({
-        name: cleanName,
-        url: body.url,
-        include: body.include || '',
-        exclude: body.exclude || '',
-        rename: body.rename || '',
-        token: cleanToken
-      });
-      await saveFavs(env, favs);
-
-      const syncData = JSON.stringify({
-        content: body.url,
-        include: body.include || '',
-        exclude: body.exclude || '',
-        rename: body.rename || '',
-        token: cleanToken
-      });
-      await env.SUB_CACHE.put(cleanName, syncData);
-      if (cleanName !== cleanName.toLowerCase()) {
-        await env.SUB_CACHE.put(cleanName.toLowerCase(), syncData);
-      }
-
-      await appendOperationLog(request, env, '新增配置', ctx);
-
-      return new Response('OK', { status: 200, headers: { 'Access-Control-Allow-Origin': '*' } });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return jsonError(`新增配置寫入 KV 失敗: ${msg}`, 500);
-    }
-  }
-
-  if (request.method === 'PUT') {
-    if (!checkAuth(request, env)) {
-      if ((request.headers.get('X-Password') || '').trim() !== '') {
-        await appendOperationLog(request, env, '登入失敗', ctx);
-      }
-      return jsonError('密碼錯誤或未授權', 401);
-    }
-    try {
-      const body = (await request.json()) as {
-        index?: number;
-        origName?: string;
-        name?: string;
-        url?: string;
-        include?: string;
-        exclude?: string;
-        rename?: string;
-        token?: string;
-      };
-      if ((body.index === undefined && !body.origName) || !body.name || !body.url) {
-        return jsonError('缺少配置識別資訊、名稱或節點內容', 400);
-      }
-      const newName = body.name.trim();
-      if (isReservedPath(newName)) {
-        return jsonError('該配置名稱為系統保留字或包含不合法字元 (/, ?, #)', 400);
-      }
-
-      const cleanToken = (body.token || '').trim();
-      const favs = await getFavs(env);
-
-      let targetIdx =
-        typeof body.origName === 'string' && body.origName.trim() !== ''
-          ? favs.findIndex(f => f.name && f.name.trim() === body.origName!.trim())
-          : -1;
-      if (targetIdx === -1 && body.index !== undefined) {
-        targetIdx = body.index;
-      }
-
-      if (targetIdx < 0 || targetIdx >= favs.length) {
-        return jsonError('欲修改的配置不存在，請重新整理頁面', 400);
-      }
-
-      const duplicateIdx = favs.findIndex(
-        (f, idx) => idx !== targetIdx && f.name && f.name.trim().toLowerCase() === newName.toLowerCase()
-      );
-      if (duplicateIdx !== -1) {
-        return jsonError('已存在相同名稱的其他配置', 400);
-      }
-
-      const oldName = favs[targetIdx]?.name?.trim();
-
-      favs[targetIdx] = {
-        name: newName,
-        url: body.url,
-        include: body.include || '',
-        exclude: body.exclude || '',
-        rename: body.rename || '',
-        token: cleanToken
-      };
-      await saveFavs(env, favs);
-
-      if (oldName && oldName !== newName) {
-        await env.SUB_CACHE.delete(oldName);
-        if (oldName !== oldName.toLowerCase()) {
-          await env.SUB_CACHE.delete(oldName.toLowerCase());
-        }
-      }
-
-      const syncData = JSON.stringify({
-        content: body.url,
-        include: body.include || '',
-        exclude: body.exclude || '',
-        rename: body.rename || '',
-        token: cleanToken
-      });
-      await env.SUB_CACHE.put(newName, syncData);
-      if (newName !== newName.toLowerCase()) {
-        await env.SUB_CACHE.put(newName.toLowerCase(), syncData);
-      }
-
-      await appendOperationLog(request, env, '修改配置', ctx);
-
-      return new Response('OK', { status: 200, headers: { 'Access-Control-Allow-Origin': '*' } });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return jsonError(`修改配置寫入 KV 失敗: ${msg}`, 500);
-    }
-  }
-
-  if (request.method === 'DELETE') {
-    if (!checkAuth(request, env)) {
-      if ((request.headers.get('X-Password') || '').trim() !== '') {
-        await appendOperationLog(request, env, '登入失敗', ctx);
-      }
-      return jsonError('密碼錯誤或未授權', 401);
-    }
-    try {
-      const body = (await request.json()) as { index?: number; origName?: string };
-      if (body.index === undefined && !body.origName) return jsonError('缺少識別參數', 400);
-      const favs = await getFavs(env);
-
-      let targetIdx =
-        typeof body.origName === 'string' && body.origName.trim() !== ''
-          ? favs.findIndex(f => f.name && f.name.trim() === body.origName!.trim())
-          : -1;
-      if (targetIdx === -1 && body.index !== undefined) {
-        targetIdx = body.index;
-      }
-
-      if (targetIdx >= 0 && targetIdx < favs.length) {
-        const removed = favs.splice(targetIdx, 1)[0];
-        await saveFavs(env, favs);
-        if (removed && removed.name) {
-          const rName = removed.name.trim();
-          await env.SUB_CACHE.delete(rName);
-          if (rName !== rName.toLowerCase()) {
-            await env.SUB_CACHE.delete(rName.toLowerCase());
-          }
-        }
-        await appendOperationLog(request, env, '刪除配置', ctx);
-      }
-      return new Response('OK', { status: 200, headers: { 'Access-Control-Allow-Origin': '*' } });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return jsonError(`刪除配置失敗: ${msg}`, 500);
-    }
-  }
-
-  return null;
-}
-
-````
-
-## File: src/routes/argo.ts
-````ts
-// src/routes/argo.ts
-import { Env, ProxyNode } from '../types';
-import { utf8ToBase64 } from '../utils';
-import { loadNodes } from '../services/node-loader';
-
-function escapeBashDoubleQuoted(val: string): string {
-  return val
-    .replace(/[\r\n\0]/g, '')
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
-    .replace(/\$/g, '\\$')
-    .replace(/`/g, '\\`');
-}
-
-function replaceAllTokens(template: string, token: string, value: string): string {
-  return template.split(token).join(escapeBashDoubleQuoted(value));
-}
-
-function formatHost(host: string): string {
-  return host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
-}
-
-async function getArgoScriptFromGithub(
-  node: ProxyNode,
-  port: string,
-  token: string,
-  domain: string
-): Promise<string> {
-  const GITHUB_TEMPLATE_URL = `https://raw.githubusercontent.com/sammy0101/cf-sub-converter/main/argo.sh?t=${Date.now()}`;
-  let template = '';
-
-  try {
-    const res = await fetch(GITHUB_TEMPLATE_URL, { headers: { 'User-Agent': 'v2rayNG/1.8.5' } });
-    if (res.ok) {
-      template = await res.text();
-    } else {
-      throw new Error('GitHub Fetch Failed');
-    }
-  } catch {
-    template = `#!/bin/bash
-if ! command -v cloudflared &> /dev/null; then
-  curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared
-  chmod +x /usr/local/bin/cloudflared
-fi
-cloudflared tunnel --url http://127.0.0.1:{{VLESS_PORT}}
-`;
-  }
-
-  const vlessType = node.network || 'ws';
-  const vlessPath = node.wsPath || '/';
-  const argoNodeName = `${node.name}_Argo`;
-  const isTls = node.tls ? 'true' : 'false';
-  const realHost = node.wsHeaders?.Host || node.sni || node.server;
-  const safePort = String(parseInt(port, 10) || 8080);
-
-  let rendered = template;
-  rendered = replaceAllTokens(rendered, '{{NODE_TYPE}}', node.type);
-  rendered = replaceAllTokens(rendered, '{{VLESS_UUID}}', node.uuid || '');
-  rendered = replaceAllTokens(rendered, '{{VLESS_PATH}}', vlessPath);
-  rendered = replaceAllTokens(rendered, '{{VLESS_TYPE}}', vlessType);
-  rendered = replaceAllTokens(rendered, '{{VLESS_PORT}}', safePort);
-  rendered = replaceAllTokens(rendered, '{{NODE_NAME}}', argoNodeName);
-  rendered = replaceAllTokens(rendered, '{{TUNNEL_TOKEN}}', token.trim());
-  rendered = replaceAllTokens(rendered, '{{CUSTOM_DOMAIN}}', domain.trim());
-  rendered = replaceAllTokens(rendered, '{{VLESS_TLS}}', isTls);
-  rendered = replaceAllTokens(rendered, '{{ORIGIN_HOST}}', realHost);
-  return rendered;
-}
-
-export async function handleArgoRoutes(
-  request: Request,
-  env: Env,
-  url: URL
-): Promise<Response | null> {
-  if (request.method === 'GET' && url.pathname.startsWith('/argo/sh/')) {
-    const scriptId = url.pathname.split('/').pop();
-    if (env.SUB_CACHE && scriptId) {
-      const script = await env.SUB_CACHE.get(`script:${scriptId}`);
-      if (script) {
-        return new Response(script, {
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Access-Control-Allow-Origin': '*'
-          }
-        });
-      }
-    }
-    return new Response('# 錯誤: 該腳本不存在或已過期，請重新在網頁上生成。\nexit 1\n', {
-      status: 404,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
-    });
-  }
-
-  if (request.method === 'POST' && (url.pathname === '/api/parse-vless' || url.pathname === '/api/parse-argo')) {
-    try {
-      const body = (await request.json()) as { url?: string };
-      const rawUrl = body.url || '';
-      if (!rawUrl.trim()) {
-        return new Response(JSON.stringify({ error: '請輸入有效的節點內容' }), {
-          status: 400,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-        });
-      }
-
-      const allNodes = await loadNodes(rawUrl);
-      const argoCompatibleNodes = allNodes
-        .filter(n => n.type === 'vless' || n.type === 'vmess')
-        .map((n, idx) => ({
-          index: idx,
-          name: n.name,
-          server: n.server,
-          port: n.port,
-          type: n.type,
-          host: n.wsHeaders?.Host || n.sni || n.server
-        }));
-
-      return new Response(JSON.stringify(argoCompatibleNodes), {
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      return new Response(JSON.stringify({ error: msg }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-  }
-
-  if (request.method === 'POST' && url.pathname === '/api/argo-generate') {
-    try {
-      const body = (await request.json()) as {
-        url?: string;
-        indices?: number[];
-        port?: string;
-        cleanIp?: string;
-        token?: string;
-        domain?: string;
-      };
-
-      const rawUrl = body.url || '';
-      const selectedIndices = body.indices || [];
-      const port = body.port || '8080';
-      const cleanIp = (body.cleanIp || '').trim();
-      const token = body.token || '';
-      const domain = body.domain || '';
-
-      if (!rawUrl.trim() || selectedIndices.length === 0) {
-        return new Response(JSON.stringify({ error: '無效的參數或未選擇節點' }), {
-          status: 400,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-        });
-      }
-
-      const allNodes = await loadNodes(rawUrl);
-      const compatibleNodes = allNodes.filter(n => n.type === 'vless' || n.type === 'vmess');
-      const selectedPairs = selectedIndices
-        .map(idx => ({ originalIndex: idx, node: compatibleNodes[idx] }))
-        .filter((item): item is { originalIndex: number; node: ProxyNode } => Boolean(item.node));
-
-      if (selectedPairs.length === 0) {
-        return new Response(JSON.stringify({ error: '找不到對應的節點索引' }), {
-          status: 400,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-        });
-      }
-
-      const scriptParts: string[] = [];
-      const generatedNodesData: Array<{ originalIndex: number; link: string }> = [];
-      const isFixedTunnel = Boolean(token.trim() && domain.trim());
-
-      for (let i = 0; i < selectedPairs.length; i++) {
-        const { originalIndex, node } = selectedPairs[i];
-
-        // 固定隧道僅有一個全域 cloudflared 服務實例，避免重複卸載與安裝
-        if (!isFixedTunnel || i === 0) {
-          scriptParts.push(await getArgoScriptFromGithub(node, port, token, domain));
-        }
-
-        const targetDomain = isFixedTunnel
-          ? domain.trim()
-          : '請在VPS執行一鍵安裝腳本獲取臨時域名.trycloudflare.com';
-        const connectionServer = formatHost(cleanIp || targetDomain);
-        const argoNodeName = `${node.name}_Argo${cleanIp ? '_優選' : ''}`;
-
-        let argoLink = '';
-        if (node.type === 'vless') {
-          const params = new URLSearchParams({
-            encryption: 'none',
-            security: 'tls',
-            type: node.network || 'ws',
-            host: targetDomain,
-            sni: targetDomain,
-            path: node.wsPath || '/'
-          });
-          argoLink = `vless://${encodeURIComponent(node.uuid || '')}@${connectionServer}:443?${params.toString()}#${encodeURIComponent(argoNodeName)}`;
-        } else {
-          const vmessObj = {
-            v: '2',
-            ps: argoNodeName,
-            add: cleanIp || targetDomain,
-            port: 443,
-            id: node.uuid,
-            aid: 0,
-            scy: 'auto',
-            net: node.network || 'ws',
-            type: 'none',
-            host: targetDomain,
-            path: node.wsPath || '/',
-            tls: 'tls',
-            sni: targetDomain
-          };
-          argoLink = 'vmess://' + utf8ToBase64(JSON.stringify(vmessObj));
-        }
-
-        generatedNodesData.push({ originalIndex, link: argoLink });
-      }
-
-      const scripts = scriptParts.join('\n\n');
-      let scriptId = '';
-      if (env.SUB_CACHE) {
-        scriptId = crypto.randomUUID();
-        await env.SUB_CACHE.put('script:' + scriptId, scripts, { expirationTtl: 3600 });
-      }
-
-      return new Response(
-        JSON.stringify({
-          scriptId,
-          argoNodes: generatedNodesData
-        }),
-        {
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-        }
-      );
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      return new Response(JSON.stringify({ error: msg }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-  }
-
-  return null;
-}
-
-````
-
-## File: src/routes/admin.ts
-````ts
-// src/routes/admin.ts
-import { Env, OperationLogEntry, TgConfig } from '../types';
-import { hasPasswordConfigured, checkAuth } from '../services/auth';
-import { LOGS_KEY, getClientMeta, formatUtc8Time, appendOperationLog } from '../services/audit';
-import {
-  TG_CONFIG_KEY,
-  getStoredTgConfig,
-  toPublicTgView,
-  postTelegramMessage,
-  escapeHtmlForTg
-} from '../services/telegram';
-
-export async function handleAdminRoutes(
-  request: Request,
-  env: Env,
-  ctx: ExecutionContext,
-  url: URL
-): Promise<Response | null> {
-  // --- Telegram 通知設定 API ---
-  if (url.pathname === '/tg-config') {
-    if (!hasPasswordConfigured(env)) {
-      return new Response(
-        JSON.stringify({ error: '未設定管理密碼 (PAGE_PASSWORD)，禁止存取通知設定', unconfigured: true }),
-        {
-          status: 403,
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store, no-cache, must-revalidate',
-            'Access-Control-Allow-Origin': '*'
-          }
-        }
-      );
-    }
-    if (!checkAuth(request, env)) {
-      if ((request.headers.get('X-Password') || '').trim() !== '') {
-        await appendOperationLog(request, env, '登入失敗', ctx);
-      }
-      return new Response(JSON.stringify({ error: '密碼錯誤或未授權', locked: true }), {
-        status: 401,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-          'Access-Control-Allow-Origin': '*'
-        }
-      });
-    }
-
-    if (request.method === 'GET') {
-      const cfg = await getStoredTgConfig(env);
-      return new Response(JSON.stringify(toPublicTgView(cfg)), {
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-          'Access-Control-Allow-Origin': '*'
-        }
-      });
-    }
-
-    if (request.method === 'POST') {
-      try {
-        const body = (await request.json()) as { enabled?: boolean; botToken?: string; chatId?: string };
-        const existing = await getStoredTgConfig(env);
-
-        const rawToken = typeof body.botToken === 'string' ? body.botToken.trim() : '';
-        const nextToken = rawToken && !rawToken.includes('***') ? rawToken : existing.botToken;
-        const nextChatId = typeof body.chatId === 'string' ? body.chatId.trim() : existing.chatId;
-        const nextEnabled = typeof body.enabled === 'boolean' ? body.enabled : existing.enabled;
-
-        if (nextEnabled && (!nextToken || !nextChatId)) {
-          return new Response(JSON.stringify({ error: '請先填寫有效的 Bot Token 與 Chat ID 後再啟用通知' }), {
-            status: 400,
-            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-          });
-        }
-
-        const updated: TgConfig = {
-          enabled: nextEnabled,
-          botToken: nextToken,
-          chatId: nextChatId
-        };
-
-        if (env.SUB_CACHE) {
-          await env.SUB_CACHE.put(TG_CONFIG_KEY, JSON.stringify(updated));
-        }
-
-        return new Response(JSON.stringify(toPublicTgView(updated)), {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store, no-cache, must-revalidate',
-            'Access-Control-Allow-Origin': '*'
-          }
-        });
-      } catch {
-        return new Response(JSON.stringify({ error: '儲存 Telegram 設定失敗' }), {
-          status: 500,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-        });
-      }
-    }
-
-    if (request.method === 'DELETE') {
-      if (env.SUB_CACHE) {
-        await env.SUB_CACHE.delete(TG_CONFIG_KEY);
-      }
-      return new Response(JSON.stringify(toPublicTgView({ enabled: false, botToken: '', chatId: '' })), {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*'
-        }
-      });
-    }
-  }
-
-  // --- Telegram 測試訊息發送 API ---
-  if (request.method === 'POST' && url.pathname === '/tg-test') {
-    if (!hasPasswordConfigured(env)) {
-      return new Response(JSON.stringify({ ok: false, error: '未設定管理密碼 (PAGE_PASSWORD)' }), {
-        status: 403,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-    if (!checkAuth(request, env)) {
-      if ((request.headers.get('X-Password') || '').trim() !== '') {
-        await appendOperationLog(request, env, '登入失敗', ctx);
-      }
-      return new Response(JSON.stringify({ ok: false, error: '密碼錯誤或未授權' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-
-    try {
-      const body = (await request.json()) as { botToken?: string; chatId?: string };
-      const existing = await getStoredTgConfig(env);
-      const rawToken = typeof body.botToken === 'string' ? body.botToken.trim() : '';
-      const tokenToUse = rawToken && !rawToken.includes('***') ? rawToken : existing.botToken;
-      const chatIdToUse =
-        typeof body.chatId === 'string' && body.chatId.trim() ? body.chatId.trim() : existing.chatId;
-
-      if (!tokenToUse || !chatIdToUse) {
-        return new Response(JSON.stringify({ ok: false, error: '請先輸入 Bot Token 與 Chat ID' }), {
-          status: 400,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-        });
-      }
-
-      const meta = getClientMeta(request);
-      const testMsg = [
-        `✅ <b>SubConverter Pro Telegram 測試通知</b>`,
-        ``,
-        `🎉 恭喜！您的機器人連線正常，已準備好接收即時操作通知。`,
-        `🕒 <b>時間 (UTC+8)：</b><code>${escapeHtmlForTg(formatUtc8Time())}</code>`,
-        `🌐 <b>測試來源 IP：</b><code>${escapeHtmlForTg(meta.ip)}</code>`,
-        `📍 <b>地區：</b>${escapeHtmlForTg(meta.region)}`
-      ].join('\n');
-
-      const sendRes = await postTelegramMessage(tokenToUse, chatIdToUse, testMsg);
-      if (!sendRes.ok) {
-        return new Response(JSON.stringify({ ok: false, error: sendRes.error || 'Telegram API 回傳失敗' }), {
-          status: 400,
-          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-        });
-      }
-
-      return new Response(JSON.stringify({ ok: true }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return new Response(JSON.stringify({ ok: false, error: msg }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-  }
-
-  // --- 操作日誌 API ---
-  if (request.method === 'GET' && url.pathname === '/logs') {
-    if (!hasPasswordConfigured(env)) {
-      return new Response(
-        JSON.stringify({ error: '未設定管理密碼 (PAGE_PASSWORD)，日誌 API 預設禁止公開讀取', unconfigured: true }),
-        {
-          status: 403,
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store, no-cache, must-revalidate',
-            'Access-Control-Allow-Origin': '*'
-          }
-        }
-      );
-    }
-    if (!checkAuth(request, env)) {
-      if ((request.headers.get('X-Password') || '').trim() !== '') {
-        await appendOperationLog(request, env, '登入失敗', ctx);
-      }
-      return new Response(JSON.stringify({ error: '密碼錯誤或未授權', locked: true }), {
-        status: 401,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-          'Access-Control-Allow-Origin': '*'
-        }
-      });
-    }
-    const raw = env.SUB_CACHE ? await env.SUB_CACHE.get(LOGS_KEY) : null;
-    let logs: OperationLogEntry[] = [];
-    if (raw) {
-      try {
-        const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          logs = parsed as OperationLogEntry[];
-        }
-      } catch {}
-    }
-    return new Response(JSON.stringify(logs), {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store, no-cache, must-revalidate',
-        'Access-Control-Allow-Origin': '*'
-      }
-    });
-  }
-
-  if (request.method === 'DELETE' && url.pathname === '/logs') {
-    if (!hasPasswordConfigured(env)) {
-      return new Response(JSON.stringify({ error: '未設定 PAGE_PASSWORD，禁止操作', unconfigured: true }), {
-        status: 403,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-    if (!checkAuth(request, env)) {
-      if ((request.headers.get('X-Password') || '').trim() !== '') {
-        await appendOperationLog(request, env, '登入失敗', ctx);
-      }
-      return new Response(JSON.stringify({ error: '未授權' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-    if (env.SUB_CACHE) {
-      await env.SUB_CACHE.put(LOGS_KEY, '[]');
-    }
-    return new Response('OK', {
-      status: 200,
-      headers: { 'Access-Control-Allow-Origin': '*' }
-    });
-  }
-
-  return null;
-}
-
-````
-
-## File: src/routes/sub.ts
-````ts
-// src/routes/sub.ts
-import { Env } from '../types';
-import { HTML_PAGE } from '../ui';
-import {
-  toSingBoxWithTemplate,
-  toClashWithTemplate,
-  toBase64,
-  toSurge,
-  toQuantumultX,
-  toLoon,
-  toHonk
-} from '../generators';
-import { loadNodesWithTraffic, filterAndRenameNodes } from '../services/node-loader';
-import { scheduleLog } from '../services/audit';
-import { timingSafeEqualStr } from '../utils';
-
-function buildExactBase64SubUrl(url: URL, storedToken: string): string {
-  const u = new URL(url.toString());
-  const isLocal = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
-  if (!isLocal) {
-    u.protocol = 'https:';
-  }
-  u.searchParams.delete('force');
-  u.searchParams.delete('nocache');
-  if (storedToken && !u.searchParams.has('token')) {
-    u.searchParams.set('token', storedToken);
-  }
-  u.searchParams.set('target', 'base64');
-  return u.toString();
-}
-
-export async function handleSubRoute(
-  request: Request,
-  env: Env,
-  ctx: ExecutionContext,
-  url: URL,
-  version: string
-): Promise<Response> {
-  let urlParam = url.searchParams.get('url') || '';
-  let includeParam = url.searchParams.get('include') || '';
-  let excludeParam = url.searchParams.get('exclude') || '';
-  let renameParam = url.searchParams.get('rename') || '';
-  const nameParam = url.searchParams.get('name') || '';
-  const forceRefresh = url.searchParams.has('force') || url.searchParams.has('nocache');
-
-  const rawPath = url.pathname.replace(/^\/+/, '');
-  const path = decodeURIComponent(rawPath).trim();
-  let detectedProfileName = nameParam;
-  let storedToken = '';
-  let foundInKv = false;
-
-  if (path && path !== 'sub' && path !== 'favicon.ico' && path !== '') {
-    if (!detectedProfileName) {
-      detectedProfileName = path;
-    }
-
-    const candidateKeys = Array.from(new Set([path, path.toLowerCase(), path.toUpperCase()]));
-    const kvResults = await Promise.all(candidateKeys.map(k => env.SUB_CACHE.get(k)));
-    const stored = kvResults.find(v => Boolean(v)) || null;
-
-    if (stored) {
-      foundInKv = true;
-      try {
-        const parsed = JSON.parse(stored) as {
-          content?: string;
-          include?: string;
-          exclude?: string;
-          rename?: string;
-          token?: string;
-        };
-        if (parsed && parsed.content) {
-          urlParam = parsed.content;
-          if (!includeParam) includeParam = parsed.include || '';
-          if (!excludeParam) excludeParam = parsed.exclude || '';
-          if (!renameParam) renameParam = parsed.rename || '';
-          storedToken = (parsed.token || '').trim();
-        }
-      } catch {
-        urlParam = stored;
-      }
-    }
-
-    if (!urlParam || urlParam.trim() === '') {
-      try {
-        const favsData = await env.SUB_CACHE.get('favorites');
-        if (favsData) {
-          const favsList = JSON.parse(favsData) as Array<Record<string, string>>;
-          const matched = favsList.find(f => f.name && f.name.trim().toLowerCase() === path.toLowerCase());
-          if (matched && matched.url) {
-            foundInKv = true;
-            urlParam = matched.url;
-            if (!includeParam) includeParam = matched.include || '';
-            if (!excludeParam) excludeParam = matched.exclude || '';
-            if (!renameParam) renameParam = matched.rename || '';
-            storedToken = (matched.token || '').trim();
-            detectedProfileName = matched.name;
-          }
-        }
-      } catch {}
-    }
-
-    // 防掃描校驗：若配置設有 Token，無 Token 或錯誤 Token 統一回傳 404 Not Found（防列舉），並記為異常存取
-    if (foundInKv && storedToken) {
-      const providedToken = (url.searchParams.get('token') || '').trim();
-      if (!providedToken || !timingSafeEqualStr(providedToken, storedToken)) {
-        scheduleLog(request, env, ctx, '異常存取');
-        return new Response('Not Found', {
-          status: 404,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
-      }
-    }
-  }
-
-  if (!urlParam || urlParam.trim() === '') {
-    if (path === 'sub') {
-      return new Response('Error: Missing parameter "url"', { status: 400 });
-    }
-    if (path === 'favicon.ico') {
-      return new Response(null, { status: 204 });
-    }
-    if (path !== '') {
-      return new Response('Not Found', {
-        status: 404,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    }
-    const dynamicHtml = HTML_PAGE.replace('id="appVersionBadge">PRO</span>', `id="appVersionBadge">v${version}</span>`);
-    return new Response(dynamicHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-  }
-
-  let target = url.searchParams.get('target');
-
-  if (!target) {
-    const ua = (request.headers.get('User-Agent') || '').toLowerCase();
-    if (ua.includes('clash') || ua.includes('mihomo') || ua.includes('stash') || ua.includes('surfboard')) {
-      target = 'clash';
-    } else if (ua.includes('sing-box') || ua.includes('singbox') || ua.includes('hiddify')) {
-      target = 'singbox';
-    } else if (ua.includes('surge')) {
-      target = 'surge';
-    } else if (ua.includes('quantumult')) {
-      target = 'quanx';
-    } else if (ua.includes('loon')) {
-      target = 'loon';
-    } else if (ua.includes('honk') || ua.includes('dae')) {
-      target = 'honk';
-    } else if (ua.includes('v2ray') || ua.includes('shadowrocket')) {
-      target = 'base64';
-    }
-  }
-
-  const finalProfileName = detectedProfileName || 'subscription';
-
-  // Honk / DAE 快速通道：僅需產出引用 Base64 訂閱的 config.dae，無需浪費時間重複抓取與解析所有上游節點
-  if (target === 'honk' || target === 'dae') {
-    try {
-      const base64SubUrl = buildExactBase64SubUrl(url, storedToken);
-      const result = await toHonk([], base64SubUrl, finalProfileName, forceRefresh);
-      scheduleLog(request, env, ctx, '獲取訂閱');
-
-      const filenameAscii = `${finalProfileName.replace(/[^a-zA-Z0-9_-]/g, '_')}.dae`;
-      const filenameUtf8 = encodeURIComponent(`${finalProfileName}.dae`);
-
-      return new Response(result, {
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Expose-Headers':
-            'Content-Disposition, Profile-Title, Subscription-Title, Profile-Update-Interval, subscription-userinfo',
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-          'Content-Disposition': `inline; filename="${filenameAscii}"; filename*=UTF-8''${filenameUtf8}`,
-          'Profile-Title': finalProfileName,
-          'Subscription-Title': finalProfileName,
-          'profile-update-interval': '3600'
-        }
-      });
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return new Response(`轉換配置失敗: ${msg}`, {
-        status: 500,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
-  }
-
-  const { nodes: allNodes, errors, traffic } = await loadNodesWithTraffic(urlParam);
-
-  if (allNodes.length === 0) {
-    const errorMsg = errors.length > 0 ? errors.join('\n') : '未解析到任何有效節點。';
-    return new Response(errorMsg, { status: 400 });
-  }
-
-  const uniqueNodes = filterAndRenameNodes(allNodes, includeParam, excludeParam, renameParam);
-
-  if (uniqueNodes.length === 0) {
-    return new Response('所有節點均已被過濾條件排除，無可用節點。', { status: 400 });
-  }
-
-  if (!target) {
-    scheduleLog(request, env, ctx, '獲取訂閱');
-
-    const host = `https://${url.host}`;
-    let basePreview = `${host}/?url=${encodeURIComponent(urlParam)}`;
-    if (path && path !== 'sub' && path !== 'favicon.ico' && path !== '') {
-      basePreview = `${host}/${encodeURIComponent(path)}`;
-      if (storedToken) basePreview += `?token=${encodeURIComponent(storedToken)}`;
-    }
-    const sep = basePreview.includes('?') ? '&' : '?';
-
-    let filterQuery = '';
-    if (includeParam && !foundInKv) filterQuery += `&include=${encodeURIComponent(includeParam)}`;
-    if (excludeParam && !foundInKv) filterQuery += `&exclude=${encodeURIComponent(excludeParam)}`;
-    if (renameParam && !foundInKv) filterQuery += `&rename=${encodeURIComponent(renameParam)}`;
-    if (detectedProfileName && !foundInKv) filterQuery += `&name=${encodeURIComponent(detectedProfileName)}`;
-
-    const htmlInfo = `<!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>轉換完成</title><style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: radial-gradient(ellipse at 50% 0%, #0d1633 0%, #040711 75%); color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative; overflow-x: hidden; }
-body::before, body::after { content: ""; position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: -1; }
-body::before { width: 420px; height: 420px; top: -100px; left: -80px; background: rgba(59, 130, 246, 0.34); }
-body::after { width: 440px; height: 440px; bottom: -120px; right: -80px; background: rgba(6, 182, 212, 0.25); }
-.glass-panel { background: linear-gradient(145deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 100%); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.16); border-radius: 24px; padding: 36px 28px; max-width: 680px; width: 100%; text-align: center; box-shadow: 0 24px 56px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.22); }
-h1 { font-size: 1.5rem; margin-bottom: 22px; font-weight: 700; }
-.links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-a { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; background: linear-gradient(135deg, rgba(59,130,246,0.88), rgba(37,99,235,0.85)); color: #fff; text-decoration: none; border-radius: 14px; font-weight: 600; font-size: 0.92rem; border: 1px solid rgba(255,255,255,0.24); box-shadow: 0 8px 20px rgba(37,99,235,0.35), inset 0 1px 0 rgba(255,255,255,0.32); transition: transform 0.2s, box-shadow 0.2s; }
-a:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(59,130,246,0.48), inset 0 1px 0 rgba(255,255,255,0.4); }
-@media (prefers-reduced-motion: reduce) { a { transition: none; } }
-</style></head>
-<body>
-  <div class="glass-panel">
-    <h1>⚡ 成功轉換 ${uniqueNodes.length} 個節點</h1>
-    <div class="links">
-      <a href="${basePreview}${sep}target=clash${filterQuery}">Clash Meta (YAML)</a>
-      <a href="${basePreview}${sep}target=singbox${filterQuery}">Sing-Box (JSON)</a>
-      <a href="${basePreview}${sep}target=surge${filterQuery}">Surge 5</a>
-      <a href="${basePreview}${sep}target=quanx${filterQuery}">Quantumult X</a>
-      <a href="${basePreview}${sep}target=loon${filterQuery}">Loon</a>
-      <a href="${basePreview}${sep}target=base64${filterQuery}">Base64</a>
-      <a href="${basePreview}${sep}target=honk${filterQuery}">Honk / dae (config.dae)</a>
-    </div>
-  </div>
-</body></html>`;
-    return new Response(htmlInfo, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-  }
-
-  let result = '';
-  let contentType = 'text/plain';
-  let fileExt = '.txt';
-
-  try {
-    if (target === 'clash') {
-      result = await toClashWithTemplate(uniqueNodes, env, forceRefresh);
-      contentType = 'text/yaml';
-      fileExt = '.yaml';
-    } else if (target === 'surge') {
-      result = toSurge(uniqueNodes);
-      contentType = 'text/plain';
-      fileExt = '.conf';
-    } else if (target === 'quanx' || target === 'qx') {
-      result = toQuantumultX(uniqueNodes);
-      contentType = 'text/plain';
-      fileExt = '.txt';
-    } else if (target === 'loon') {
-      result = toLoon(uniqueNodes);
-      contentType = 'text/plain';
-      fileExt = '.conf';
-    } else if (target === 'base64') {
-      result = toBase64(uniqueNodes);
-      contentType = 'text/plain';
-      fileExt = '.txt';
-    } else {
-      result = await toSingBoxWithTemplate(uniqueNodes, env, forceRefresh);
-      contentType = 'application/json';
-      fileExt = '.json';
-    }
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return new Response(`轉換配置失敗: ${msg}`, {
-      status: 500,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
-    });
-  }
-
-  scheduleLog(request, env, ctx, '獲取訂閱');
-
-  const filenameAscii = `${finalProfileName.replace(/[^a-zA-Z0-9_-]/g, '_')}${fileExt}`;
-  const filenameUtf8 = encodeURIComponent(`${finalProfileName}${fileExt}`);
-
-  const responseHeaders: Record<string, string> = {
-    'Content-Type': `${contentType}; charset=utf-8`,
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Expose-Headers':
-      'Content-Disposition, Profile-Title, Subscription-Title, Profile-Update-Interval, subscription-userinfo',
-    'Cache-Control': 'no-store, no-cache, must-revalidate',
-    'Content-Disposition': `inline; filename="${filenameAscii}"; filename*=UTF-8''${filenameUtf8}`,
-    'Profile-Title': finalProfileName,
-    'Subscription-Title': finalProfileName,
-    'profile-update-interval': '3600'
-  };
-
-  if (traffic.hasTrafficInfo) {
-    let userInfoHeader = `upload=${traffic.totalUpload}; download=${traffic.totalDownload}; total=${traffic.totalTotal}`;
-    if (traffic.minExpire > 0) userInfoHeader += `; expire=${traffic.minExpire}`;
-    responseHeaders['subscription-userinfo'] = userInfoHeader;
-  }
-
-  return new Response(result, { headers: responseHeaders });
-}
-
-````
-
-## File: src/index.ts
-````ts
-// src/index.ts
-// @ts-ignore
-import packageJson from '../package.json';
-import { Env } from './types';
-import { handleArgoRoutes } from './routes/argo';
-import { handleAdminRoutes } from './routes/admin';
-import { handleFavsRoutes } from './routes/favs';
-import { handleSubRoute } from './routes/sub';
-
-const version = packageJson.version;
-
-export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const url = new URL(request.url);
-
-    if (request.method === 'OPTIONS') {
-      return new Response(null, {
-        headers: {
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, X-Password, X-Login-Attempt'
-        }
-      });
-    }
-
-    if (request.method === 'GET' && url.pathname === '/version') {
-      return new Response(`subconverter v${version} ${url.host} backend\n`, {
-        headers: {
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Access-Control-Allow-Origin': '*'
-        }
-      });
-    }
-
-    const argoResp = await handleArgoRoutes(request, env, url);
-    if (argoResp) return argoResp;
-
-    const adminResp = await handleAdminRoutes(request, env, ctx, url);
-    if (adminResp) return adminResp;
-
-    const favsResp = await handleFavsRoutes(request, env, ctx, url);
-    if (favsResp) return favsResp;
-
-    return handleSubRoute(request, env, ctx, url, version);
-  }
-};
-
-````
-
-## File: src/generators/singbox.ts
-````ts
-// src/generators/singbox.ts
-import { Env, ProxyNode } from '../types';
-import { REMOTE_CONFIG, FALLBACK_SINGBOX_RULES } from '../config/rules';
-import { isIpAddress, stripJsonComments, fetchTemplateDirect } from './common';
-
-const SKIP_NODE_INJECTION_TAGS = new Set(['🏠 私有網絡', '🛑 廣告攔截']);
-const BUILTIN_ONLY_OUTBOUNDS = new Set(['direct', 'DIRECT', 'reject', 'REJECT', 'block']);
-
-export async function toSingBoxWithTemplate(
-  nodes: ProxyNode[],
-  _env?: Env,
-  forceRefresh = false
-): Promise<string> {
-  const text = await fetchTemplateDirect(REMOTE_CONFIG.singbox, FALLBACK_SINGBOX_RULES, forceRefresh);
-  const config = JSON.parse(stripJsonComments(text));
-
-  if (!config.http_clients || !Array.isArray(config.http_clients) || config.http_clients.length === 0) {
-    config.http_clients = [{ tag: 'default' }];
-  } else {
-    config.http_clients.forEach((hc: Record<string, unknown>) => {
-      if (hc.detour === 'direct' || hc.detour === 'DIRECT') {
-        delete hc.detour;
-      }
-    });
-  }
-
-  if (config.dns) {
-    config.dns.final = 'remote-dns';
-    if (Array.isArray(config.dns.servers)) {
-      config.dns.servers = config.dns.servers.filter((s: Record<string, unknown>) => s.type !== 'rcode');
-      config.dns.servers.forEach((s: Record<string, unknown>) => {
-        if (s.detour === 'direct' || s.detour === 'DIRECT') delete s.detour;
-      });
-    }
-    if (Array.isArray(config.dns.rules)) {
-      config.dns.rules = config.dns.rules.filter((r: Record<string, unknown>) => !('outbound' in r));
-    }
-
-    const nodesWithCustomDoh = nodes.filter(n => n.ech && n.echDoh && /^https?:\/\//i.test(n.echDoh));
-    if (nodesWithCustomDoh.length > 0) {
-      const dohMap = new Map<string, string>();
-      for (const n of nodesWithCustomDoh) {
-        const domain = n.echQueryServerName || n.sni || n.server;
-        const dohUrl = n.echDoh!;
-        if (domain && !isIpAddress(domain) && !dohMap.has(domain)) {
-          dohMap.set(domain, dohUrl);
-        }
-      }
-
-      for (const [domain, dohUrl] of dohMap.entries()) {
-        let serverHost = dohUrl;
-        let serverPath = '/dns-query';
-        let serverPort: number | undefined = undefined;
-        try {
-          const u = new URL(dohUrl);
-          serverHost = u.hostname;
-          serverPath = `${u.pathname || '/dns-query'}${u.search}`;
-          if (u.port) {
-            serverPort = parseInt(u.port, 10) || undefined;
-          }
-        } catch {}
-
-        const tag = `ech-doh-${domain.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-        if (!config.dns.servers.some((s: Record<string, unknown>) => s.tag === tag)) {
-          const dnsServerObj: Record<string, unknown> = {
-            tag,
-            type: 'https',
-            server: serverHost,
-            domain_resolver: 'system-dns'
-          };
-          if (serverPort) {
-            dnsServerObj.server_port = serverPort;
-          }
-          if (serverPath && serverPath !== '/') {
-            dnsServerObj.path = serverPath;
-          }
-          config.dns.servers.push(dnsServerObj);
-        }
-
-        const alreadyExists = config.dns.rules.some((r: Record<string, unknown>) => {
-          const doms = r.domain as string[] | undefined;
-          return Array.isArray(doms) && doms.includes(domain) && r.server === tag;
-        });
-
-        if (!alreadyExists) {
-          config.dns.rules.unshift({
-            domain: [domain],
-            domain_suffix: [domain],
-            server: tag
-          });
-        }
-      }
-    }
-
-    // 遍歷所有 DNS 伺服器，確保域名地址均帶有 domain_resolver (Sing-Box 1.14+ 強制規範)
-    if (Array.isArray(config.dns.servers)) {
-      config.dns.servers.forEach((s: Record<string, unknown>) => {
-        if (s.server && typeof s.server === 'string' && !isIpAddress(s.server)) {
-          if (!s.domain_resolver) {
-            s.domain_resolver = 'system-dns';
-          }
-        }
-      });
-    }
-  }
-
-  if (!config.route) config.route = {};
-  config.route.default_domain_resolver = 'system-dns';
-  config.route.default_http_client = 'default';
-
-  if (Array.isArray(config.route.rule_set)) {
-    config.route.rule_set.forEach((rs: Record<string, unknown>) => {
-      delete rs.download_detour;
-    });
-  }
-
-  if (Array.isArray(config.inbounds)) {
-    config.inbounds.forEach((ib: Record<string, unknown>) => {
-      delete ib.sniff;
-      delete ib.sniff_override_destination;
-      delete ib.domain_strategy;
-    });
-  }
-
-  const outbounds: Record<string, unknown>[] = [];
-  const endpoints: Record<string, unknown>[] = [];
-  const allNodeTags: string[] = [];
-
-  nodes.forEach(n => {
-    allNodeTags.push(n.name);
-
-    if (n.type === 'wireguard' && n.wireguard) {
-      const wg = n.wireguard;
-      const peerObj: Record<string, unknown> = {
-        address: n.server,
-        port: n.port,
-        public_key: wg.publicKey,
-        allowed_ips: ['0.0.0.0/0', '::/0']
-      };
-      if (wg.presharedKey) peerObj.pre_shared_key = wg.presharedKey;
-      if (wg.reserved && wg.reserved.length > 0) peerObj.reserved = wg.reserved;
-
-      endpoints.push({
-        type: 'wireguard',
-        tag: n.name,
-        address: wg.localAddress,
-        private_key: wg.privateKey,
-        peers: [peerObj],
-        mtu: wg.mtu || 1420
-      });
-    } else {
-      const obj = JSON.parse(JSON.stringify(n.singboxObj));
-      if (obj.transport?.type === 'ws' && obj.tls?.enabled === true && (!obj.tls.alpn || obj.tls.alpn.length === 0)) {
-        obj.tls.alpn = ['http/1.1'];
-      }
-
-      if (n.ech && obj.tls) {
-        const echObj: Record<string, unknown> = { enabled: true };
-        if (n.echQueryServerName && !isIpAddress(n.echQueryServerName)) {
-          echObj.query_server_name = n.echQueryServerName;
-        }
-        obj.tls.ech = echObj;
-      }
-
-      outbounds.push(obj);
-    }
-  });
-
-  if (endpoints.length > 0) {
-    if (!config.endpoints || !Array.isArray(config.endpoints)) {
-      config.endpoints = [];
-    }
-    config.endpoints.push(...endpoints);
-  }
-
-  if (!Array.isArray(config.outbounds)) config.outbounds = [];
-  config.outbounds.push(...outbounds);
-
-  config.outbounds.forEach((out: Record<string, unknown>) => {
-    if (out.type === 'selector' || out.type === 'urltest') {
-      const groupTag = String(out.tag || '');
-      if (SKIP_NODE_INJECTION_TAGS.has(groupTag)) return;
-
-      if (!Array.isArray(out.outbounds)) out.outbounds = [];
-      const arr = out.outbounds as string[];
-      if (arr.length > 0 && arr.every(item => BUILTIN_ONLY_OUTBOUNDS.has(item))) {
-        return;
-      }
-
-      allNodeTags.forEach(tag => {
-        if (!arr.includes(tag)) arr.push(tag);
-      });
-    }
-  });
-
-  return JSON.stringify(config, null, 2);
-}
-
-````
-
-## File: src/generators/legacy.ts
-````ts
-// src/generators/legacy.ts
-import { ProxyNode } from '../types';
-
-export function toSurge(nodes: ProxyNode[]): string {
-  const lines: string[] = ['[Proxy]'];
-  const nodeNames: string[] = [];
-  const wgSections: string[] = [];
-
-  for (const node of nodes) {
-    let line = '';
-    const name = node.name.replace(/[,=]/g, '').trim();
-
-    if (node.type === 'shadowsocks') {
-      line = `${name} = ss, ${node.server}, ${node.port}, encrypt-method=${node.cipher}, password=${node.password}, udp-relay=true`;
-      if (node.sni) line += `, sni=${node.sni}`;
-    } else if (node.type === 'trojan') {
-      line = `${name} = trojan, ${node.server}, ${node.port}, password=${node.password}, sni=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}, udp-relay=true`;
-      if (node.network === 'ws') {
-        line += `, ws=true, ws-path=${node.wsPath || '/'}`;
-        if (node.wsHeaders?.Host) line += `, ws-headers=Host:${node.wsHeaders.Host}`;
-      }
-    } else if (node.type === 'vmess') {
-      line = `${name} = vmess, ${node.server}, ${node.port}, username=${node.uuid}, tls=${node.tls ? 'true' : 'false'}, udp-relay=true`;
-      if (node.sni) line += `, sni=${node.sni}`;
-      if (node.network === 'ws') {
-        line += `, ws=true, ws-path=${node.wsPath || '/'}`;
-        if (node.wsHeaders?.Host) line += `, ws-headers=Host:${node.wsHeaders.Host}`;
-      }
-    } else if (node.type === 'vless') {
-      line = `${name} = vless, ${node.server}, ${node.port}, username=${node.uuid}, tls=${node.tls ? 'true' : 'false'}, sni=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}, udp-relay=true`;
-      if (node.network === 'ws') {
-        line += `, ws=true, ws-path=${node.wsPath || '/'}`;
-        if (node.wsHeaders?.Host) line += `, ws-headers=Host:${node.wsHeaders.Host}`;
-      }
-    } else if (node.type === 'hysteria2') {
-      line = `${name} = hysteria2, ${node.server}, ${node.port}, password=${node.password}, sni=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}, udp-relay=true`;
-    } else if (node.type === 'tuic') {
-      line = `${name} = tuic, ${node.server}, ${node.port}, token=${node.password}, sni=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}`;
-    } else if (node.type === 'wireguard' && node.wireguard) {
-      const wg = node.wireguard;
-      const safeSecName = name.replace(/[^a-zA-Z0-9_-]/g, '_');
-      line = `${name} = wireguard, section-name=${safeSecName}`;
-
-      let wgSec = `\n[WireGuard ${safeSecName}]\n`;
-      wgSec += `private-key = ${wg.privateKey}\n`;
-      wgSec += `self-ip = ${wg.localAddress[0]?.split('/')[0] || '10.2.0.2'}\n`;
-      if (wg.localAddress[1]) {
-        wgSec += `self-ip-v6 = ${wg.localAddress[1]?.split('/')[0]}\n`;
-      }
-      if (wg.dns) {
-        wgSec += `dns-server = ${wg.dns}\n`;
-      }
-      wgSec += `peer = (public-key = ${wg.publicKey || ''}, allowed-ips = "0.0.0.0/0, ::/0", endpoint = ${node.server}:${node.port}, keepalive = 25)\n`;
-      wgSections.push(wgSec);
-    }
-
-    if (line) {
-      lines.push(line);
-      nodeNames.push(name);
-    }
-  }
-
-  lines.push('\n[Proxy Group]');
-  if (nodeNames.length > 0) {
-    lines.push(`🚀 節點選擇 = select, ⚡ 自動選擇, DIRECT, ${nodeNames.join(', ')}`);
-    lines.push(`⚡ 自動選擇 = url-test, ${nodeNames.join(', ')}, url=http://www.gstatic.com/generate_204, interval=300, tolerance=50`);
-  } else {
-    lines.push('🚀 節點選擇 = select, DIRECT');
-    lines.push('⚡ 自動選擇 = select, DIRECT');
-  }
-  lines.push('🐟 漏網之魚 = select, 🚀 節點選擇, DIRECT');
-
-  lines.push('\n[Rule]');
-  lines.push('GEOIP,CN,DIRECT');
-  lines.push('FINAL,🐟 漏網之魚\n');
-
-  if (wgSections.length > 0) {
-    lines.push(wgSections.join('\n'));
-  }
-
-  return lines.join('\n');
-}
-
-export function toQuantumultX(nodes: ProxyNode[]): string {
-  const lines: string[] = [];
-
-  for (const node of nodes) {
-    const name = node.name.replace(/[,=]/g, '').trim();
-
-    if (node.type === 'shadowsocks') {
-      lines.push(`shadowsocks=${node.server}:${node.port}, method=${node.cipher}, password=${node.password}, fast-open=false, udp-relay=true, tag=${name}`);
-    } else if (node.type === 'trojan') {
-      lines.push(`trojan=${node.server}:${node.port}, password=${node.password}, over-tls=true, tls-host=${node.sni || node.server}, fast-open=false, udp-relay=true, tag=${name}`);
-    } else if (node.type === 'vmess') {
-      let vmessLine = `vmess=${node.server}:${node.port}, method=none, password=${node.uuid}, fast-open=false, udp-relay=true, tag=${name}`;
-      if (node.tls) vmessLine += `, over-tls=true, tls-host=${node.sni || node.server}`;
-      if (node.network === 'ws') vmessLine += `, obfs=ws, obfs-uri=${node.wsPath || '/'}`;
-      lines.push(vmessLine);
-    } else if (node.type === 'vless') {
-      let vlessLine = `vless=${node.server}:${node.port}, method=none, password=${node.uuid}, fast-open=false, udp-relay=true, tag=${name}`;
-      if (node.tls) vlessLine += `, over-tls=true, tls-host=${node.sni || node.server}`;
-      if (node.network === 'ws') {
-        vlessLine += `, obfs=ws, obfs-uri=${node.wsPath || '/'}`;
-        if (node.wsHeaders?.Host) vlessLine += `, obfs-host=${node.wsHeaders.Host}`;
-      }
-      lines.push(vlessLine);
-    } else if (node.type === 'hysteria2') {
-      lines.push(`hysteria2=${node.server}:${node.port}, password=${node.password}, tls-host=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}, tag=${name}`);
-    }
-  }
-
-  if (lines.length === 0) {
-    return '# 未在該訂閱中找到相容的節點';
-  }
-
-  return lines.join('\n');
-}
-
-export function toLoon(nodes: ProxyNode[]): string {
-  const lines: string[] = ['[Proxy]'];
-
-  for (const node of nodes) {
-    const name = node.name.replace(/[,=]/g, '').trim();
-    if (node.type === 'shadowsocks') {
-      lines.push(`${name} = Shadowsocks,${node.server},${node.port},${node.cipher},"${node.password}",fast-open=false,udp=true`);
-    } else if (node.type === 'trojan') {
-      lines.push(`${name} = Trojan,${node.server},${node.port},"${node.password}",sni=${node.sni || node.server},skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'},udp=true`);
-    } else if (node.type === 'vless') {
-      let l = `${name} = Vless,${node.server},${node.port},"${node.uuid}",tls=${node.tls ? 'true' : 'false'},sni=${node.sni || node.server},skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'},udp=true`;
-      if (node.network === 'ws') l += `,transport=ws,path=${node.wsPath || '/'}`;
-      lines.push(l);
-    } else if (node.type === 'vmess') {
-      let v = `${name} = vmess,${node.server},${node.port},auto,"${node.uuid}",fast-open=false,udp=true`;
-      if (node.tls) v += `,over-tls=true,tls-name=${node.sni || node.server}`;
-      if (node.network === 'ws') v += `,transport=ws,path=${node.wsPath || '/'}`;
-      lines.push(v);
-    } else if (node.type === 'hysteria2') {
-      lines.push(`${name} = Hysteria2,${node.server},${node.port},password=${node.password},sni=${node.sni || node.server},skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'},udp=true`);
-    }
-  }
-
-  return lines.join('\n');
-}
-
-````
-
-## File: src/generators/common.ts
-````ts
-// src/generators/common.ts
-export function isIpAddress(str: string): boolean {
-  return /^(\d{1,3}\.){3}\d{1,3}$/.test(str) || str.includes(':');
-}
-
-// 防禦性濾網：安全過濾 JSON 字串中意外存在的單行與多行註解，防止 JSON.parse 報錯
-export function stripJsonComments(jsonStr: string): string {
-  return jsonStr.replace(/\\"|"(?:\\"|[^"])*"|(\/\/.*|\/\*[\s\S]*?\*\/)/g, (match, group) => {
-    return group ? '' : match;
-  });
-}
-
-export async function fetchWithTimeout(
-  url: string,
-  init: RequestInit = {},
-  timeoutMs = 5000
-): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-// 具備 Cloudflare 60 秒邊緣快取與 4 秒超時降級的遠端模板直讀（帶 ?force=1 可強制穿透刷新）
-export async function fetchTemplateDirect(
-  url: string,
-  fallbackStr: string,
-  forceRefresh = false
-): Promise<string> {
-  const edgeCache = typeof caches !== 'undefined' ? (caches as unknown as { default?: Cache }).default : undefined;
-  const cacheKey = new Request(url, { method: 'GET' });
-
-  if (!forceRefresh && edgeCache) {
-    try {
-      const cached = await edgeCache.match(cacheKey);
-      if (cached) {
-        return await cached.text();
-      }
-    } catch {}
-  }
-
-  try {
-    const sep = url.includes('?') ? '&' : '?';
-    const fetchUrl = forceRefresh ? `${url}${sep}t=${Date.now()}` : url;
-    const resp = await fetchWithTimeout(
-      fetchUrl,
-      { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } },
-      4000
-    );
-    if (resp.ok) {
-      const text = await resp.text();
-      if (edgeCache && text.trim()) {
-        try {
-          await edgeCache.put(
-            cacheKey,
-            new Response(text, {
-              headers: {
-                'Content-Type': 'text/plain; charset=utf-8',
-                'Cache-Control': 'public, max-age=60'
-              }
-            })
-          );
-        } catch {}
-      }
-      return text;
-    }
-  } catch {}
-
-  return fallbackStr;
-}
-
-````
-
-## File: src/generators/uri.ts
-````ts
-// src/generators/uri.ts
-import { ProxyNode } from '../types';
-import { utf8ToBase64 } from '../utils';
-
-function formatHost(host: string): string {
-  return host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
-}
-
-function buildWsPathWithEarlyData(wsPath: string | undefined, earlyDataLength: number | undefined): string {
-  const basePath = wsPath || '/';
-  if (!earlyDataLength || earlyDataLength <= 0) return basePath;
-  if (/[?&]ed=[0-9]+/i.test(basePath)) return basePath;
-  const sep = basePath.includes('?') ? '&' : '?';
-  return `${basePath}${sep}ed=${earlyDataLength}`;
-}
-
-export function toRawLinks(nodes: ProxyNode[]): string {
-  const links = nodes
-    .map(node => {
-      try {
-        const host = formatHost(node.server);
-
-        if (node.type === 'vless') {
-          const params = new URLSearchParams();
-          params.set('encryption', 'none');
-          params.set('security', node.reality ? 'reality' : node.tls ? 'tls' : 'none');
-          params.set('type', node.network || 'tcp');
-          if (node.flow) params.set('flow', node.flow);
-          if (node.tls || node.reality) {
-            if (node.sni) params.set('sni', node.sni);
-            if (node.fingerprint) params.set('fp', node.fingerprint);
-            if (node.alpn && node.alpn.length > 0) params.set('alpn', node.alpn.join(','));
-            if (node.skipCertVerify) params.set('allowInsecure', '1');
-            if (node.ech) {
-              if (node.echDoh && node.echQueryServerName) {
-                params.set('ech', `${node.echQueryServerName}+${node.echDoh}`);
-              } else if (node.echDoh) {
-                params.set('ech', node.echDoh);
-              } else if (node.echQueryServerName) {
-                params.set('ech', node.echQueryServerName);
-              } else {
-                params.set('ech', '1');
-              }
-            }
-          }
-          if (node.reality) {
-            params.set('pbk', node.reality.publicKey);
-            params.set('sid', node.reality.shortId);
-            if (node.reality.spiderX) params.set('spx', node.reality.spiderX);
-          }
-          if (node.network === 'ws') {
-            params.set('path', buildWsPathWithEarlyData(node.wsPath, node.earlyDataLength));
-            if (node.wsHeaders?.Host) params.set('host', node.wsHeaders.Host);
-          }
-          if (node.network === 'xhttp' || node.network === 'splithttp') {
-            if (node.xhttpPath) params.set('path', node.xhttpPath);
-            if (node.xhttpHost) params.set('host', node.xhttpHost);
-            if (node.xhttpMode) params.set('mode', node.xhttpMode);
-          }
-          if (node.network === 'grpc' && node.grpcServiceName) {
-            params.set('serviceName', node.grpcServiceName);
-          }
-          return `vless://${encodeURIComponent(node.uuid || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
-        }
-        if (node.type === 'hysteria2') {
-          const params = new URLSearchParams();
-          if (node.sni) params.set('sni', node.sni);
-          if (node.obfs) {
-            params.set('obfs', node.obfs);
-            if (node.obfsPassword) params.set('obfs-password', node.obfsPassword);
-          }
-          if (node.skipCertVerify) params.set('insecure', '1');
-          return `hysteria2://${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
-        }
-        if (node.type === 'vmess') {
-          const vmessPath =
-            node.network === 'ws'
-              ? buildWsPathWithEarlyData(node.wsPath, node.earlyDataLength)
-              : node.wsPath || '';
-          const vmessObj = {
-            v: '2',
-            ps: node.name,
-            add: node.server,
-            port: node.port,
-            id: node.uuid,
-            aid: (node.clashObj as Record<string, unknown>)?.alterId || 0,
-            scy: node.cipher || 'auto',
-            net: node.network,
-            type: 'none',
-            host: node.wsHeaders?.Host || '',
-            path: vmessPath,
-            tls: node.tls ? 'tls' : '',
-            sni: node.sni || ''
-          };
-          return 'vmess://' + utf8ToBase64(JSON.stringify(vmessObj));
-        }
-        if (node.type === 'shadowsocks') {
-          const method = encodeURIComponent(node.cipher || '');
-          const pass = encodeURIComponent(node.password || '');
-          const params = new URLSearchParams();
-          if (node.tls) {
-            params.set('security', 'tls');
-            if (node.sni) params.set('sni', node.sni);
-            if (node.alpn) params.set('alpn', node.alpn.join(','));
-            if (node.fingerprint) params.set('fp', node.fingerprint);
-            if (node.ech) {
-              if (node.echDoh && node.echQueryServerName) {
-                params.set('ech', `${node.echQueryServerName}+${node.echDoh}`);
-              } else if (node.echDoh) {
-                params.set('ech', node.echDoh);
-              } else if (node.echQueryServerName) {
-                params.set('ech', node.echQueryServerName);
-              } else {
-                params.set('ech', '1');
-              }
-            }
-            params.set('type', node.network || 'tcp');
-          }
-          const clashPlugin = (node.clashObj as Record<string, unknown>)?.plugin as string | undefined;
-          if (clashPlugin && !node.tls) {
-            const pluginOpts = (node.clashObj as Record<string, unknown>)?.['plugin-opts'] as Record<string, string> | undefined;
-            const optStr = pluginOpts ? ';' + new URLSearchParams(pluginOpts).toString().replace(/&/g, ';') : '';
-            params.set('plugin', clashPlugin + optStr);
-          }
-          const query = params.toString();
-          return `ss://${method}:${pass}@${host}:${node.port}${query ? '/?' + query : ''}#${encodeURIComponent(node.name)}`;
-        }
-        if (node.type === 'tuic') {
-          const params = new URLSearchParams();
-          if (node.sni) params.set('sni', node.sni);
-          if (node.congestion_control) params.set('congestion_control', node.congestion_control);
-          if (node.udp_relay_mode) params.set('udp_relay_mode', node.udp_relay_mode);
-          if (node.alpn && node.alpn.length > 0) params.set('alpn', node.alpn.join(','));
-          if (node.skipCertVerify) params.set('allow_insecure', '1');
-          return `tuic://${encodeURIComponent(node.uuid || '')}:${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
-        }
-        if (node.type === 'anytls') {
-          const params = new URLSearchParams();
-          params.set('security', 'tls');
-          if (node.sni) params.set('sni', node.sni);
-          params.set('insecure', node.skipCertVerify ? '1' : '0');
-          if (node.fingerprint) params.set('fp', node.fingerprint);
-          if (node.alpn && node.alpn.length > 0) params.set('alpn', node.alpn.join(','));
-          params.set('type', 'tcp');
-          return `anytls://${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
-        }
-        if (node.type === 'trojan') {
-          const params = new URLSearchParams();
-          if (node.sni) params.set('sni', node.sni);
-          if (node.skipCertVerify) params.set('allowInsecure', '1');
-          if (node.ech) {
-            if (node.echDoh && node.echQueryServerName) {
-              params.set('ech', `${node.echQueryServerName}+${node.echDoh}`);
-            } else if (node.echDoh) {
-              params.set('ech', node.echDoh);
-            } else if (node.echQueryServerName) {
-              params.set('ech', node.echQueryServerName);
-            } else {
-              params.set('ech', '1');
-            }
-          }
-          return `trojan://${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
-        }
-        if (node.type === 'wireguard' && node.wireguard) {
-          const wg = node.wireguard;
-          const cleanIp = wg.localAddress[0]?.split('/')[0] || '10.2.0.2';
-          const params = new URLSearchParams();
-          params.set('publickey', wg.publicKey || '');
-          params.set('privatekey', wg.privateKey || '');
-          params.set('ip', cleanIp);
-          params.set('address', cleanIp);
-          if (wg.dns) params.set('dns', wg.dns);
-          if (wg.presharedKey) params.set('presharedkey', wg.presharedKey);
-          params.set('mtu', String(wg.mtu || 1420));
-          params.set('keepalive', '25');
-          return `wireguard://${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
-        }
-        if (node.type === 'masque' && node.masque) {
-          const m = node.masque;
-          const params = new URLSearchParams();
-          params.set('public_key', m.publicKey);
-          if (m.localIpv4) params.set('ip', m.localIpv4.split('/')[0]);
-          if (m.localIpv6) params.set('ipv6', m.localIpv6.split('/')[0]);
-          if (m.mtu) params.set('mtu', String(m.mtu));
-          if (m.uri) params.set('uri', m.uri);
-          if (m.sni) params.set('sni', m.sni);
-
-          const cc = m.congestion_controller || 'bbr';
-          params.set('cca', cc);
-          params.set('cc', cc);
-          params.set('congestion_control', cc);
-          params.set('congestion_controller', cc);
-          params.set('congestion-controller', cc);
-
-          if (m.dns && m.dns.length > 0) params.set('dns', m.dns.join(','));
-          return `masque://${encodeURIComponent(m.privateKey)}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
-        }
-        return null;
-      } catch {
-        return null;
-      }
-    })
-    .filter((l): l is string => Boolean(l));
-
-  return links.join('\n');
-}
-
-export function toBase64(nodes: ProxyNode[]): string {
-  const rawLinks = toRawLinks(nodes);
-  return utf8ToBase64(rawLinks);
-}
-
-````
-
-## File: src/generators/honk.ts
-````ts
-// src/generators/honk.ts
-import { ProxyNode } from '../types';
-import { REMOTE_CONFIG, FALLBACK_HONK_RULES } from '../config/rules';
-import { fetchTemplateDirect } from './common';
-
-const AI_DAE_URL = 'https://raw.githubusercontent.com/sammy0101/myself/refs/heads/main/geosite_ai_hk_proxy.dae';
-const FALLBACK_AI_DAE_RULE = 'domain(geosite:openai, geosite:anthropic) -> AI';
-
-export async function toHonk(
-  _nodes: ProxyNode[],
-  subUrl?: string,
-  profileName?: string,
-  forceRefresh = false
-): Promise<string> {
-  const [template, aiRawText] = await Promise.all([
-    fetchTemplateDirect(REMOTE_CONFIG.honk, FALLBACK_HONK_RULES, forceRefresh),
-    fetchTemplateDirect(AI_DAE_URL, '', forceRefresh)
-  ]);
-
-  let aiRulesBody = FALLBACK_AI_DAE_RULE;
-  if (aiRawText && aiRawText.includes('domain(')) {
-    aiRulesBody = aiRawText.replace(/->\s*proxy/g, '-> AI').trim();
-  }
-
-  const finalSubTag = (profileName || 'My_Sub').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const targetSubUrl = (subUrl || 'https://example.com/sub?target=base64').replace(/'/g, '%27');
-
-  return template
-    .replace(/{{SUB_TAG}}/g, finalSubTag)
-    .replace(/{{SUB_URL}}/g, targetSubUrl)
-    .replace(/{{AI_RULES}}/g, aiRulesBody);
-}
-
-````
-
-## File: src/generators/index.ts
-````ts
-// src/generators/index.ts
-export { toRawLinks, toBase64 } from './uri';
-export { toSingBoxWithTemplate } from './singbox';
-export { toClashWithTemplate } from './clash';
-export { toHonk } from './honk';
-export { toSurge, toQuantumultX, toLoon } from './legacy';
-
-````
-
-## File: src/generators/clash.ts
-````ts
-// src/generators/clash.ts
-import yaml from 'js-yaml';
-import { Env, ProxyNode } from '../types';
-import { REMOTE_CONFIG, FALLBACK_CLASH_RULES } from '../config/rules';
-import { isIpAddress, fetchTemplateDirect } from './common';
-
-const SKIP_NODE_INJECTION_GROUPS = new Set(['🏠 私有網絡', '🛑 廣告攔截']);
-const BUILTIN_ONLY_PROXIES = new Set(['DIRECT', 'REJECT']);
-
-export async function toClashWithTemplate(
-  nodes: ProxyNode[],
-  _env?: Env,
-  forceRefresh = false
-): Promise<string> {
-  const text = await fetchTemplateDirect(REMOTE_CONFIG.clash, FALLBACK_CLASH_RULES, forceRefresh);
-  const config = yaml.load(text) as Record<string, unknown>;
-
-  const proxies = nodes.map(n => {
-    const obj = JSON.parse(JSON.stringify(n.clashObj));
-
-    if (n.ech) {
-      const echOpts: Record<string, unknown> = { enable: true };
-      if (n.echQueryServerName && !isIpAddress(n.echQueryServerName)) {
-        echOpts['query-server-name'] = n.echQueryServerName;
-      }
-      obj['ech-opts'] = echOpts;
-    }
-
-    return obj as Record<string, unknown>;
-  });
-  const proxyNames = proxies.map(p => p.name as string);
-
-  if (!Array.isArray(config.proxies)) config.proxies = [];
-  config.proxies.push(...proxies);
-
-  if (Array.isArray(config['proxy-groups'])) {
-    const groups = config['proxy-groups'] as Array<Record<string, unknown>>;
-
-    groups.forEach(group => {
-      const groupName = String(group.name || '');
-      if (SKIP_NODE_INJECTION_GROUPS.has(groupName)) return;
-
-      if (!Array.isArray(group.proxies)) group.proxies = [];
-      const arr = group.proxies as string[];
-      if (arr.length > 0 && arr.every(item => BUILTIN_ONLY_PROXIES.has(item))) {
-        return;
-      }
-
-      proxyNames.forEach(name => {
-        if (!arr.includes(name)) arr.push(name);
-      });
-    });
-  }
-
-  const nodesWithCustomDoh = nodes.filter(n => n.ech && n.echDoh && /^https?:\/\//i.test(n.echDoh));
-  if (nodesWithCustomDoh.length > 0 && config.dns && typeof config.dns === 'object') {
-    const dnsObj = config.dns as Record<string, unknown>;
-    if (!dnsObj['nameserver-policy'] || typeof dnsObj['nameserver-policy'] !== 'object') {
-      dnsObj['nameserver-policy'] = {};
-    }
-    const policy = dnsObj['nameserver-policy'] as Record<string, string[]>;
-
-    const hasProxyServerNs =
-      Array.isArray(dnsObj['proxy-server-nameserver']) && dnsObj['proxy-server-nameserver'].length > 0;
-    if (
-      hasProxyServerNs &&
-      (!dnsObj['proxy-server-nameserver-policy'] || typeof dnsObj['proxy-server-nameserver-policy'] !== 'object')
-    ) {
-      dnsObj['proxy-server-nameserver-policy'] = {};
-    }
-    const proxyPolicy = dnsObj['proxy-server-nameserver-policy'] as Record<string, string[]> | undefined;
-
-    for (const n of nodesWithCustomDoh) {
-      const domain = n.echQueryServerName || n.sni || n.server;
-      if (domain && !isIpAddress(domain)) {
-        policy[domain] = [n.echDoh!];
-        if (proxyPolicy) {
-          proxyPolicy[domain] = [n.echDoh!];
-        }
-      }
-    }
-  }
-
-  return yaml.dump(config, { indent: 2, noRefs: true });
-}
-
-````
-
-## File: src/config/rules.ts
-````ts
-// src/config/rules.ts
-export const REMOTE_CONFIG = {
-  singbox: 'https://raw.githubusercontent.com/sammy0101/cf-sub-converter/refs/heads/main/Sing-Box_Rules.JSON',
-  clash: 'https://raw.githubusercontent.com/sammy0101/cf-sub-converter/refs/heads/main/Clash_Rules.YAML',
-  honk: 'https://raw.githubusercontent.com/sammy0101/cf-sub-converter/refs/heads/main/Honk_Rules.DAE'
-};
-
-// 內嵌緊急降級模板 (Sing-Box 純 IPv4 獨立可用版，不依賴外部遠端 rule_set)
-export const FALLBACK_SINGBOX_RULES = JSON.stringify({
-  log: { level: 'info' },
-  http_clients: [{ tag: 'default' }],
-  dns: {
-    servers: [
-      { tag: 'remote-dns', type: 'https', server: '8.8.8.8', detour: '🚀 節點選擇' },
-      { tag: 'remote-cf-dns', type: 'https', server: '1.1.1.1', detour: '🚀 節點選擇' },
-      { tag: 'system-dns', type: 'local' },
-      { tag: 'fakeip-dns', type: 'fakeip', inet4_range: '198.18.0.0/15' }
-    ],
-    rules: [
-      { clash_mode: 'Direct', server: 'system-dns' },
-      { clash_mode: 'Global', query_type: ['A', 'AAAA'], server: 'fakeip-dns' },
-      { query_type: ['A', 'AAAA'], server: 'fakeip-dns' }
-    ],
-    final: 'remote-dns',
-    strategy: 'ipv4_only'
-  },
-  inbounds: [
-    {
-      type: 'tun',
-      tag: 'tun-in',
-      interface_name: 'tun0',
-      auto_route: true,
-      strict_route: true,
-      address: ['172.19.0.1/30'],
-      stack: 'mixed'
-    }
-  ],
-  outbounds: [
-    { type: 'selector', tag: '🚀 節點選擇', outbounds: ['⚡ 自動選擇', 'DIRECT'] },
-    { type: 'urltest', tag: '⚡ 自動選擇', outbounds: [], url: 'https://www.gstatic.com/generate_204', interval: '3m' },
-    { type: 'direct', tag: 'DIRECT' },
-    { type: 'block', tag: 'REJECT' }
-  ],
-  route: {
-    default_domain_resolver: 'system-dns',
-    default_http_client: 'default',
-    rules: [
-      { action: 'sniff' },
-      { protocol: 'dns', action: 'hijack-dns' },
-      { clash_mode: 'Direct', outbound: 'DIRECT' },
-      { clash_mode: 'Global', outbound: '🚀 節點選擇' },
-      { ip_is_private: true, outbound: 'DIRECT' },
-      { outbound: '🚀 節點選擇' }
-    ],
-    auto_detect_interface: true
-  },
-  experimental: {
-    cache_file: { enabled: true, store_fakeip: true }
-  }
-});
-
-// 內嵌緊急降級模板 (Clash Meta 獨立可用版，不依賴未定義的 rule-providers)
-export const FALLBACK_CLASH_RULES = `
-port: 7890
-allow-lan: true
-mode: rule
-log-level: info
-proxies: []
-proxy-groups:
-  - name: 🚀 節點選擇
-    type: select
-    proxies:
-      - ⚡ 自動選擇
-      - DIRECT
-  - name: ⚡ 自動選擇
-    type: url-test
-    url: http://www.gstatic.com/generate_204
-    interval: 300
-    proxies: []
-dns:
-  enable: true
-  enhanced-mode: fake-ip
-  fake-ip-filter:
-    - '*.lan'
-    - '*.localdomain'
-    - '*.example'
-    - '*.invalid'
-    - '*.localhost'
-    - '*.test'
-    - '*.local'
-    - '*.home.arpa'
-    - '*.msftconnecttest.com'
-    - '*.msftncsi.com'
-    - 'msftconnecttest.com'
-    - 'msftncsi.com'
-    - 'captive.apple.com'
-    - 'connectivitycheck.gstatic.com'
-    - 'connectivitycheck.platform.hicloud.com'
-    - 'detectportal.firefox.com'
-    - '+.market.xiaomi.com'
-    - 'time.*.com'
-    - 'time.*.gov'
-    - 'time.*.edu.cn'
-    - 'time.*.apple.com'
-    - 'time.apple.com'
-    - 'time-ios.apple.com'
-    - 'ntp.*.com'
-    - '+.pool.ntp.org'
-    - 'stun.*.*'
-    - 'stun.*.*.*'
-    - '+.stun.*.*'
-    - '+.stun.*.*.*'
-    - '*.srv.nintendo.net'
-    - '*.stun.playstation.net'
-    - '+.playstation.net'
-    - '+.playstation.com'
-    - '+.sonyentertainmentnetwork.com'
-    - 'xbox.*.microsoft.com'
-    - '*.xboxlive.com'
-    - '*.battlenet.com.cn'
-    - '*.wotblitz.cn'
-    - '*.wggames.cn'
-    - '*.wowsblitz.cn'
-    - '+.services.googleapis.cn'
-    - '+.googleapis.cn'
-    - '+.xn--ngstr-lra8j.com'
-    - 'clientservices.googleapis.com'
-  default-nameserver:
-    - system
-    - 119.29.29.29
-    - 223.5.5.5
-    - 1.1.1.1
-    - 8.8.8.8
-  direct-nameserver:
-    - system
-  nameserver-policy:
-    "+.cn":
-      - system
-      - https://223.5.5.5/dns-query
-      - https://doh.pub/dns-query
-  nameserver:
-    - https://8.8.8.8/dns-query
-    - https://1.1.1.1/dns-query
-rules:
-  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
-  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
-  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
-  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
-  - GEOIP,CN,DIRECT
-  - MATCH,🚀 節點選擇
-`;
-
-export const FALLBACK_HONK_RULES = `# ==============================================================================
-# OpenWrt Honk-Core / DAE 完整設定檔 (降級應急模板)
-# 儲存路徑: /etc/honk/config.dae
-# ==============================================================================
-
-global {
-    wan_interface: auto
-    lan_interface: br-lan
-    dial_mode: domain
-    allow_insecure: false
-    auto_config_kernel_parameter: true
-    data_dir: '/etc/honk'
-    log_level: info
-    log_file: ''
-    tcp_check_url: 'https://www.gstatic.com/generate_204'
-    tcp_check_http_method: HEAD
-    udp_check_dns: 'dns.google:53', '8.8.8.8', '2001:4860:4860::8888'
-    check_interval: 300s
-    check_tolerance: 50ms
-    bootstrap_resolver: '1.1.1.1:53'
-    store_subscribe: true
-    nfqueue_enable: true
-    udp_warm_node_count: 0
-    preconnect_node_count: 0
-}
-
-experimental {
-    native_api {
-        enabled: true
-        listen: '0.0.0.0:9527'
-        password_auth: true
-        config_write: true
-        ui: 'embedded'
-    }
-    cache_file {
-        enabled: true
-        store_dns: true
-    }
-}
-
-subscription {
-    {{SUB_TAG}}: '{{SUB_URL}}' {
-        route: direct
-        interval: 43200s
-    }
-}
-
-group {
-    AI {
-        policy: score
-    }
-    Microsoft {
-        policy: score
-    }
-    Game {
-        policy: score
-    }
-    Apple {
-        policy: score
-    }
-    Global {
-        policy: score
-    }
-    Fallback {
-        policy: score
-    }
-}
-
-dns {
-    client_subnet: auto
-    upstream {
-        googledns: 'tcp+udp://8.8.8.8:53'
-        googledoh: 'https://8.8.8.8/dns-query'
-        cfdns: 'tcp+udp://1.1.1.1:53'
-        cfdoh: 'https://1.1.1.1/dns-query'
-        localdns: 'udp://127.0.0.1:53'
-    }
-    routing {
-        request {
-            qtype(https) -> reject
-            qname(geosite:category-ads-all) -> reject
-            qname(geosite:cn) -> localdns
-            fallback: googledoh
-        }
-        response {
-            upstream(googledoh) && ip(geoip:cn) -> localdns
-            upstream(cfdoh) && ip(geoip:cn) -> localdns
-            fallback: accept
-        }
-    }
-}
-
-routing {
-    pname(dnsmasq, systemd-resolved) && l4proto(udp) && dport(53) -> direct(must)
-    pname(NetworkManager, systemd-networkd, systemd-resolved, dhcpcd) -> direct
-    pname(sing-box, mihomo, frpc, einat) -> direct(must)
-    dip(224.0.0.0/3, 'ff00::/8') -> direct
-    dip(geoip:private) -> direct
-    domain(geosite:category-ads-all) -> block
-
-    {{AI_RULES}}
-
-    domain(geosite:microsoft) -> Microsoft
-    domain(geosite:steam, geosite:epicgames, geosite:ea, geosite:ubisoft, geosite:blizzard) -> Game
-    domain(geosite:apple) -> Apple
-    domain(geosite:geolocation-!cn) -> Global
-    domain(geosite:cn) -> direct
-    dip(geoip:cn) -> direct
-    fallback: Fallback
-}
-`;
-
-````
-
 ## File: src/parsers/common.ts
 ````ts
 // src/parsers/common.ts
@@ -3491,6 +580,423 @@ export function parseEchInfo(val: string | null | undefined): EchInfo {
   }
 
   return { enabled: true };
+}
+
+````
+
+## File: src/parsers/index.ts
+````ts
+// src/parsers/index.ts
+import { ProxyNode } from '../types';
+import { parseMasqueConfigs, parseMasqueUri } from './masque';
+import { parseWireGuardConf, parseWireGuard, parseShadowrocketWireGuard } from './wireguard';
+import { parseClashYaml } from './clash-yaml';
+import {
+  parseShadowsocks,
+  parseVless,
+  parseHysteria2,
+  parseTuic,
+  parseAnytls,
+  parseVmess,
+  parseTrojan
+} from './uri';
+
+export { parseMasqueConfigs, parseClashYaml };
+
+export async function parseContent(content: string): Promise<ProxyNode[]> {
+  let plainText = content.replace(/^\uFEFF/, '').trim();
+
+  if (/\[Interface\]/i.test(plainText) && /\[Peer\]/i.test(plainText)) {
+    const wgNodes = parseWireGuardConf(plainText);
+    if (wgNodes.length > 0) return wgNodes;
+  }
+
+  if (/["']private_key["']/i.test(plainText) && (plainText.includes('{') || plainText.includes('['))) {
+    const masqueNodes = parseMasqueConfigs(plainText);
+    if (masqueNodes.length > 0) return masqueNodes;
+  }
+
+  if (/(^|\n)\s*proxies\s*:/i.test(plainText)) {
+    const clashNodes = parseClashYaml(plainText);
+    if (clashNodes.length > 0) return clashNodes;
+  }
+
+  const protocols = [
+    'ss://', 'vmess://', 'vless://', 'trojan://', 'tuic://',
+    'hysteria2://', 'hy2://', 'anytls://', 'wireguard://', 'warp://', 'masque://'
+  ];
+
+  const nonCommentLines = plainText
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(l => l.length > 0 && !l.startsWith('#') && !l.startsWith('//'));
+
+  const isPlainText = nonCommentLines.some(
+    l => protocols.some(p => l.startsWith(p)) || (l.includes('=') && l.includes('wireguard'))
+  );
+
+  if (!isPlainText) {
+    try {
+      let b64 = plainText.replace(/[\s\r\n]+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4 > 0) b64 += '=';
+
+      const binaryStr = atob(b64);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      const decoded = new TextDecoder('utf-8').decode(bytes);
+
+      if (/\[Interface\]/i.test(decoded) && /\[Peer\]/i.test(decoded)) {
+        const wgNodes = parseWireGuardConf(decoded);
+        if (wgNodes.length > 0) return wgNodes;
+      }
+
+      if (/["']private_key["']/i.test(decoded) && (decoded.includes('{') || decoded.includes('['))) {
+        const masqueNodes = parseMasqueConfigs(decoded);
+        if (masqueNodes.length > 0) return masqueNodes;
+      }
+
+      if (/(^|\n)\s*proxies\s*:/i.test(decoded)) {
+        const clashNodes = parseClashYaml(decoded);
+        if (clashNodes.length > 0) return clashNodes;
+      }
+
+      if (decoded && (protocols.some(p => decoded.includes(p)) || decoded.includes('wireguard'))) {
+        plainText = decoded.replace(/^\uFEFF/, '').trim();
+      } else {
+        throw new Error('Base64 解碼成功，但內容並非有效的代理節點。');
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`Base64 暴力解碼失敗: ${msg}`);
+    }
+  }
+
+  const lines = plainText.split(/\r?\n/);
+  const nodes: ProxyNode[] = [];
+
+  // 逐行容錯隔離：單一異常節點絕不影響同一份訂閱中其餘正常節點之解析
+  for (const line of lines) {
+    const l = line.replace(
+      /^[\s\uFEFF\xA0\u200B\u200C\u200D\u200E\u200F]+|[\s\uFEFF\xA0\u200B\u200C\u200D\u200E\u200F]+$/g,
+      ''
+    );
+    if (!l || l.startsWith('#') || l.startsWith('//')) continue;
+
+    try {
+      if (l.startsWith('ss://')) {
+        nodes.push(parseShadowsocks(l));
+      } else if (l.startsWith('vless://')) {
+        nodes.push(parseVless(l));
+      } else if (l.startsWith('hysteria2://') || l.startsWith('hy2://')) {
+        nodes.push(parseHysteria2(l));
+      } else if (l.startsWith('vmess://')) {
+        nodes.push(parseVmess(l));
+      } else if (l.startsWith('tuic://')) {
+        nodes.push(parseTuic(l));
+      } else if (l.startsWith('anytls://')) {
+        nodes.push(parseAnytls(l));
+      } else if (l.startsWith('trojan://')) {
+        nodes.push(parseTrojan(l));
+      } else if (l.startsWith('wireguard://') || l.startsWith('warp://')) {
+        nodes.push(parseWireGuard(l));
+      } else if (l.startsWith('masque://')) {
+        nodes.push(parseMasqueUri(l));
+      } else if (l.includes('=') && l.includes('wireguard')) {
+        nodes.push(parseShadowrocketWireGuard(l));
+      }
+    } catch {}
+  }
+
+  if (nodes.length === 0) {
+    throw new Error('資料獲取成功，但未能成功配對到任何支援的節點格式。');
+  }
+
+  return nodes;
+}
+
+````
+
+## File: src/parsers/masque.ts
+````ts
+// src/parsers/masque.ts
+import { ProxyNode, MasqueConfig } from '../types';
+import { parseProxyUri } from './common';
+
+export interface RawMasqueConfig {
+  private_key?: string;
+  'private-key'?: string;
+  endpoint_v4?: string;
+  endpoint_v6?: string;
+  endpoint_pub_key?: string;
+  'public-key'?: string;
+  public_key?: string;
+  server?: string;
+  port?: number | string;
+  ipv4?: string;
+  ipv6?: string;
+  ip?: string;
+  name?: string;
+  uri?: string;
+  sni?: string;
+  servername?: string;
+  server_name?: string;
+  congestion_controller?: string;
+  'congestion-controller'?: string;
+  congestion_control?: string;
+  cca?: string;
+  cc?: string;
+  dns?: string[] | string;
+  mtu?: number | string;
+  udp?: boolean;
+  'remote-dns-resolve'?: boolean;
+  [key: string]: unknown;
+}
+
+export function buildMasqueNode(config: RawMasqueConfig, index = 0): ProxyNode {
+  const privateKey = (config.private_key || config['private-key'] || '').trim();
+  const rawPubKey = (config.endpoint_pub_key || config.public_key || config['public-key'] || '').trim();
+  const publicKey = rawPubKey.replace(/-----BEGIN[^-]+-----|-----END[^-]+-----|[\r\n\s]/g, '');
+  const server = (config.server || config.endpoint_v4 || '').trim();
+  const port = parseInt(String(config.port || 443), 10) || 443;
+  const rawIpv4 = (config.ip || config.ipv4 || '').trim();
+
+  if (!privateKey) throw new Error(`[MASQUE] 第 ${index + 1} 個節點缺少必要欄位: private_key (私鑰)`);
+  if (!publicKey) throw new Error(`[MASQUE] 第 ${index + 1} 個節點缺少必要欄位: public_key / endpoint_pub_key (公鑰)`);
+  if (!server) throw new Error(`[MASQUE] 第 ${index + 1} 個節點缺少必要欄位: server / endpoint_v4 (伺服器端點)`);
+  if (!rawIpv4) throw new Error(`[MASQUE] 第 ${index + 1} 個節點缺少必要欄位: ip / ipv4 (客戶端內網 IP)`);
+
+  const localIpv4 = rawIpv4.includes('/') ? rawIpv4 : `${rawIpv4}/32`;
+
+  let localIpv6: string | undefined = undefined;
+  if (config.ipv6) {
+    const rawIpv6 = String(config.ipv6).trim();
+    localIpv6 = rawIpv6.includes('/') ? rawIpv6 : `${rawIpv6}/128`;
+  }
+
+  const name = config.name || (index > 0 ? `WARP-MASQUE-${index + 1}` : 'WARP-MASQUE');
+  const uri = config.uri && String(config.uri).trim() ? String(config.uri).trim() : 'https://cloudflareaccess.com';
+  const customSni = config.sni || config.servername || config.server_name;
+  const sni = customSni && String(customSni).trim() ? String(customSni).trim() : 'www.microsoft.com';
+
+  const rawCc =
+    config.cca ||
+    config.cc ||
+    config.congestion_control ||
+    config.congestion_controller ||
+    config['congestion-controller'];
+  const congestionController = rawCc && String(rawCc).trim() ? String(rawCc).trim() : 'bbr';
+  const mtu = config.mtu ? parseInt(String(config.mtu), 10) || 1280 : 1280;
+
+  let dnsList: string[] = [];
+  if (Array.isArray(config.dns) && config.dns.length > 0) {
+    dnsList = config.dns.map(d => String(d).trim()).filter(Boolean);
+  } else if (typeof config.dns === 'string' && config.dns.trim()) {
+    dnsList = config.dns.split(',').map(d => d.trim()).filter(Boolean);
+  } else {
+    dnsList = ['1.1.1.1', '8.8.8.8'];
+  }
+
+  const remoteDnsResolve =
+    config['remote-dns-resolve'] !== undefined ? Boolean(config['remote-dns-resolve']) : true;
+
+  const masqueConfig: MasqueConfig = {
+    privateKey,
+    publicKey,
+    localIpv4,
+    localIpv6,
+    mtu,
+    uri,
+    sni,
+    congestion_controller: congestionController,
+    dns: dnsList
+  };
+
+  const node: ProxyNode = {
+    type: 'masque',
+    name,
+    server,
+    port,
+    udp: true,
+    sni,
+    masque: masqueConfig
+  };
+
+  node.singboxObj = {
+    type: 'masque',
+    tag: name,
+    server,
+    server_port: port,
+    private_key: privateKey,
+    public_key: publicKey,
+    ip: localIpv4,
+    ...(localIpv6 ? { ipv6: localIpv6 } : {}),
+    uri,
+    congestion_control: congestionController,
+    mtu,
+    tls: {
+      enabled: true,
+      server_name: sni
+    }
+  };
+
+  const originalClashProps = { ...config };
+  const cleanKeys = [
+    'private_key', 'private-key', 'public_key', 'public-key', 'endpoint_pub_key',
+    'endpoint_v4', 'endpoint_v6', 'endpoint_h2_v4', 'endpoint_h2_v6',
+    'ipv4', 'license', 'id', 'access_token', 'MASQUE导航'
+  ];
+  for (const k of cleanKeys) {
+    delete originalClashProps[k];
+  }
+
+  node.clashObj = {
+    ...originalClashProps,
+    name,
+    type: 'masque',
+    server,
+    port,
+    'private-key': privateKey,
+    'public-key': publicKey,
+    ip: localIpv4.split('/')[0],
+    ...(localIpv6 ? { ipv6: localIpv6.split('/')[0] } : {}),
+    uri,
+    mtu,
+    udp: config.udp !== undefined ? Boolean(config.udp) : true,
+    'remote-dns-resolve': remoteDnsResolve,
+    'congestion-controller': congestionController,
+    dns: dnsList,
+    sni
+  };
+
+  return node;
+}
+
+export function parseMasqueConfigs(text: string): ProxyNode[] {
+  const nodes: ProxyNode[] = [];
+  const trimmed = text.trim();
+
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) {
+      parsed.forEach((item, idx) => {
+        const n = buildMasqueNode(item as RawMasqueConfig, idx);
+        if (n) nodes.push(n);
+      });
+      if (nodes.length > 0) return nodes;
+    } else if (typeof parsed === 'object' && parsed !== null) {
+      const n = buildMasqueNode(parsed as RawMasqueConfig, 0);
+      if (n) return [n];
+    }
+  } catch (err: unknown) {
+    if (err instanceof Error && err.message.startsWith('[MASQUE]')) {
+      throw err;
+    }
+  }
+
+  const objectMatches = trimmed.match(/\{[^{}]*["']private_key["'][^{}]*\}/g);
+  if (objectMatches) {
+    objectMatches.forEach((rawObj, idx) => {
+      const obj = JSON.parse(rawObj) as RawMasqueConfig;
+      const n = buildMasqueNode(obj, idx);
+      if (n) nodes.push(n);
+    });
+  }
+
+  return nodes;
+}
+
+export function parseMasqueUri(urlStr: string): ProxyNode {
+  const parsed = parseProxyUri(urlStr, 443);
+  if (!parsed) throw new Error('[MASQUE] URI 格式無效，無法解析');
+
+  const privateKey = parsed.username;
+  const params = parsed.params;
+  const publicKey = params.get('public_key') || params.get('pk') || '';
+  const ipv4 = params.get('ip') || '';
+  const ipv6 = params.get('ipv6') || undefined;
+  const mtu = parseInt(params.get('mtu') || '1280', 10);
+  const name = parsed.hash || 'WARP-MASQUE';
+
+  if (!privateKey) throw new Error('[MASQUE] 缺少必要欄位: private_key (私鑰)');
+  if (!publicKey) throw new Error('[MASQUE] 缺少必要欄位: public_key (公鑰)');
+  if (!parsed.hostname) throw new Error('[MASQUE] 缺少必要欄位: server (伺服器地址)');
+  if (!ipv4) throw new Error('[MASQUE] 缺少必要欄位: ip (客戶端內網 IP)');
+
+  const uri = params.get('uri') && params.get('uri')!.trim() ? params.get('uri')!.trim() : 'https://cloudflareaccess.com';
+  const sni = params.get('sni') && params.get('sni')!.trim() ? params.get('sni')!.trim() : 'www.microsoft.com';
+
+  const rawCc =
+    params.get('cca') ||
+    params.get('cc') ||
+    params.get('congestion_control') ||
+    params.get('congestion_controller') ||
+    params.get('congestion-controller');
+  const congestionController = rawCc && rawCc.trim() ? rawCc.trim() : 'bbr';
+
+  const dnsParam = params.get('dns');
+  const dnsList = dnsParam ? dnsParam.split(',').map(d => d.trim()).filter(Boolean) : ['1.1.1.1', '8.8.8.8'];
+
+  const masqueConfig: MasqueConfig = {
+    privateKey,
+    publicKey,
+    localIpv4: ipv4.includes('/') ? ipv4 : `${ipv4}/32`,
+    localIpv6: ipv6 ? (ipv6.includes('/') ? ipv6 : `${ipv6}/128`) : undefined,
+    mtu,
+    uri,
+    sni,
+    congestion_controller: congestionController,
+    dns: dnsList
+  };
+
+  const node: ProxyNode = {
+    type: 'masque',
+    name,
+    server: parsed.hostname,
+    port: parsed.port,
+    udp: true,
+    sni,
+    masque: masqueConfig
+  };
+
+  node.singboxObj = {
+    type: 'masque',
+    tag: name,
+    server: parsed.hostname,
+    server_port: parsed.port,
+    private_key: privateKey,
+    public_key: publicKey,
+    ip: masqueConfig.localIpv4,
+    ...(masqueConfig.localIpv6 ? { ipv6: masqueConfig.localIpv6 } : {}),
+    uri,
+    congestion_control: congestionController,
+    mtu,
+    tls: {
+      enabled: true,
+      server_name: sni
+    }
+  };
+
+  node.clashObj = {
+    name,
+    type: 'masque',
+    server: parsed.hostname,
+    port: parsed.port,
+    'private-key': privateKey,
+    'public-key': publicKey,
+    ip: ipv4.split('/')[0],
+    ...(ipv6 ? { ipv6: ipv6.split('/')[0] } : {}),
+    uri,
+    mtu,
+    udp: true,
+    'remote-dns-resolve': true,
+    'congestion-controller': congestionController,
+    dns: dnsList,
+    sni
+  };
+
+  return node;
 }
 
 ````
@@ -4236,735 +1742,6 @@ export function parseTrojan(urlStr: string): ProxyNode {
 
 ````
 
-## File: src/parsers/index.ts
-````ts
-// src/parsers/index.ts
-import { ProxyNode } from '../types';
-import { parseMasqueConfigs, parseMasqueUri } from './masque';
-import { parseWireGuardConf, parseWireGuard, parseShadowrocketWireGuard } from './wireguard';
-import { parseClashYaml } from './clash-yaml';
-import {
-  parseShadowsocks,
-  parseVless,
-  parseHysteria2,
-  parseTuic,
-  parseAnytls,
-  parseVmess,
-  parseTrojan
-} from './uri';
-
-export { parseMasqueConfigs, parseClashYaml };
-
-export async function parseContent(content: string): Promise<ProxyNode[]> {
-  let plainText = content.replace(/^\uFEFF/, '').trim();
-
-  if (/\[Interface\]/i.test(plainText) && /\[Peer\]/i.test(plainText)) {
-    const wgNodes = parseWireGuardConf(plainText);
-    if (wgNodes.length > 0) return wgNodes;
-  }
-
-  if (/["']private_key["']/i.test(plainText) && (plainText.includes('{') || plainText.includes('['))) {
-    const masqueNodes = parseMasqueConfigs(plainText);
-    if (masqueNodes.length > 0) return masqueNodes;
-  }
-
-  if (/(^|\n)\s*proxies\s*:/i.test(plainText)) {
-    const clashNodes = parseClashYaml(plainText);
-    if (clashNodes.length > 0) return clashNodes;
-  }
-
-  const protocols = [
-    'ss://', 'vmess://', 'vless://', 'trojan://', 'tuic://',
-    'hysteria2://', 'hy2://', 'anytls://', 'wireguard://', 'warp://', 'masque://'
-  ];
-
-  const nonCommentLines = plainText
-    .split(/\r?\n/)
-    .map(l => l.trim())
-    .filter(l => l.length > 0 && !l.startsWith('#') && !l.startsWith('//'));
-
-  const isPlainText = nonCommentLines.some(
-    l => protocols.some(p => l.startsWith(p)) || (l.includes('=') && l.includes('wireguard'))
-  );
-
-  if (!isPlainText) {
-    try {
-      let b64 = plainText.replace(/[\s\r\n]+/g, '').replace(/-/g, '+').replace(/_/g, '/');
-      while (b64.length % 4 > 0) b64 += '=';
-
-      const binaryStr = atob(b64);
-      const bytes = new Uint8Array(binaryStr.length);
-      for (let i = 0; i < binaryStr.length; i++) {
-        bytes[i] = binaryStr.charCodeAt(i);
-      }
-      const decoded = new TextDecoder('utf-8').decode(bytes);
-
-      if (/\[Interface\]/i.test(decoded) && /\[Peer\]/i.test(decoded)) {
-        const wgNodes = parseWireGuardConf(decoded);
-        if (wgNodes.length > 0) return wgNodes;
-      }
-
-      if (/["']private_key["']/i.test(decoded) && (decoded.includes('{') || decoded.includes('['))) {
-        const masqueNodes = parseMasqueConfigs(decoded);
-        if (masqueNodes.length > 0) return masqueNodes;
-      }
-
-      if (/(^|\n)\s*proxies\s*:/i.test(decoded)) {
-        const clashNodes = parseClashYaml(decoded);
-        if (clashNodes.length > 0) return clashNodes;
-      }
-
-      if (decoded && (protocols.some(p => decoded.includes(p)) || decoded.includes('wireguard'))) {
-        plainText = decoded.replace(/^\uFEFF/, '').trim();
-      } else {
-        throw new Error('Base64 解碼成功，但內容並非有效的代理節點。');
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      throw new Error(`Base64 暴力解碼失敗: ${msg}`);
-    }
-  }
-
-  const lines = plainText.split(/\r?\n/);
-  const nodes: ProxyNode[] = [];
-
-  // 逐行容錯隔離：單一異常節點絕不影響同一份訂閱中其餘正常節點之解析
-  for (const line of lines) {
-    const l = line.replace(
-      /^[\s\uFEFF\xA0\u200B\u200C\u200D\u200E\u200F]+|[\s\uFEFF\xA0\u200B\u200C\u200D\u200E\u200F]+$/g,
-      ''
-    );
-    if (!l || l.startsWith('#') || l.startsWith('//')) continue;
-
-    try {
-      if (l.startsWith('ss://')) {
-        nodes.push(parseShadowsocks(l));
-      } else if (l.startsWith('vless://')) {
-        nodes.push(parseVless(l));
-      } else if (l.startsWith('hysteria2://') || l.startsWith('hy2://')) {
-        nodes.push(parseHysteria2(l));
-      } else if (l.startsWith('vmess://')) {
-        nodes.push(parseVmess(l));
-      } else if (l.startsWith('tuic://')) {
-        nodes.push(parseTuic(l));
-      } else if (l.startsWith('anytls://')) {
-        nodes.push(parseAnytls(l));
-      } else if (l.startsWith('trojan://')) {
-        nodes.push(parseTrojan(l));
-      } else if (l.startsWith('wireguard://') || l.startsWith('warp://')) {
-        nodes.push(parseWireGuard(l));
-      } else if (l.startsWith('masque://')) {
-        nodes.push(parseMasqueUri(l));
-      } else if (l.includes('=') && l.includes('wireguard')) {
-        nodes.push(parseShadowrocketWireGuard(l));
-      }
-    } catch {}
-  }
-
-  if (nodes.length === 0) {
-    throw new Error('資料獲取成功，但未能成功配對到任何支援的節點格式。');
-  }
-
-  return nodes;
-}
-
-````
-
-## File: src/parsers/wireguard.ts
-````ts
-// src/parsers/wireguard.ts
-import { ProxyNode, WireGuardConfig } from '../types';
-import { parseProxyUri } from './common';
-
-export function parseShadowrocketWireGuard(line: string): ProxyNode {
-  const eqIdx = line.indexOf('=');
-  if (eqIdx === -1) throw new Error('[WireGuard] Shadowrocket 行格式錯誤');
-
-  const name = line.substring(0, eqIdx).trim();
-  const rightPart = line.substring(eqIdx + 1).trim();
-  const parts = rightPart.split(',').map(s => s.trim());
-
-  if (parts[0]?.toLowerCase() !== 'wireguard') throw new Error('[WireGuard] 非 WireGuard 行格式');
-
-  const server = parts[1];
-  const port = parseInt(parts[2], 10) || 51820;
-
-  let privateKey = '';
-  let publicKey = '';
-  let presharedKey: string | undefined = undefined;
-  let ip = '';
-  let dns = '';
-  let mtu = 1420;
-  let reserved: number[] | undefined = undefined;
-
-  for (let i = 3; i < parts.length; i++) {
-    const p = parts[i];
-    const kvIdx = p.indexOf('=');
-    if (kvIdx === -1) continue;
-    const k = p.substring(0, kvIdx).trim().toLowerCase();
-    const v = p.substring(kvIdx + 1).trim().replace(/^["']|["']$/g, '');
-
-    if (k === 'private-key' || k === 'privatekey') privateKey = v;
-    else if (k === 'public-key' || k === 'publickey') publicKey = v;
-    else if (k === 'preshared-key' || k === 'presharedkey') presharedKey = v;
-    else if (k === 'ip') ip = v;
-    else if (k === 'dns') dns = v;
-    else if (k === 'mtu') mtu = parseInt(v, 10) || 1420;
-    else if (k === 'reserved') reserved = v.split(',').map(n => parseInt(n.trim(), 10));
-  }
-
-  if (!server) throw new Error(`[WireGuard] 節點 [${name}] 缺少伺服器地址`);
-  if (!privateKey) throw new Error(`[WireGuard] 節點 [${name}] 缺少 private-key (私鑰)`);
-  if (!publicKey) throw new Error(`[WireGuard] 節點 [${name}] 缺少 public-key (公鑰)`);
-  if (!ip) throw new Error(`[WireGuard] 節點 [${name}] 缺少 ip (內網 IP)`);
-
-  const localAddress = ip.includes('/') ? [ip] : [`${ip}/32`];
-  const dnsList = dns ? dns.split(',').map(d => d.trim()).filter(Boolean) : [];
-
-  const wgConfig: WireGuardConfig = {
-    privateKey,
-    localAddress,
-    publicKey,
-    presharedKey,
-    mtu,
-    dns: dns || undefined,
-    reserved
-  };
-
-  const node: ProxyNode = {
-    type: 'wireguard',
-    name,
-    server,
-    port,
-    udp: true,
-    wireguard: wgConfig
-  };
-
-  node.singboxObj = {
-    type: 'wireguard',
-    tag: name,
-    address: localAddress,
-    private_key: privateKey,
-    peers: [
-      {
-        address: server,
-        port,
-        public_key: publicKey,
-        allowed_ips: ['0.0.0.0/0', '::/0']
-      }
-    ],
-    mtu
-  };
-
-  const clashObj: Record<string, unknown> = {
-    name,
-    type: 'wireguard',
-    server: node.server,
-    port: node.port,
-    ip: localAddress[0]?.split('/')[0],
-    ipv6: localAddress[1]?.split('/')[0],
-    'public-key': publicKey,
-    'private-key': privateKey,
-    'preshared-key': presharedKey,
-    mtu,
-    udp: true,
-    'remote-dns-resolve': true
-  };
-  if (dnsList.length > 0) clashObj.dns = dnsList;
-  node.clashObj = clashObj;
-
-  return node;
-}
-
-export function parseWireGuardConf(text: string): ProxyNode[] {
-  const nodes: ProxyNode[] = [];
-  const sections = text.split(/(?=\[Interface\])/i).filter(s => s.trim().length > 0);
-
-  for (let idx = 0; idx < sections.length; idx++) {
-    const sec = sections[idx];
-    if (!/\[Interface\]/i.test(sec)) continue;
-
-    const getVal = (key: string): string => {
-      const match = sec.match(new RegExp(`^[ \\t]*${key}[ \\t]*=[ \\t]*(.*?)[ \\t]*(?:#.*)?$`, 'mi'));
-      return match ? match[1].trim() : '';
-    };
-
-    let name = '';
-    const peerPart = sec.split(/\[Peer\]/i)[1] || '';
-    const peerComments = peerPart.match(/^[ \t]*#[ \t]*(.*?)$/gm);
-    if (peerComments) {
-      for (const c of peerComments) {
-        const clean = c.replace(/^[ \t]*#[ \t]*/, '').trim();
-        if (clean && !clean.includes('=') && !clean.toLowerCase().startsWith('key for')) {
-          name = clean;
-          break;
-        }
-      }
-    }
-
-    if (!name) {
-      const comments = sec.match(/^[ \t]*#[ \t]*(.*?)$/gm);
-      if (comments) {
-        for (const c of comments) {
-          const clean = c.replace(/^[ \t]*#[ \t]*/, '').trim();
-          if (clean && !clean.includes('=') && !clean.toLowerCase().startsWith('key for')) {
-            name = clean;
-            break;
-          }
-        }
-      }
-    }
-
-    const privateKey = getVal('PrivateKey');
-    const addressStr = getVal('Address');
-    const rawDns = getVal('DNS');
-    const publicKey = getVal('PublicKey');
-    const presharedKey = getVal('PresharedKey') || undefined;
-    const endpoint = getVal('Endpoint');
-    const mtuStr = getVal('MTU');
-    const mtu = mtuStr ? parseInt(mtuStr, 10) : 1420;
-
-    if (!privateKey) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少必要欄位: PrivateKey (私鑰)`);
-    if (!addressStr) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少必要欄位: Address (客戶端內網 IP)`);
-    if (!/\[Peer\]/i.test(sec)) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少 [Peer] 節點區塊`);
-    if (!publicKey) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少必要欄位: PublicKey (節點公鑰)`);
-    if (!endpoint) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少必要欄位: Endpoint (伺服器端點 IP:Port)`);
-
-    let server = endpoint;
-    let port = 51820;
-    const lastColon = endpoint.lastIndexOf(':');
-    if (lastColon !== -1) {
-      server = endpoint.slice(0, lastColon).trim();
-      if (server.startsWith('[') && server.endsWith(']')) {
-        server = server.slice(1, -1);
-      }
-      port = parseInt(endpoint.slice(lastColon + 1).trim(), 10) || 51820;
-    }
-
-    if (!name) name = `WireGuard-${server}`;
-
-    const localAddress = addressStr.split(',').map(s => s.trim()).filter(Boolean);
-    const dnsList = rawDns ? rawDns.split(',').map(s => s.trim()).filter(Boolean) : [];
-
-    const wgConfig: WireGuardConfig = {
-      privateKey,
-      localAddress,
-      publicKey,
-      presharedKey,
-      mtu,
-      dns: rawDns || undefined
-    };
-
-    const node: ProxyNode = {
-      type: 'wireguard',
-      name,
-      server,
-      port,
-      udp: true,
-      wireguard: wgConfig
-    };
-
-    node.singboxObj = {
-      type: 'wireguard',
-      tag: name,
-      address: localAddress,
-      private_key: privateKey,
-      peers: [
-        {
-          address: server,
-          port,
-          public_key: publicKey,
-          allowed_ips: ['0.0.0.0/0', '::/0']
-        }
-      ],
-      mtu
-    };
-
-    const clashObj: Record<string, unknown> = {
-      name,
-      type: 'wireguard',
-      server: node.server,
-      port: node.port,
-      ip: localAddress[0]?.split('/')[0],
-      ipv6: localAddress[1]?.split('/')[0],
-      'public-key': publicKey,
-      'private-key': privateKey,
-      'preshared-key': presharedKey,
-      mtu,
-      udp: true,
-      'remote-dns-resolve': true
-    };
-    if (dnsList.length > 0) clashObj.dns = dnsList;
-    node.clashObj = clashObj;
-
-    nodes.push(node);
-  }
-
-  return nodes;
-}
-
-export function parseWireGuard(urlStr: string): ProxyNode {
-  const parsed = parseProxyUri(urlStr, 51820);
-  if (!parsed) throw new Error('[WireGuard] URI 格式無效');
-
-  const params = parsed.params;
-  const name = parsed.hash || 'WireGuard';
-  const privateKey = parsed.username;
-  const rawIp = params.get('address') || params.get('ip') || '';
-  const publicKey = params.get('publickey') || params.get('public_key') || params.get('pk') || '';
-  const presharedKey = params.get('presharedkey') || params.get('preshared_key') || params.get('psk') || undefined;
-  const mtu = parseInt(params.get('mtu') || '1420', 10);
-  const rawDns = params.get('dns') || '';
-  const reserved = params.get('reserved') ? params.get('reserved')!.split(',').map(n => parseInt(n.trim(), 10)) : undefined;
-
-  if (!privateKey) throw new Error(`[WireGuard] 節點 [${name}] 缺少 privatekey (私鑰)`);
-  if (!publicKey) throw new Error(`[WireGuard] 節點 [${name}] 缺少 publickey (公鑰)`);
-  if (!parsed.hostname) throw new Error(`[WireGuard] 節點 [${name}] 缺少伺服器地址`);
-  if (!rawIp) throw new Error(`[WireGuard] 節點 [${name}] 缺少 address / ip (內網 IP)`);
-
-  const localIps = rawIp.split(',').map(s => (s.trim().includes('/') ? s.trim() : `${s.trim()}/32`));
-  const dnsList = rawDns ? rawDns.split(',').map(d => d.trim()).filter(Boolean) : [];
-
-  const wgConfig: WireGuardConfig = {
-    privateKey,
-    localAddress: localIps,
-    publicKey,
-    presharedKey,
-    mtu,
-    reserved,
-    dns: rawDns || undefined
-  };
-
-  const node: ProxyNode = {
-    type: 'wireguard',
-    name,
-    server: parsed.hostname,
-    port: parsed.port,
-    udp: true,
-    wireguard: wgConfig
-  };
-
-  node.singboxObj = {
-    type: 'wireguard',
-    tag: name,
-    address: localIps,
-    private_key: privateKey,
-    peers: [
-      {
-        address: parsed.hostname,
-        port: parsed.port,
-        public_key: publicKey,
-        allowed_ips: ['0.0.0.0/0', '::/0']
-      }
-    ],
-    mtu
-  };
-
-  const clashObj: Record<string, unknown> = {
-    name,
-    type: 'wireguard',
-    server: node.server,
-    port: node.port,
-    ip: localIps[0]?.split('/')[0],
-    ipv6: localIps[1]?.split('/')[0],
-    'public-key': publicKey,
-    'private-key': privateKey,
-    'preshared-key': presharedKey,
-    mtu,
-    udp: true,
-    'remote-dns-resolve': true
-  };
-  if (dnsList.length > 0) clashObj.dns = dnsList;
-  node.clashObj = clashObj;
-
-  return node;
-}
-
-````
-
-## File: src/parsers/masque.ts
-````ts
-// src/parsers/masque.ts
-import { ProxyNode, MasqueConfig } from '../types';
-import { parseProxyUri } from './common';
-
-export interface RawMasqueConfig {
-  private_key?: string;
-  'private-key'?: string;
-  endpoint_v4?: string;
-  endpoint_v6?: string;
-  endpoint_pub_key?: string;
-  'public-key'?: string;
-  public_key?: string;
-  server?: string;
-  port?: number | string;
-  ipv4?: string;
-  ipv6?: string;
-  ip?: string;
-  name?: string;
-  uri?: string;
-  sni?: string;
-  servername?: string;
-  server_name?: string;
-  congestion_controller?: string;
-  'congestion-controller'?: string;
-  congestion_control?: string;
-  cca?: string;
-  cc?: string;
-  dns?: string[] | string;
-  mtu?: number | string;
-  udp?: boolean;
-  'remote-dns-resolve'?: boolean;
-  [key: string]: unknown;
-}
-
-export function buildMasqueNode(config: RawMasqueConfig, index = 0): ProxyNode {
-  const privateKey = (config.private_key || config['private-key'] || '').trim();
-  const rawPubKey = (config.endpoint_pub_key || config.public_key || config['public-key'] || '').trim();
-  const publicKey = rawPubKey.replace(/-----BEGIN[^-]+-----|-----END[^-]+-----|[\r\n\s]/g, '');
-  const server = (config.server || config.endpoint_v4 || '').trim();
-  const port = parseInt(String(config.port || 443), 10) || 443;
-  const rawIpv4 = (config.ip || config.ipv4 || '').trim();
-
-  if (!privateKey) throw new Error(`[MASQUE] 第 ${index + 1} 個節點缺少必要欄位: private_key (私鑰)`);
-  if (!publicKey) throw new Error(`[MASQUE] 第 ${index + 1} 個節點缺少必要欄位: public_key / endpoint_pub_key (公鑰)`);
-  if (!server) throw new Error(`[MASQUE] 第 ${index + 1} 個節點缺少必要欄位: server / endpoint_v4 (伺服器端點)`);
-  if (!rawIpv4) throw new Error(`[MASQUE] 第 ${index + 1} 個節點缺少必要欄位: ip / ipv4 (客戶端內網 IP)`);
-
-  const localIpv4 = rawIpv4.includes('/') ? rawIpv4 : `${rawIpv4}/32`;
-
-  let localIpv6: string | undefined = undefined;
-  if (config.ipv6) {
-    const rawIpv6 = String(config.ipv6).trim();
-    localIpv6 = rawIpv6.includes('/') ? rawIpv6 : `${rawIpv6}/128`;
-  }
-
-  const name = config.name || (index > 0 ? `WARP-MASQUE-${index + 1}` : 'WARP-MASQUE');
-  const uri = config.uri && String(config.uri).trim() ? String(config.uri).trim() : 'https://cloudflareaccess.com';
-  const customSni = config.sni || config.servername || config.server_name;
-  const sni = customSni && String(customSni).trim() ? String(customSni).trim() : 'www.microsoft.com';
-
-  const rawCc =
-    config.cca ||
-    config.cc ||
-    config.congestion_control ||
-    config.congestion_controller ||
-    config['congestion-controller'];
-  const congestionController = rawCc && String(rawCc).trim() ? String(rawCc).trim() : 'bbr';
-  const mtu = config.mtu ? parseInt(String(config.mtu), 10) || 1280 : 1280;
-
-  let dnsList: string[] = [];
-  if (Array.isArray(config.dns) && config.dns.length > 0) {
-    dnsList = config.dns.map(d => String(d).trim()).filter(Boolean);
-  } else if (typeof config.dns === 'string' && config.dns.trim()) {
-    dnsList = config.dns.split(',').map(d => d.trim()).filter(Boolean);
-  } else {
-    dnsList = ['1.1.1.1', '8.8.8.8'];
-  }
-
-  const remoteDnsResolve =
-    config['remote-dns-resolve'] !== undefined ? Boolean(config['remote-dns-resolve']) : true;
-
-  const masqueConfig: MasqueConfig = {
-    privateKey,
-    publicKey,
-    localIpv4,
-    localIpv6,
-    mtu,
-    uri,
-    sni,
-    congestion_controller: congestionController,
-    dns: dnsList
-  };
-
-  const node: ProxyNode = {
-    type: 'masque',
-    name,
-    server,
-    port,
-    udp: true,
-    sni,
-    masque: masqueConfig
-  };
-
-  node.singboxObj = {
-    type: 'masque',
-    tag: name,
-    server,
-    server_port: port,
-    private_key: privateKey,
-    public_key: publicKey,
-    ip: localIpv4,
-    ...(localIpv6 ? { ipv6: localIpv6 } : {}),
-    uri,
-    congestion_control: congestionController,
-    mtu,
-    tls: {
-      enabled: true,
-      server_name: sni
-    }
-  };
-
-  const originalClashProps = { ...config };
-  const cleanKeys = [
-    'private_key', 'private-key', 'public_key', 'public-key', 'endpoint_pub_key',
-    'endpoint_v4', 'endpoint_v6', 'endpoint_h2_v4', 'endpoint_h2_v6',
-    'ipv4', 'license', 'id', 'access_token', 'MASQUE导航'
-  ];
-  for (const k of cleanKeys) {
-    delete originalClashProps[k];
-  }
-
-  node.clashObj = {
-    ...originalClashProps,
-    name,
-    type: 'masque',
-    server,
-    port,
-    'private-key': privateKey,
-    'public-key': publicKey,
-    ip: localIpv4.split('/')[0],
-    ...(localIpv6 ? { ipv6: localIpv6.split('/')[0] } : {}),
-    uri,
-    mtu,
-    udp: config.udp !== undefined ? Boolean(config.udp) : true,
-    'remote-dns-resolve': remoteDnsResolve,
-    'congestion-controller': congestionController,
-    dns: dnsList,
-    sni
-  };
-
-  return node;
-}
-
-export function parseMasqueConfigs(text: string): ProxyNode[] {
-  const nodes: ProxyNode[] = [];
-  const trimmed = text.trim();
-
-  try {
-    const parsed: unknown = JSON.parse(trimmed);
-    if (Array.isArray(parsed)) {
-      parsed.forEach((item, idx) => {
-        const n = buildMasqueNode(item as RawMasqueConfig, idx);
-        if (n) nodes.push(n);
-      });
-      if (nodes.length > 0) return nodes;
-    } else if (typeof parsed === 'object' && parsed !== null) {
-      const n = buildMasqueNode(parsed as RawMasqueConfig, 0);
-      if (n) return [n];
-    }
-  } catch (err: unknown) {
-    if (err instanceof Error && err.message.startsWith('[MASQUE]')) {
-      throw err;
-    }
-  }
-
-  const objectMatches = trimmed.match(/\{[^{}]*["']private_key["'][^{}]*\}/g);
-  if (objectMatches) {
-    objectMatches.forEach((rawObj, idx) => {
-      const obj = JSON.parse(rawObj) as RawMasqueConfig;
-      const n = buildMasqueNode(obj, idx);
-      if (n) nodes.push(n);
-    });
-  }
-
-  return nodes;
-}
-
-export function parseMasqueUri(urlStr: string): ProxyNode {
-  const parsed = parseProxyUri(urlStr, 443);
-  if (!parsed) throw new Error('[MASQUE] URI 格式無效，無法解析');
-
-  const privateKey = parsed.username;
-  const params = parsed.params;
-  const publicKey = params.get('public_key') || params.get('pk') || '';
-  const ipv4 = params.get('ip') || '';
-  const ipv6 = params.get('ipv6') || undefined;
-  const mtu = parseInt(params.get('mtu') || '1280', 10);
-  const name = parsed.hash || 'WARP-MASQUE';
-
-  if (!privateKey) throw new Error('[MASQUE] 缺少必要欄位: private_key (私鑰)');
-  if (!publicKey) throw new Error('[MASQUE] 缺少必要欄位: public_key (公鑰)');
-  if (!parsed.hostname) throw new Error('[MASQUE] 缺少必要欄位: server (伺服器地址)');
-  if (!ipv4) throw new Error('[MASQUE] 缺少必要欄位: ip (客戶端內網 IP)');
-
-  const uri = params.get('uri') && params.get('uri')!.trim() ? params.get('uri')!.trim() : 'https://cloudflareaccess.com';
-  const sni = params.get('sni') && params.get('sni')!.trim() ? params.get('sni')!.trim() : 'www.microsoft.com';
-
-  const rawCc =
-    params.get('cca') ||
-    params.get('cc') ||
-    params.get('congestion_control') ||
-    params.get('congestion_controller') ||
-    params.get('congestion-controller');
-  const congestionController = rawCc && rawCc.trim() ? rawCc.trim() : 'bbr';
-
-  const dnsParam = params.get('dns');
-  const dnsList = dnsParam ? dnsParam.split(',').map(d => d.trim()).filter(Boolean) : ['1.1.1.1', '8.8.8.8'];
-
-  const masqueConfig: MasqueConfig = {
-    privateKey,
-    publicKey,
-    localIpv4: ipv4.includes('/') ? ipv4 : `${ipv4}/32`,
-    localIpv6: ipv6 ? (ipv6.includes('/') ? ipv6 : `${ipv6}/128`) : undefined,
-    mtu,
-    uri,
-    sni,
-    congestion_controller: congestionController,
-    dns: dnsList
-  };
-
-  const node: ProxyNode = {
-    type: 'masque',
-    name,
-    server: parsed.hostname,
-    port: parsed.port,
-    udp: true,
-    sni,
-    masque: masqueConfig
-  };
-
-  node.singboxObj = {
-    type: 'masque',
-    tag: name,
-    server: parsed.hostname,
-    server_port: parsed.port,
-    private_key: privateKey,
-    public_key: publicKey,
-    ip: masqueConfig.localIpv4,
-    ...(masqueConfig.localIpv6 ? { ipv6: masqueConfig.localIpv6 } : {}),
-    uri,
-    congestion_control: congestionController,
-    mtu,
-    tls: {
-      enabled: true,
-      server_name: sni
-    }
-  };
-
-  node.clashObj = {
-    name,
-    type: 'masque',
-    server: parsed.hostname,
-    port: parsed.port,
-    'private-key': privateKey,
-    'public-key': publicKey,
-    ip: ipv4.split('/')[0],
-    ...(ipv6 ? { ipv6: ipv6.split('/')[0] } : {}),
-    uri,
-    mtu,
-    udp: true,
-    'remote-dns-resolve': true,
-    'congestion-controller': congestionController,
-    dns: dnsList,
-    sni
-  };
-
-  return node;
-}
-
-````
-
 ## File: src/parsers/clash-yaml.ts
 ````ts
 // src/parsers/clash-yaml.ts
@@ -5504,6 +2281,2864 @@ export function parseClashYaml(content: string): ProxyNode[] {
 
 ````
 
+## File: src/parsers/wireguard.ts
+````ts
+// src/parsers/wireguard.ts
+import { ProxyNode, WireGuardConfig } from '../types';
+import { parseProxyUri } from './common';
+
+export function parseShadowrocketWireGuard(line: string): ProxyNode {
+  const eqIdx = line.indexOf('=');
+  if (eqIdx === -1) throw new Error('[WireGuard] Shadowrocket 行格式錯誤');
+
+  const name = line.substring(0, eqIdx).trim();
+  const rightPart = line.substring(eqIdx + 1).trim();
+  const parts = rightPart.split(',').map(s => s.trim());
+
+  if (parts[0]?.toLowerCase() !== 'wireguard') throw new Error('[WireGuard] 非 WireGuard 行格式');
+
+  const server = parts[1];
+  const port = parseInt(parts[2], 10) || 51820;
+
+  let privateKey = '';
+  let publicKey = '';
+  let presharedKey: string | undefined = undefined;
+  let ip = '';
+  let dns = '';
+  let mtu = 1420;
+  let reserved: number[] | undefined = undefined;
+
+  for (let i = 3; i < parts.length; i++) {
+    const p = parts[i];
+    const kvIdx = p.indexOf('=');
+    if (kvIdx === -1) continue;
+    const k = p.substring(0, kvIdx).trim().toLowerCase();
+    const v = p.substring(kvIdx + 1).trim().replace(/^["']|["']$/g, '');
+
+    if (k === 'private-key' || k === 'privatekey') privateKey = v;
+    else if (k === 'public-key' || k === 'publickey') publicKey = v;
+    else if (k === 'preshared-key' || k === 'presharedkey') presharedKey = v;
+    else if (k === 'ip') ip = v;
+    else if (k === 'dns') dns = v;
+    else if (k === 'mtu') mtu = parseInt(v, 10) || 1420;
+    else if (k === 'reserved') reserved = v.split(',').map(n => parseInt(n.trim(), 10));
+  }
+
+  if (!server) throw new Error(`[WireGuard] 節點 [${name}] 缺少伺服器地址`);
+  if (!privateKey) throw new Error(`[WireGuard] 節點 [${name}] 缺少 private-key (私鑰)`);
+  if (!publicKey) throw new Error(`[WireGuard] 節點 [${name}] 缺少 public-key (公鑰)`);
+  if (!ip) throw new Error(`[WireGuard] 節點 [${name}] 缺少 ip (內網 IP)`);
+
+  const localAddress = ip.includes('/') ? [ip] : [`${ip}/32`];
+  const dnsList = dns ? dns.split(',').map(d => d.trim()).filter(Boolean) : [];
+
+  const wgConfig: WireGuardConfig = {
+    privateKey,
+    localAddress,
+    publicKey,
+    presharedKey,
+    mtu,
+    dns: dns || undefined,
+    reserved
+  };
+
+  const node: ProxyNode = {
+    type: 'wireguard',
+    name,
+    server,
+    port,
+    udp: true,
+    wireguard: wgConfig
+  };
+
+  node.singboxObj = {
+    type: 'wireguard',
+    tag: name,
+    address: localAddress,
+    private_key: privateKey,
+    peers: [
+      {
+        address: server,
+        port,
+        public_key: publicKey,
+        allowed_ips: ['0.0.0.0/0', '::/0']
+      }
+    ],
+    mtu
+  };
+
+  const clashObj: Record<string, unknown> = {
+    name,
+    type: 'wireguard',
+    server: node.server,
+    port: node.port,
+    ip: localAddress[0]?.split('/')[0],
+    ipv6: localAddress[1]?.split('/')[0],
+    'public-key': publicKey,
+    'private-key': privateKey,
+    'preshared-key': presharedKey,
+    mtu,
+    udp: true,
+    'remote-dns-resolve': true
+  };
+  if (dnsList.length > 0) clashObj.dns = dnsList;
+  node.clashObj = clashObj;
+
+  return node;
+}
+
+export function parseWireGuardConf(text: string): ProxyNode[] {
+  const nodes: ProxyNode[] = [];
+  const sections = text.split(/(?=\[Interface\])/i).filter(s => s.trim().length > 0);
+
+  for (let idx = 0; idx < sections.length; idx++) {
+    const sec = sections[idx];
+    if (!/\[Interface\]/i.test(sec)) continue;
+
+    const getVal = (key: string): string => {
+      const match = sec.match(new RegExp(`^[ \\t]*${key}[ \\t]*=[ \\t]*(.*?)[ \\t]*(?:#.*)?$`, 'mi'));
+      return match ? match[1].trim() : '';
+    };
+
+    let name = '';
+    const peerPart = sec.split(/\[Peer\]/i)[1] || '';
+    const peerComments = peerPart.match(/^[ \t]*#[ \t]*(.*?)$/gm);
+    if (peerComments) {
+      for (const c of peerComments) {
+        const clean = c.replace(/^[ \t]*#[ \t]*/, '').trim();
+        if (clean && !clean.includes('=') && !clean.toLowerCase().startsWith('key for')) {
+          name = clean;
+          break;
+        }
+      }
+    }
+
+    if (!name) {
+      const comments = sec.match(/^[ \t]*#[ \t]*(.*?)$/gm);
+      if (comments) {
+        for (const c of comments) {
+          const clean = c.replace(/^[ \t]*#[ \t]*/, '').trim();
+          if (clean && !clean.includes('=') && !clean.toLowerCase().startsWith('key for')) {
+            name = clean;
+            break;
+          }
+        }
+      }
+    }
+
+    const privateKey = getVal('PrivateKey');
+    const addressStr = getVal('Address');
+    const rawDns = getVal('DNS');
+    const publicKey = getVal('PublicKey');
+    const presharedKey = getVal('PresharedKey') || undefined;
+    const endpoint = getVal('Endpoint');
+    const mtuStr = getVal('MTU');
+    const mtu = mtuStr ? parseInt(mtuStr, 10) : 1420;
+
+    if (!privateKey) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少必要欄位: PrivateKey (私鑰)`);
+    if (!addressStr) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少必要欄位: Address (客戶端內網 IP)`);
+    if (!/\[Peer\]/i.test(sec)) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少 [Peer] 節點區塊`);
+    if (!publicKey) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少必要欄位: PublicKey (節點公鑰)`);
+    if (!endpoint) throw new Error(`[WireGuard] 第 ${idx + 1} 組配置缺少必要欄位: Endpoint (伺服器端點 IP:Port)`);
+
+    let server = endpoint;
+    let port = 51820;
+    const lastColon = endpoint.lastIndexOf(':');
+    if (lastColon !== -1) {
+      server = endpoint.slice(0, lastColon).trim();
+      if (server.startsWith('[') && server.endsWith(']')) {
+        server = server.slice(1, -1);
+      }
+      port = parseInt(endpoint.slice(lastColon + 1).trim(), 10) || 51820;
+    }
+
+    if (!name) name = `WireGuard-${server}`;
+
+    const localAddress = addressStr.split(',').map(s => s.trim()).filter(Boolean);
+    const dnsList = rawDns ? rawDns.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+    const wgConfig: WireGuardConfig = {
+      privateKey,
+      localAddress,
+      publicKey,
+      presharedKey,
+      mtu,
+      dns: rawDns || undefined
+    };
+
+    const node: ProxyNode = {
+      type: 'wireguard',
+      name,
+      server,
+      port,
+      udp: true,
+      wireguard: wgConfig
+    };
+
+    node.singboxObj = {
+      type: 'wireguard',
+      tag: name,
+      address: localAddress,
+      private_key: privateKey,
+      peers: [
+        {
+          address: server,
+          port,
+          public_key: publicKey,
+          allowed_ips: ['0.0.0.0/0', '::/0']
+        }
+      ],
+      mtu
+    };
+
+    const clashObj: Record<string, unknown> = {
+      name,
+      type: 'wireguard',
+      server: node.server,
+      port: node.port,
+      ip: localAddress[0]?.split('/')[0],
+      ipv6: localAddress[1]?.split('/')[0],
+      'public-key': publicKey,
+      'private-key': privateKey,
+      'preshared-key': presharedKey,
+      mtu,
+      udp: true,
+      'remote-dns-resolve': true
+    };
+    if (dnsList.length > 0) clashObj.dns = dnsList;
+    node.clashObj = clashObj;
+
+    nodes.push(node);
+  }
+
+  return nodes;
+}
+
+export function parseWireGuard(urlStr: string): ProxyNode {
+  const parsed = parseProxyUri(urlStr, 51820);
+  if (!parsed) throw new Error('[WireGuard] URI 格式無效');
+
+  const params = parsed.params;
+  const name = parsed.hash || 'WireGuard';
+  const privateKey = parsed.username;
+  const rawIp = params.get('address') || params.get('ip') || '';
+  const publicKey = params.get('publickey') || params.get('public_key') || params.get('pk') || '';
+  const presharedKey = params.get('presharedkey') || params.get('preshared_key') || params.get('psk') || undefined;
+  const mtu = parseInt(params.get('mtu') || '1420', 10);
+  const rawDns = params.get('dns') || '';
+  const reserved = params.get('reserved') ? params.get('reserved')!.split(',').map(n => parseInt(n.trim(), 10)) : undefined;
+
+  if (!privateKey) throw new Error(`[WireGuard] 節點 [${name}] 缺少 privatekey (私鑰)`);
+  if (!publicKey) throw new Error(`[WireGuard] 節點 [${name}] 缺少 publickey (公鑰)`);
+  if (!parsed.hostname) throw new Error(`[WireGuard] 節點 [${name}] 缺少伺服器地址`);
+  if (!rawIp) throw new Error(`[WireGuard] 節點 [${name}] 缺少 address / ip (內網 IP)`);
+
+  const localIps = rawIp.split(',').map(s => (s.trim().includes('/') ? s.trim() : `${s.trim()}/32`));
+  const dnsList = rawDns ? rawDns.split(',').map(d => d.trim()).filter(Boolean) : [];
+
+  const wgConfig: WireGuardConfig = {
+    privateKey,
+    localAddress: localIps,
+    publicKey,
+    presharedKey,
+    mtu,
+    reserved,
+    dns: rawDns || undefined
+  };
+
+  const node: ProxyNode = {
+    type: 'wireguard',
+    name,
+    server: parsed.hostname,
+    port: parsed.port,
+    udp: true,
+    wireguard: wgConfig
+  };
+
+  node.singboxObj = {
+    type: 'wireguard',
+    tag: name,
+    address: localIps,
+    private_key: privateKey,
+    peers: [
+      {
+        address: parsed.hostname,
+        port: parsed.port,
+        public_key: publicKey,
+        allowed_ips: ['0.0.0.0/0', '::/0']
+      }
+    ],
+    mtu
+  };
+
+  const clashObj: Record<string, unknown> = {
+    name,
+    type: 'wireguard',
+    server: node.server,
+    port: node.port,
+    ip: localIps[0]?.split('/')[0],
+    ipv6: localIps[1]?.split('/')[0],
+    'public-key': publicKey,
+    'private-key': privateKey,
+    'preshared-key': presharedKey,
+    mtu,
+    udp: true,
+    'remote-dns-resolve': true
+  };
+  if (dnsList.length > 0) clashObj.dns = dnsList;
+  node.clashObj = clashObj;
+
+  return node;
+}
+
+````
+
+## File: src/config/rules.ts
+````ts
+// src/config/rules.ts
+export const REMOTE_CONFIG = {
+  singbox: 'https://raw.githubusercontent.com/sammy0101/cf-sub-converter/refs/heads/main/Sing-Box_Rules.JSON',
+  clash: 'https://raw.githubusercontent.com/sammy0101/cf-sub-converter/refs/heads/main/Clash_Rules.YAML',
+  honk: 'https://raw.githubusercontent.com/sammy0101/cf-sub-converter/refs/heads/main/Honk_Rules.DAE'
+};
+
+// 內嵌緊急降級模板 (Sing-Box 純 IPv4 獨立可用版，不依賴外部遠端 rule_set)
+export const FALLBACK_SINGBOX_RULES = JSON.stringify({
+  log: { level: 'info' },
+  http_clients: [{ tag: 'default' }],
+  dns: {
+    servers: [
+      { tag: 'remote-dns', type: 'https', server: '8.8.8.8', detour: '🚀 節點選擇' },
+      { tag: 'remote-cf-dns', type: 'https', server: '1.1.1.1', detour: '🚀 節點選擇' },
+      { tag: 'system-dns', type: 'local' },
+      { tag: 'fakeip-dns', type: 'fakeip', inet4_range: '198.18.0.0/15' }
+    ],
+    rules: [
+      { clash_mode: 'Direct', server: 'system-dns' },
+      { clash_mode: 'Global', query_type: ['A', 'AAAA'], server: 'fakeip-dns' },
+      { query_type: ['A', 'AAAA'], server: 'fakeip-dns' }
+    ],
+    final: 'remote-dns',
+    strategy: 'ipv4_only'
+  },
+  inbounds: [
+    {
+      type: 'tun',
+      tag: 'tun-in',
+      interface_name: 'tun0',
+      auto_route: true,
+      strict_route: true,
+      address: ['172.19.0.1/30'],
+      stack: 'mixed'
+    }
+  ],
+  outbounds: [
+    { type: 'selector', tag: '🚀 節點選擇', outbounds: ['⚡ 自動選擇', 'DIRECT'] },
+    { type: 'urltest', tag: '⚡ 自動選擇', outbounds: [], url: 'https://www.gstatic.com/generate_204', interval: '3m' },
+    { type: 'direct', tag: 'DIRECT' },
+    { type: 'block', tag: 'REJECT' }
+  ],
+  route: {
+    default_domain_resolver: 'system-dns',
+    default_http_client: 'default',
+    rules: [
+      { action: 'sniff' },
+      { protocol: 'dns', action: 'hijack-dns' },
+      { clash_mode: 'Direct', outbound: 'DIRECT' },
+      { clash_mode: 'Global', outbound: '🚀 節點選擇' },
+      { ip_is_private: true, outbound: 'DIRECT' },
+      { outbound: '🚀 節點選擇' }
+    ],
+    auto_detect_interface: true
+  },
+  experimental: {
+    cache_file: { enabled: true, store_fakeip: true }
+  }
+});
+
+// 內嵌緊急降級模板 (Clash Meta 獨立可用版，不依賴未定義的 rule-providers)
+export const FALLBACK_CLASH_RULES = `
+port: 7890
+allow-lan: true
+mode: rule
+log-level: info
+proxies: []
+proxy-groups:
+  - name: 🚀 節點選擇
+    type: select
+    proxies:
+      - ⚡ 自動選擇
+      - DIRECT
+  - name: ⚡ 自動選擇
+    type: url-test
+    url: http://www.gstatic.com/generate_204
+    interval: 300
+    proxies: []
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  fake-ip-filter:
+    - '*.lan'
+    - '*.localdomain'
+    - '*.example'
+    - '*.invalid'
+    - '*.localhost'
+    - '*.test'
+    - '*.local'
+    - '*.home.arpa'
+    - '*.msftconnecttest.com'
+    - '*.msftncsi.com'
+    - 'msftconnecttest.com'
+    - 'msftncsi.com'
+    - 'captive.apple.com'
+    - 'connectivitycheck.gstatic.com'
+    - 'connectivitycheck.platform.hicloud.com'
+    - 'detectportal.firefox.com'
+    - '+.market.xiaomi.com'
+    - 'time.*.com'
+    - 'time.*.gov'
+    - 'time.*.edu.cn'
+    - 'time.*.apple.com'
+    - 'time.apple.com'
+    - 'time-ios.apple.com'
+    - 'ntp.*.com'
+    - '+.pool.ntp.org'
+    - 'stun.*.*'
+    - 'stun.*.*.*'
+    - '+.stun.*.*'
+    - '+.stun.*.*.*'
+    - '*.srv.nintendo.net'
+    - '*.stun.playstation.net'
+    - '+.playstation.net'
+    - '+.playstation.com'
+    - '+.sonyentertainmentnetwork.com'
+    - 'xbox.*.microsoft.com'
+    - '*.xboxlive.com'
+    - '*.battlenet.com.cn'
+    - '*.wotblitz.cn'
+    - '*.wggames.cn'
+    - '*.wowsblitz.cn'
+    - '+.services.googleapis.cn'
+    - '+.googleapis.cn'
+    - '+.xn--ngstr-lra8j.com'
+    - 'clientservices.googleapis.com'
+  default-nameserver:
+    - system
+    - 119.29.29.29
+    - 223.5.5.5
+    - 1.1.1.1
+    - 8.8.8.8
+  direct-nameserver:
+    - system
+  nameserver-policy:
+    "+.cn":
+      - system
+      - https://223.5.5.5/dns-query
+      - https://doh.pub/dns-query
+  nameserver:
+    - https://8.8.8.8/dns-query
+    - https://1.1.1.1/dns-query
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT
+  - MATCH,🚀 節點選擇
+`;
+
+export const FALLBACK_HONK_RULES = `# ==============================================================================
+# OpenWrt Honk-Core / DAE 完整設定檔 (降級應急模板)
+# 儲存路徑: /etc/honk/config.dae
+# ==============================================================================
+
+global {
+    wan_interface: auto
+    lan_interface: br-lan
+    dial_mode: domain
+    allow_insecure: false
+    auto_config_kernel_parameter: true
+    data_dir: '/etc/honk'
+    log_level: info
+    log_file: ''
+    tcp_check_url: 'https://www.gstatic.com/generate_204'
+    tcp_check_http_method: HEAD
+    udp_check_dns: 'dns.google:53', '8.8.8.8', '2001:4860:4860::8888'
+    check_interval: 300s
+    check_tolerance: 50ms
+    bootstrap_resolver: '1.1.1.1:53'
+    store_subscribe: true
+    nfqueue_enable: true
+    udp_warm_node_count: 0
+    preconnect_node_count: 0
+}
+
+experimental {
+    native_api {
+        enabled: true
+        listen: '0.0.0.0:9527'
+        password_auth: true
+        config_write: true
+        ui: 'embedded'
+    }
+    cache_file {
+        enabled: true
+        store_dns: true
+    }
+}
+
+subscription {
+    {{SUB_TAG}}: '{{SUB_URL}}' {
+        route: direct
+        interval: 43200s
+    }
+}
+
+group {
+    AI {
+        policy: score
+    }
+    Microsoft {
+        policy: score
+    }
+    Game {
+        policy: score
+    }
+    Apple {
+        policy: score
+    }
+    Global {
+        policy: score
+    }
+    Fallback {
+        policy: score
+    }
+}
+
+dns {
+    client_subnet: auto
+    upstream {
+        googledns: 'tcp+udp://8.8.8.8:53'
+        googledoh: 'https://8.8.8.8/dns-query'
+        cfdns: 'tcp+udp://1.1.1.1:53'
+        cfdoh: 'https://1.1.1.1/dns-query'
+        localdns: 'udp://127.0.0.1:53'
+    }
+    routing {
+        request {
+            qtype(https) -> reject
+            qname(geosite:category-ads-all) -> reject
+            qname(geosite:cn) -> localdns
+            fallback: googledoh
+        }
+        response {
+            upstream(googledoh) && ip(geoip:cn) -> localdns
+            upstream(cfdoh) && ip(geoip:cn) -> localdns
+            fallback: accept
+        }
+    }
+}
+
+routing {
+    pname(dnsmasq, systemd-resolved) && l4proto(udp) && dport(53) -> direct(must)
+    pname(NetworkManager, systemd-networkd, systemd-resolved, dhcpcd) -> direct
+    pname(sing-box, mihomo, frpc, einat) -> direct(must)
+    dip(224.0.0.0/3, 'ff00::/8') -> direct
+    dip(geoip:private) -> direct
+    domain(geosite:category-ads-all) -> block
+
+    {{AI_RULES}}
+
+    domain(geosite:microsoft) -> Microsoft
+    domain(geosite:steam, geosite:epicgames, geosite:ea, geosite:ubisoft, geosite:blizzard) -> Game
+    domain(geosite:apple) -> Apple
+    domain(geosite:geolocation-!cn) -> Global
+    domain(geosite:cn) -> direct
+    dip(geoip:cn) -> direct
+    fallback: Fallback
+}
+`;
+
+````
+
+## File: src/generators/singbox.ts
+````ts
+// src/generators/singbox.ts
+import { Env, ProxyNode } from '../types';
+import { REMOTE_CONFIG, FALLBACK_SINGBOX_RULES } from '../config/rules';
+import { isIpAddress, stripJsonComments, fetchTemplateDirect } from './common';
+
+const SKIP_NODE_INJECTION_TAGS = new Set(['🏠 私有網絡', '🛑 廣告攔截']);
+const BUILTIN_ONLY_OUTBOUNDS = new Set(['direct', 'DIRECT', 'reject', 'REJECT', 'block']);
+
+export async function toSingBoxWithTemplate(
+  nodes: ProxyNode[],
+  _env?: Env,
+  forceRefresh = false
+): Promise<string> {
+  const text = await fetchTemplateDirect(REMOTE_CONFIG.singbox, FALLBACK_SINGBOX_RULES, forceRefresh);
+  const config = JSON.parse(stripJsonComments(text));
+
+  if (!config.http_clients || !Array.isArray(config.http_clients) || config.http_clients.length === 0) {
+    config.http_clients = [{ tag: 'default' }];
+  } else {
+    config.http_clients.forEach((hc: Record<string, unknown>) => {
+      if (hc.detour === 'direct' || hc.detour === 'DIRECT') {
+        delete hc.detour;
+      }
+    });
+  }
+
+  if (config.dns) {
+    config.dns.final = 'remote-dns';
+    if (Array.isArray(config.dns.servers)) {
+      config.dns.servers = config.dns.servers.filter((s: Record<string, unknown>) => s.type !== 'rcode');
+      config.dns.servers.forEach((s: Record<string, unknown>) => {
+        if (s.detour === 'direct' || s.detour === 'DIRECT') delete s.detour;
+      });
+    }
+    if (Array.isArray(config.dns.rules)) {
+      config.dns.rules = config.dns.rules.filter((r: Record<string, unknown>) => !('outbound' in r));
+    }
+
+    const nodesWithCustomDoh = nodes.filter(n => n.ech && n.echDoh && /^https?:\/\//i.test(n.echDoh));
+    if (nodesWithCustomDoh.length > 0) {
+      const dohMap = new Map<string, string>();
+      for (const n of nodesWithCustomDoh) {
+        const domain = n.echQueryServerName || n.sni || n.server;
+        const dohUrl = n.echDoh!;
+        if (domain && !isIpAddress(domain) && !dohMap.has(domain)) {
+          dohMap.set(domain, dohUrl);
+        }
+      }
+
+      for (const [domain, dohUrl] of dohMap.entries()) {
+        let serverHost = dohUrl;
+        let serverPath = '/dns-query';
+        let serverPort: number | undefined = undefined;
+        try {
+          const u = new URL(dohUrl);
+          serverHost = u.hostname;
+          serverPath = `${u.pathname || '/dns-query'}${u.search}`;
+          if (u.port) {
+            serverPort = parseInt(u.port, 10) || undefined;
+          }
+        } catch {}
+
+        const tag = `ech-doh-${domain.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+        if (!config.dns.servers.some((s: Record<string, unknown>) => s.tag === tag)) {
+          const dnsServerObj: Record<string, unknown> = {
+            tag,
+            type: 'https',
+            server: serverHost,
+            domain_resolver: 'system-dns'
+          };
+          if (serverPort) {
+            dnsServerObj.server_port = serverPort;
+          }
+          if (serverPath && serverPath !== '/') {
+            dnsServerObj.path = serverPath;
+          }
+          config.dns.servers.push(dnsServerObj);
+        }
+
+        const alreadyExists = config.dns.rules.some((r: Record<string, unknown>) => {
+          const doms = r.domain as string[] | undefined;
+          return Array.isArray(doms) && doms.includes(domain) && r.server === tag;
+        });
+
+        if (!alreadyExists) {
+          config.dns.rules.unshift({
+            domain: [domain],
+            domain_suffix: [domain],
+            server: tag
+          });
+        }
+      }
+    }
+
+    // 遍歷所有 DNS 伺服器，確保域名地址均帶有 domain_resolver (Sing-Box 1.14+ 強制規範)
+    if (Array.isArray(config.dns.servers)) {
+      config.dns.servers.forEach((s: Record<string, unknown>) => {
+        if (s.server && typeof s.server === 'string' && !isIpAddress(s.server)) {
+          if (!s.domain_resolver) {
+            s.domain_resolver = 'system-dns';
+          }
+        }
+      });
+    }
+  }
+
+  if (!config.route) config.route = {};
+  config.route.default_domain_resolver = 'system-dns';
+  config.route.default_http_client = 'default';
+
+  if (Array.isArray(config.route.rule_set)) {
+    config.route.rule_set.forEach((rs: Record<string, unknown>) => {
+      delete rs.download_detour;
+    });
+  }
+
+  if (Array.isArray(config.inbounds)) {
+    config.inbounds.forEach((ib: Record<string, unknown>) => {
+      delete ib.sniff;
+      delete ib.sniff_override_destination;
+      delete ib.domain_strategy;
+    });
+  }
+
+  const outbounds: Record<string, unknown>[] = [];
+  const endpoints: Record<string, unknown>[] = [];
+  const allNodeTags: string[] = [];
+
+  nodes.forEach(n => {
+    allNodeTags.push(n.name);
+
+    if (n.type === 'wireguard' && n.wireguard) {
+      const wg = n.wireguard;
+      const peerObj: Record<string, unknown> = {
+        address: n.server,
+        port: n.port,
+        public_key: wg.publicKey,
+        allowed_ips: ['0.0.0.0/0', '::/0']
+      };
+      if (wg.presharedKey) peerObj.pre_shared_key = wg.presharedKey;
+      if (wg.reserved && wg.reserved.length > 0) peerObj.reserved = wg.reserved;
+
+      endpoints.push({
+        type: 'wireguard',
+        tag: n.name,
+        address: wg.localAddress,
+        private_key: wg.privateKey,
+        peers: [peerObj],
+        mtu: wg.mtu || 1420
+      });
+    } else {
+      const obj = JSON.parse(JSON.stringify(n.singboxObj));
+      if (obj.transport?.type === 'ws' && obj.tls?.enabled === true && (!obj.tls.alpn || obj.tls.alpn.length === 0)) {
+        obj.tls.alpn = ['http/1.1'];
+      }
+
+      if (n.ech && obj.tls) {
+        const echObj: Record<string, unknown> = { enabled: true };
+        if (n.echQueryServerName && !isIpAddress(n.echQueryServerName)) {
+          echObj.query_server_name = n.echQueryServerName;
+        }
+        obj.tls.ech = echObj;
+      }
+
+      outbounds.push(obj);
+    }
+  });
+
+  if (endpoints.length > 0) {
+    if (!config.endpoints || !Array.isArray(config.endpoints)) {
+      config.endpoints = [];
+    }
+    config.endpoints.push(...endpoints);
+  }
+
+  if (!Array.isArray(config.outbounds)) config.outbounds = [];
+  config.outbounds.push(...outbounds);
+
+  config.outbounds.forEach((out: Record<string, unknown>) => {
+    if (out.type === 'selector' || out.type === 'urltest') {
+      const groupTag = String(out.tag || '');
+      if (SKIP_NODE_INJECTION_TAGS.has(groupTag)) return;
+
+      if (!Array.isArray(out.outbounds)) out.outbounds = [];
+      const arr = out.outbounds as string[];
+      if (arr.length > 0 && arr.every(item => BUILTIN_ONLY_OUTBOUNDS.has(item))) {
+        return;
+      }
+
+      allNodeTags.forEach(tag => {
+        if (!arr.includes(tag)) arr.push(tag);
+      });
+    }
+  });
+
+  return JSON.stringify(config, null, 2);
+}
+
+````
+
+## File: src/generators/common.ts
+````ts
+// src/generators/common.ts
+export function isIpAddress(str: string): boolean {
+  return /^(\d{1,3}\.){3}\d{1,3}$/.test(str) || str.includes(':');
+}
+
+// 防禦性濾網：安全過濾 JSON 字串中意外存在的單行與多行註解，防止 JSON.parse 報錯
+export function stripJsonComments(jsonStr: string): string {
+  return jsonStr.replace(/\\"|"(?:\\"|[^"])*"|(\/\/.*|\/\*[\s\S]*?\*\/)/g, (match, group) => {
+    return group ? '' : match;
+  });
+}
+
+export async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = 5000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 具備 Cloudflare 60 秒邊緣快取與 4 秒超時降級的遠端模板直讀（帶 ?force=1 可強制穿透刷新）
+export async function fetchTemplateDirect(
+  url: string,
+  fallbackStr: string,
+  forceRefresh = false
+): Promise<string> {
+  const edgeCache = typeof caches !== 'undefined' ? (caches as unknown as { default?: Cache }).default : undefined;
+  const cacheKey = new Request(url, { method: 'GET' });
+
+  if (!forceRefresh && edgeCache) {
+    try {
+      const cached = await edgeCache.match(cacheKey);
+      if (cached) {
+        return await cached.text();
+      }
+    } catch {}
+  }
+
+  try {
+    const sep = url.includes('?') ? '&' : '?';
+    const fetchUrl = forceRefresh ? `${url}${sep}t=${Date.now()}` : url;
+    const resp = await fetchWithTimeout(
+      fetchUrl,
+      { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' } },
+      4000
+    );
+    if (resp.ok) {
+      const text = await resp.text();
+      if (edgeCache && text.trim()) {
+        try {
+          await edgeCache.put(
+            cacheKey,
+            new Response(text, {
+              headers: {
+                'Content-Type': 'text/plain; charset=utf-8',
+                'Cache-Control': 'public, max-age=60'
+              }
+            })
+          );
+        } catch {}
+      }
+      return text;
+    }
+  } catch {}
+
+  return fallbackStr;
+}
+
+````
+
+## File: src/generators/index.ts
+````ts
+// src/generators/index.ts
+export { toRawLinks, toBase64 } from './uri';
+export { toSingBoxWithTemplate } from './singbox';
+export { toClashWithTemplate } from './clash';
+export { toHonk } from './honk';
+export { toSurge, toQuantumultX, toLoon } from './legacy';
+
+````
+
+## File: src/generators/uri.ts
+````ts
+// src/generators/uri.ts
+import { ProxyNode } from '../types';
+import { utf8ToBase64 } from '../utils';
+
+function formatHost(host: string): string {
+  return host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+}
+
+function buildWsPathWithEarlyData(wsPath: string | undefined, earlyDataLength: number | undefined): string {
+  const basePath = wsPath || '/';
+  if (!earlyDataLength || earlyDataLength <= 0) return basePath;
+  if (/[?&]ed=[0-9]+/i.test(basePath)) return basePath;
+  const sep = basePath.includes('?') ? '&' : '?';
+  return `${basePath}${sep}ed=${earlyDataLength}`;
+}
+
+export function toRawLinks(nodes: ProxyNode[]): string {
+  const links = nodes
+    .map(node => {
+      try {
+        const host = formatHost(node.server);
+
+        if (node.type === 'vless') {
+          const params = new URLSearchParams();
+          params.set('encryption', 'none');
+          params.set('security', node.reality ? 'reality' : node.tls ? 'tls' : 'none');
+          params.set('type', node.network || 'tcp');
+          if (node.flow) params.set('flow', node.flow);
+          if (node.tls || node.reality) {
+            if (node.sni) params.set('sni', node.sni);
+            if (node.fingerprint) params.set('fp', node.fingerprint);
+            if (node.alpn && node.alpn.length > 0) params.set('alpn', node.alpn.join(','));
+            if (node.skipCertVerify) params.set('allowInsecure', '1');
+            if (node.ech) {
+              if (node.echDoh && node.echQueryServerName) {
+                params.set('ech', `${node.echQueryServerName}+${node.echDoh}`);
+              } else if (node.echDoh) {
+                params.set('ech', node.echDoh);
+              } else if (node.echQueryServerName) {
+                params.set('ech', node.echQueryServerName);
+              } else {
+                params.set('ech', '1');
+              }
+            }
+          }
+          if (node.reality) {
+            params.set('pbk', node.reality.publicKey);
+            params.set('sid', node.reality.shortId);
+            if (node.reality.spiderX) params.set('spx', node.reality.spiderX);
+          }
+          if (node.network === 'ws') {
+            params.set('path', buildWsPathWithEarlyData(node.wsPath, node.earlyDataLength));
+            if (node.wsHeaders?.Host) params.set('host', node.wsHeaders.Host);
+          }
+          if (node.network === 'xhttp' || node.network === 'splithttp') {
+            if (node.xhttpPath) params.set('path', node.xhttpPath);
+            if (node.xhttpHost) params.set('host', node.xhttpHost);
+            if (node.xhttpMode) params.set('mode', node.xhttpMode);
+          }
+          if (node.network === 'grpc' && node.grpcServiceName) {
+            params.set('serviceName', node.grpcServiceName);
+          }
+          return `vless://${encodeURIComponent(node.uuid || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
+        }
+        if (node.type === 'hysteria2') {
+          const params = new URLSearchParams();
+          if (node.sni) params.set('sni', node.sni);
+          if (node.obfs) {
+            params.set('obfs', node.obfs);
+            if (node.obfsPassword) params.set('obfs-password', node.obfsPassword);
+          }
+          if (node.skipCertVerify) params.set('insecure', '1');
+          return `hysteria2://${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
+        }
+        if (node.type === 'vmess') {
+          const vmessPath =
+            node.network === 'ws'
+              ? buildWsPathWithEarlyData(node.wsPath, node.earlyDataLength)
+              : node.wsPath || '';
+          const vmessObj = {
+            v: '2',
+            ps: node.name,
+            add: node.server,
+            port: node.port,
+            id: node.uuid,
+            aid: (node.clashObj as Record<string, unknown>)?.alterId || 0,
+            scy: node.cipher || 'auto',
+            net: node.network,
+            type: 'none',
+            host: node.wsHeaders?.Host || '',
+            path: vmessPath,
+            tls: node.tls ? 'tls' : '',
+            sni: node.sni || ''
+          };
+          return 'vmess://' + utf8ToBase64(JSON.stringify(vmessObj));
+        }
+        if (node.type === 'shadowsocks') {
+          const method = encodeURIComponent(node.cipher || '');
+          const pass = encodeURIComponent(node.password || '');
+          const params = new URLSearchParams();
+          if (node.tls) {
+            params.set('security', 'tls');
+            if (node.sni) params.set('sni', node.sni);
+            if (node.alpn) params.set('alpn', node.alpn.join(','));
+            if (node.fingerprint) params.set('fp', node.fingerprint);
+            if (node.ech) {
+              if (node.echDoh && node.echQueryServerName) {
+                params.set('ech', `${node.echQueryServerName}+${node.echDoh}`);
+              } else if (node.echDoh) {
+                params.set('ech', node.echDoh);
+              } else if (node.echQueryServerName) {
+                params.set('ech', node.echQueryServerName);
+              } else {
+                params.set('ech', '1');
+              }
+            }
+            params.set('type', node.network || 'tcp');
+          }
+          const clashPlugin = (node.clashObj as Record<string, unknown>)?.plugin as string | undefined;
+          if (clashPlugin && !node.tls) {
+            const pluginOpts = (node.clashObj as Record<string, unknown>)?.['plugin-opts'] as Record<string, string> | undefined;
+            const optStr = pluginOpts ? ';' + new URLSearchParams(pluginOpts).toString().replace(/&/g, ';') : '';
+            params.set('plugin', clashPlugin + optStr);
+          }
+          const query = params.toString();
+          return `ss://${method}:${pass}@${host}:${node.port}${query ? '/?' + query : ''}#${encodeURIComponent(node.name)}`;
+        }
+        if (node.type === 'tuic') {
+          const params = new URLSearchParams();
+          if (node.sni) params.set('sni', node.sni);
+          if (node.congestion_control) params.set('congestion_control', node.congestion_control);
+          if (node.udp_relay_mode) params.set('udp_relay_mode', node.udp_relay_mode);
+          if (node.alpn && node.alpn.length > 0) params.set('alpn', node.alpn.join(','));
+          if (node.skipCertVerify) params.set('allow_insecure', '1');
+          return `tuic://${encodeURIComponent(node.uuid || '')}:${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
+        }
+        if (node.type === 'anytls') {
+          const params = new URLSearchParams();
+          params.set('security', 'tls');
+          if (node.sni) params.set('sni', node.sni);
+          params.set('insecure', node.skipCertVerify ? '1' : '0');
+          if (node.fingerprint) params.set('fp', node.fingerprint);
+          if (node.alpn && node.alpn.length > 0) params.set('alpn', node.alpn.join(','));
+          params.set('type', 'tcp');
+          return `anytls://${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
+        }
+        if (node.type === 'trojan') {
+          const params = new URLSearchParams();
+          if (node.sni) params.set('sni', node.sni);
+          if (node.skipCertVerify) params.set('allowInsecure', '1');
+          if (node.ech) {
+            if (node.echDoh && node.echQueryServerName) {
+              params.set('ech', `${node.echQueryServerName}+${node.echDoh}`);
+            } else if (node.echDoh) {
+              params.set('ech', node.echDoh);
+            } else if (node.echQueryServerName) {
+              params.set('ech', node.echQueryServerName);
+            } else {
+              params.set('ech', '1');
+            }
+          }
+          return `trojan://${encodeURIComponent(node.password || '')}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
+        }
+        if (node.type === 'wireguard' && node.wireguard) {
+          const wg = node.wireguard;
+          const cleanIp = wg.localAddress[0]?.split('/')[0] || '10.2.0.2';
+          const params = new URLSearchParams();
+          params.set('publickey', wg.publicKey || '');
+          params.set('privatekey', wg.privateKey || '');
+          params.set('ip', cleanIp);
+          params.set('address', cleanIp);
+          if (wg.dns) params.set('dns', wg.dns);
+          if (wg.presharedKey) params.set('presharedkey', wg.presharedKey);
+          params.set('mtu', String(wg.mtu || 1420));
+          params.set('keepalive', '25');
+          return `wireguard://${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
+        }
+        if (node.type === 'masque' && node.masque) {
+          const m = node.masque;
+          const params = new URLSearchParams();
+          params.set('public_key', m.publicKey);
+          if (m.localIpv4) params.set('ip', m.localIpv4.split('/')[0]);
+          if (m.localIpv6) params.set('ipv6', m.localIpv6.split('/')[0]);
+          if (m.mtu) params.set('mtu', String(m.mtu));
+          if (m.uri) params.set('uri', m.uri);
+          if (m.sni) params.set('sni', m.sni);
+
+          const cc = m.congestion_controller || 'bbr';
+          params.set('cca', cc);
+          params.set('cc', cc);
+          params.set('congestion_control', cc);
+          params.set('congestion_controller', cc);
+          params.set('congestion-controller', cc);
+
+          if (m.dns && m.dns.length > 0) params.set('dns', m.dns.join(','));
+          return `masque://${encodeURIComponent(m.privateKey)}@${host}:${node.port}?${params.toString()}#${encodeURIComponent(node.name)}`;
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    })
+    .filter((l): l is string => Boolean(l));
+
+  return links.join('\n');
+}
+
+export function toBase64(nodes: ProxyNode[]): string {
+  const rawLinks = toRawLinks(nodes);
+  return utf8ToBase64(rawLinks);
+}
+
+````
+
+## File: src/generators/clash.ts
+````ts
+// src/generators/clash.ts
+import yaml from 'js-yaml';
+import { Env, ProxyNode } from '../types';
+import { REMOTE_CONFIG, FALLBACK_CLASH_RULES } from '../config/rules';
+import { isIpAddress, fetchTemplateDirect } from './common';
+
+const SKIP_NODE_INJECTION_GROUPS = new Set(['🏠 私有網絡', '🛑 廣告攔截']);
+const BUILTIN_ONLY_PROXIES = new Set(['DIRECT', 'REJECT']);
+
+export async function toClashWithTemplate(
+  nodes: ProxyNode[],
+  _env?: Env,
+  forceRefresh = false
+): Promise<string> {
+  const text = await fetchTemplateDirect(REMOTE_CONFIG.clash, FALLBACK_CLASH_RULES, forceRefresh);
+  const config = yaml.load(text) as Record<string, unknown>;
+
+  const proxies = nodes.map(n => {
+    const obj = JSON.parse(JSON.stringify(n.clashObj));
+
+    if (n.ech) {
+      const echOpts: Record<string, unknown> = { enable: true };
+      if (n.echQueryServerName && !isIpAddress(n.echQueryServerName)) {
+        echOpts['query-server-name'] = n.echQueryServerName;
+      }
+      obj['ech-opts'] = echOpts;
+    }
+
+    return obj as Record<string, unknown>;
+  });
+  const proxyNames = proxies.map(p => p.name as string);
+
+  if (!Array.isArray(config.proxies)) config.proxies = [];
+  config.proxies.push(...proxies);
+
+  if (Array.isArray(config['proxy-groups'])) {
+    const groups = config['proxy-groups'] as Array<Record<string, unknown>>;
+
+    groups.forEach(group => {
+      const groupName = String(group.name || '');
+      if (SKIP_NODE_INJECTION_GROUPS.has(groupName)) return;
+
+      if (!Array.isArray(group.proxies)) group.proxies = [];
+      const arr = group.proxies as string[];
+      if (arr.length > 0 && arr.every(item => BUILTIN_ONLY_PROXIES.has(item))) {
+        return;
+      }
+
+      proxyNames.forEach(name => {
+        if (!arr.includes(name)) arr.push(name);
+      });
+    });
+  }
+
+  const nodesWithCustomDoh = nodes.filter(n => n.ech && n.echDoh && /^https?:\/\//i.test(n.echDoh));
+  if (nodesWithCustomDoh.length > 0 && config.dns && typeof config.dns === 'object') {
+    const dnsObj = config.dns as Record<string, unknown>;
+    if (!dnsObj['nameserver-policy'] || typeof dnsObj['nameserver-policy'] !== 'object') {
+      dnsObj['nameserver-policy'] = {};
+    }
+    const policy = dnsObj['nameserver-policy'] as Record<string, string[]>;
+
+    const hasProxyServerNs =
+      Array.isArray(dnsObj['proxy-server-nameserver']) && dnsObj['proxy-server-nameserver'].length > 0;
+    if (
+      hasProxyServerNs &&
+      (!dnsObj['proxy-server-nameserver-policy'] || typeof dnsObj['proxy-server-nameserver-policy'] !== 'object')
+    ) {
+      dnsObj['proxy-server-nameserver-policy'] = {};
+    }
+    const proxyPolicy = dnsObj['proxy-server-nameserver-policy'] as Record<string, string[]> | undefined;
+
+    for (const n of nodesWithCustomDoh) {
+      const domain = n.echQueryServerName || n.sni || n.server;
+      if (domain && !isIpAddress(domain)) {
+        policy[domain] = [n.echDoh!];
+        if (proxyPolicy) {
+          proxyPolicy[domain] = [n.echDoh!];
+        }
+      }
+    }
+  }
+
+  return yaml.dump(config, { indent: 2, noRefs: true });
+}
+
+````
+
+## File: src/generators/honk.ts
+````ts
+// src/generators/honk.ts
+import { ProxyNode } from '../types';
+import { REMOTE_CONFIG, FALLBACK_HONK_RULES } from '../config/rules';
+import { fetchTemplateDirect } from './common';
+
+const AI_DAE_URL = 'https://raw.githubusercontent.com/sammy0101/myself/refs/heads/main/geosite_ai_hk_proxy.dae';
+const FALLBACK_AI_DAE_RULE = 'domain(geosite:openai, geosite:anthropic) -> AI';
+
+export async function toHonk(
+  _nodes: ProxyNode[],
+  subUrl?: string,
+  profileName?: string,
+  forceRefresh = false
+): Promise<string> {
+  const [template, aiRawText] = await Promise.all([
+    fetchTemplateDirect(REMOTE_CONFIG.honk, FALLBACK_HONK_RULES, forceRefresh),
+    fetchTemplateDirect(AI_DAE_URL, '', forceRefresh)
+  ]);
+
+  let aiRulesBody = FALLBACK_AI_DAE_RULE;
+  if (aiRawText && aiRawText.includes('domain(')) {
+    aiRulesBody = aiRawText.replace(/->\s*proxy/g, '-> AI').trim();
+  }
+
+  const finalSubTag = (profileName || 'My_Sub').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const targetSubUrl = (subUrl || 'https://example.com/sub?target=base64').replace(/'/g, '%27');
+
+  return template
+    .replace(/{{SUB_TAG}}/g, finalSubTag)
+    .replace(/{{SUB_URL}}/g, targetSubUrl)
+    .replace(/{{AI_RULES}}/g, aiRulesBody);
+}
+
+````
+
+## File: src/generators/legacy.ts
+````ts
+// src/generators/legacy.ts
+import { ProxyNode } from '../types';
+
+export function toSurge(nodes: ProxyNode[]): string {
+  const lines: string[] = ['[Proxy]'];
+  const nodeNames: string[] = [];
+  const wgSections: string[] = [];
+
+  for (const node of nodes) {
+    let line = '';
+    const name = node.name.replace(/[,=]/g, '').trim();
+
+    if (node.type === 'shadowsocks') {
+      line = `${name} = ss, ${node.server}, ${node.port}, encrypt-method=${node.cipher}, password=${node.password}, udp-relay=true`;
+      if (node.sni) line += `, sni=${node.sni}`;
+    } else if (node.type === 'trojan') {
+      line = `${name} = trojan, ${node.server}, ${node.port}, password=${node.password}, sni=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}, udp-relay=true`;
+      if (node.network === 'ws') {
+        line += `, ws=true, ws-path=${node.wsPath || '/'}`;
+        if (node.wsHeaders?.Host) line += `, ws-headers=Host:${node.wsHeaders.Host}`;
+      }
+    } else if (node.type === 'vmess') {
+      line = `${name} = vmess, ${node.server}, ${node.port}, username=${node.uuid}, tls=${node.tls ? 'true' : 'false'}, udp-relay=true`;
+      if (node.sni) line += `, sni=${node.sni}`;
+      if (node.network === 'ws') {
+        line += `, ws=true, ws-path=${node.wsPath || '/'}`;
+        if (node.wsHeaders?.Host) line += `, ws-headers=Host:${node.wsHeaders.Host}`;
+      }
+    } else if (node.type === 'vless') {
+      line = `${name} = vless, ${node.server}, ${node.port}, username=${node.uuid}, tls=${node.tls ? 'true' : 'false'}, sni=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}, udp-relay=true`;
+      if (node.network === 'ws') {
+        line += `, ws=true, ws-path=${node.wsPath || '/'}`;
+        if (node.wsHeaders?.Host) line += `, ws-headers=Host:${node.wsHeaders.Host}`;
+      }
+    } else if (node.type === 'hysteria2') {
+      line = `${name} = hysteria2, ${node.server}, ${node.port}, password=${node.password}, sni=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}, udp-relay=true`;
+    } else if (node.type === 'tuic') {
+      line = `${name} = tuic, ${node.server}, ${node.port}, token=${node.password}, sni=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}`;
+    } else if (node.type === 'wireguard' && node.wireguard) {
+      const wg = node.wireguard;
+      const safeSecName = name.replace(/[^a-zA-Z0-9_-]/g, '_');
+      line = `${name} = wireguard, section-name=${safeSecName}`;
+
+      let wgSec = `\n[WireGuard ${safeSecName}]\n`;
+      wgSec += `private-key = ${wg.privateKey}\n`;
+      wgSec += `self-ip = ${wg.localAddress[0]?.split('/')[0] || '10.2.0.2'}\n`;
+      if (wg.localAddress[1]) {
+        wgSec += `self-ip-v6 = ${wg.localAddress[1]?.split('/')[0]}\n`;
+      }
+      if (wg.dns) {
+        wgSec += `dns-server = ${wg.dns}\n`;
+      }
+      wgSec += `peer = (public-key = ${wg.publicKey || ''}, allowed-ips = "0.0.0.0/0, ::/0", endpoint = ${node.server}:${node.port}, keepalive = 25)\n`;
+      wgSections.push(wgSec);
+    }
+
+    if (line) {
+      lines.push(line);
+      nodeNames.push(name);
+    }
+  }
+
+  lines.push('\n[Proxy Group]');
+  if (nodeNames.length > 0) {
+    lines.push(`🚀 節點選擇 = select, ⚡ 自動選擇, DIRECT, ${nodeNames.join(', ')}`);
+    lines.push(`⚡ 自動選擇 = url-test, ${nodeNames.join(', ')}, url=http://www.gstatic.com/generate_204, interval=300, tolerance=50`);
+  } else {
+    lines.push('🚀 節點選擇 = select, DIRECT');
+    lines.push('⚡ 自動選擇 = select, DIRECT');
+  }
+  lines.push('🐟 漏網之魚 = select, 🚀 節點選擇, DIRECT');
+
+  lines.push('\n[Rule]');
+  lines.push('GEOIP,CN,DIRECT');
+  lines.push('FINAL,🐟 漏網之魚\n');
+
+  if (wgSections.length > 0) {
+    lines.push(wgSections.join('\n'));
+  }
+
+  return lines.join('\n');
+}
+
+export function toQuantumultX(nodes: ProxyNode[]): string {
+  const lines: string[] = [];
+
+  for (const node of nodes) {
+    const name = node.name.replace(/[,=]/g, '').trim();
+
+    if (node.type === 'shadowsocks') {
+      lines.push(`shadowsocks=${node.server}:${node.port}, method=${node.cipher}, password=${node.password}, fast-open=false, udp-relay=true, tag=${name}`);
+    } else if (node.type === 'trojan') {
+      lines.push(`trojan=${node.server}:${node.port}, password=${node.password}, over-tls=true, tls-host=${node.sni || node.server}, fast-open=false, udp-relay=true, tag=${name}`);
+    } else if (node.type === 'vmess') {
+      let vmessLine = `vmess=${node.server}:${node.port}, method=none, password=${node.uuid}, fast-open=false, udp-relay=true, tag=${name}`;
+      if (node.tls) vmessLine += `, over-tls=true, tls-host=${node.sni || node.server}`;
+      if (node.network === 'ws') vmessLine += `, obfs=ws, obfs-uri=${node.wsPath || '/'}`;
+      lines.push(vmessLine);
+    } else if (node.type === 'vless') {
+      let vlessLine = `vless=${node.server}:${node.port}, method=none, password=${node.uuid}, fast-open=false, udp-relay=true, tag=${name}`;
+      if (node.tls) vlessLine += `, over-tls=true, tls-host=${node.sni || node.server}`;
+      if (node.network === 'ws') {
+        vlessLine += `, obfs=ws, obfs-uri=${node.wsPath || '/'}`;
+        if (node.wsHeaders?.Host) vlessLine += `, obfs-host=${node.wsHeaders.Host}`;
+      }
+      lines.push(vlessLine);
+    } else if (node.type === 'hysteria2') {
+      lines.push(`hysteria2=${node.server}:${node.port}, password=${node.password}, tls-host=${node.sni || node.server}, skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'}, tag=${name}`);
+    }
+  }
+
+  if (lines.length === 0) {
+    return '# 未在該訂閱中找到相容的節點';
+  }
+
+  return lines.join('\n');
+}
+
+export function toLoon(nodes: ProxyNode[]): string {
+  const lines: string[] = ['[Proxy]'];
+
+  for (const node of nodes) {
+    const name = node.name.replace(/[,=]/g, '').trim();
+    if (node.type === 'shadowsocks') {
+      lines.push(`${name} = Shadowsocks,${node.server},${node.port},${node.cipher},"${node.password}",fast-open=false,udp=true`);
+    } else if (node.type === 'trojan') {
+      lines.push(`${name} = Trojan,${node.server},${node.port},"${node.password}",sni=${node.sni || node.server},skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'},udp=true`);
+    } else if (node.type === 'vless') {
+      let l = `${name} = Vless,${node.server},${node.port},"${node.uuid}",tls=${node.tls ? 'true' : 'false'},sni=${node.sni || node.server},skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'},udp=true`;
+      if (node.network === 'ws') l += `,transport=ws,path=${node.wsPath || '/'}`;
+      lines.push(l);
+    } else if (node.type === 'vmess') {
+      let v = `${name} = vmess,${node.server},${node.port},auto,"${node.uuid}",fast-open=false,udp=true`;
+      if (node.tls) v += `,over-tls=true,tls-name=${node.sni || node.server}`;
+      if (node.network === 'ws') v += `,transport=ws,path=${node.wsPath || '/'}`;
+      lines.push(v);
+    } else if (node.type === 'hysteria2') {
+      lines.push(`${name} = Hysteria2,${node.server},${node.port},password=${node.password},sni=${node.sni || node.server},skip-cert-verify=${node.skipCertVerify ? 'true' : 'false'},udp=true`);
+    }
+  }
+
+  return lines.join('\n');
+}
+
+````
+
+## File: src/utils.ts
+````ts
+// src/utils.ts
+import { ProxyNode } from './types';
+
+// --- Constant-Time 字串比對（防時序側信道） ---
+export function timingSafeEqualStr(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const bufA = enc.encode(a);
+  const bufB = enc.encode(b);
+  const maxLen = Math.max(bufA.length, bufB.length);
+  let diff = bufA.length ^ bufB.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (bufA[i] ?? 0) ^ (bufB[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+// --- 安全 Base64 解碼 ---
+export function safeBase64Decode(str: string): string {
+  try {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/=]/g, '');
+    while (b64.length % 4) b64 += '=';
+
+    const binaryStr = atob(b64);
+    const bytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+      bytes[i] = binaryStr.charCodeAt(i);
+    }
+    return new TextDecoder('utf-8').decode(bytes);
+  } catch {
+    return '';
+  }
+}
+
+export function utf8ToBase64(str: string): string {
+  try {
+    return btoa(
+      encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => {
+        return String.fromCharCode(parseInt(p1, 16));
+      })
+    );
+  } catch {
+    return btoa(str);
+  }
+}
+
+export function tryDecodeURIComponent(str: string): string {
+  try {
+    return decodeURIComponent(str);
+  } catch {
+    return str;
+  }
+}
+
+// --- 自動加入國旗 Emoji 的智慧辨識系統（覆蓋全球主要代理地區與 Cloudflare 機房 IATA 代碼） ---
+export function addFlag(name: string): string {
+  if (/[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF]/.test(name)) {
+    return name;
+  }
+
+  const upper = name.toUpperCase();
+
+  const isMatch = (codes: string, keywords: string): boolean => {
+    const codeRegex = new RegExp(`(?:^|[^A-Z])(${codes})(?![A-Z])`);
+    const keywordRegex = new RegExp(`(${keywords})`);
+    return codeRegex.test(upper) || keywordRegex.test(upper);
+  };
+
+  if (isMatch('HK|HKG', '香港|深港|HONGKONG|HONG KONG')) return '🇭🇰 ' + name;
+  if (isMatch('TW|TWN|TPE|KHH|RMQ', '台灣|臺灣|台湾|台北|臺北|新北|桃園|桃园|台中|臺中|台南|臺南|高雄|彰化|TAIWAN|TAIPEI|KAOHSIUNG')) return '🇹🇼 ' + name;
+  if (isMatch('JP|JPN|TYO|OSA|NRT|HND|KIX|FUK|OKA|CTS|NGO', '日本|东京|東京|大阪|埼玉|福岡|福冈|沖繩|冲绳|沖縄|札幌|名古屋|橫濱|横浜|慢日|川日|JAPAN|TOKYO|OSAKA|FUKUOKA')) return '🇯🇵 ' + name;
+  if (isMatch('SG|SGP|SIN', '新加坡|狮城|獅城|SINGAPORE')) return '🇸🇬 ' + name;
+  if (
+    isMatch(
+      'US|USA|LAX|SFO|SJC|SEA|NYC|JFK|EWR|LGA|ORD|MDW|DFW|DAL|IAD|DCA|BWI|ATL|MIA|DEN|IAH|HOU|BOS|PHX|LAS|MSP|DTW|CLT|PHL|HNL|SAN|PDX|SLC|MCI|STL|MCO|TPA|AUS|RDU|BNA|PIT|CLE|IND|CMH|MKE|JAX|BUF|RIC|OMA|OKC|TUL|SAT|MEM|SDF|SNA|SMF|OAK|BUR|ONT',
+      '美国|美國|美利堅|洛杉矶|洛杉磯|圣何塞|聖何塞|圣荷西|聖荷西|硅谷|矽谷|波特兰|波特蘭|西雅图|西雅圖|芝加哥|达拉斯|達拉斯|纽约|紐約|华盛顿|華盛頓|阿什本|亚特兰大|亞特蘭大|迈阿密|邁阿密|休斯顿|休士頓|丹佛|凤凰城|鳳凰城|拉斯维加斯|拉斯維加斯|夏威夷|檀香山|波士顿|波士頓|费城|費城|底特律|明尼阿波利斯|夏洛特|圣路易斯|聖路易斯|奥兰多|奧蘭多|奥斯汀|奧斯汀|盐湖城|鹽湖城|AMERICA|UNITED STATES|CHICAGO|DALLAS|ASHBURN|ATLANTA|MIAMI|DENVER|HOUSTON|BOSTON|PHOENIX|SEATTLE|SAN JOSE|LOS ANGELES|SAN FRANCISCO|PORTLAND|NEW YORK|HONOLULU'
+    )
+  ) {
+    return '🇺🇸 ' + name;
+  }
+  if (isMatch('KR|KOR|ICN|SEL|PUS|GMP', '韩国|韓國|首尔|首爾|釜山|仁川|春川|KOREA|SEOUL|BUSAN')) return '🇰🇷 ' + name;
+  if (isMatch('UK|GB|GBR|LHR|LON|MAN|EDI|BHX', '英国|英國|伦敦|倫敦|曼彻斯特|曼徹斯特|爱丁堡|愛丁堡|伯明翰|BRITAIN|ENGLAND|UNITED KINGDOM|LONDON|MANCHESTER')) return '🇬🇧 ' + name;
+  if (isMatch('NL|NLD|AMS|RTM|EIN', '荷兰|荷蘭|阿姆斯特丹|鹿特丹|NETHERLANDS|AMSTERDAM')) return '🇳🇱 ' + name;
+  if (isMatch('BR|BRA|SAO|GRU|GIG|BSB|POA|FOR', '巴西|圣保罗|聖保羅|里约|里約|巴西利亚|巴西利亞|BRAZIL|SAO PAULO')) return '🇧🇷 ' + name;
+  if (isMatch('EG|EGY|CAI|HBE', '埃及|开罗|開羅|亚历山大|亞歷山大|EGYPT|CAIRO')) return '🇪🇬 ' + name;
+  if (isMatch('VN|VNM|HAN|SGN|DAD', '越南|河内|河內|西贡|西貢|胡志明|岘港|峴港|VIETNAM|HANOI|HO CHI MINH')) return '🇻🇳 ' + name;
+  if (isMatch('MO|MAC|MFM', '澳門|澳门|MACAU|MACAO')) return '🇲🇴 ' + name;
+  if (isMatch('KH|KHM|PNH|REP', '柬埔寨|金边|金邊|暹粒|CAMBODIA|PHNOM PENH')) return '🇰🇭 ' + name;
+  if (isMatch('GR|GRC|ATH|SKG', '希腊|希臘|雅典|塞萨洛尼基|GREECE|ATHENS')) return '🇬🇷 ' + name;
+  if (isMatch('PL|POL|WAW|KRK|WRO|GDN', '波兰|波蘭|华沙|華沙|克拉科夫|POLAND|WARSAW')) return '🇵🇱 ' + name;
+  if (isMatch('IT|ITA|MIL|MXP|LIN|FCO|ROM|PMO|VCE', '意大利|義大利|米兰|米蘭|罗马|羅馬|巴勒莫|威尼斯|ITALY|MILAN|ROME')) return '🇮🇹 ' + name;
+  if (isMatch('ES|ESP|MAD|BCN|VLC', '西班牙|马德里|馬德里|巴塞罗那|巴塞隆納|瓦伦西亚|SPAIN|MADRID|BARCELONA')) return '🇪🇸 ' + name;
+  // 先匹配法國明確標識（避免 "France FRA" 被 FRA 當成法蘭克福）
+  if (isMatch('FR|CDG|PAR|MRS|LYS', '法国|法國|巴黎|马赛|馬賽|里昂|FRANCE|PARIS|MARSEILLE|LYON')) return '🇫🇷 ' + name;
+  if (isMatch('DE|DEU|FRA|MUC|BER|TXL|DUS|CGN|STR', '德国|德國|法兰克福|法蘭克福|慕尼黑|柏林|杜塞尔多夫|杜塞爾多夫|汉堡|漢堡|GERMANY|FRANKFURT|MUNICH|BERLIN|HAMBURG')) return '🇩🇪 ' + name;
+  if (isMatch('RU|RUS|SVO|DME|VKO|OVB|VVO|KHV', '俄罗斯|俄羅斯|莫斯科|圣彼得堡|聖彼得堡|新西伯利亚|伯力|海参崴|RUSSIA|MOSCOW')) return '🇷🇺 ' + name;
+  if (isMatch('CH|CHE|ZRH|GVA', '瑞士|苏黎世|蘇黎世|日内瓦|日內瓦|SWITZERLAND|ZURICH|GENEVA')) return '🇨🇭 ' + name;
+  if (isMatch('SE|SWE|ARN', '瑞典|斯德哥尔摩|斯德哥爾摩|哥德堡|SWEDEN|STOCKHOLM')) return '🇸🇪 ' + name;
+  if (isMatch('NO(?!\\.)|NOR|OSL', '挪威|奥斯陆|奧斯陸|NORWAY|OSLO')) return '🇳🇴 ' + name;
+  if (isMatch('FI|FIN|HEL', '芬兰|芬蘭|赫尔辛基|赫爾辛基|FINLAND|HELSINKI')) return '🇫🇮 ' + name;
+  if (isMatch('DK|DNK|CPH', '丹麦|丹麥|哥本哈根|DENMARK|COPENHAGEN')) return '🇩🇰 ' + name;
+  if (isMatch('IE|IRL|DUB|ORK', '爱尔兰|愛爾蘭|都柏林|DUBLIN|IRELAND')) return '🇮🇪 ' + name;
+  if (isMatch('PT|PRT|LIS|OPO', '葡萄牙|里斯本|波尔图|波圖|PORTUGAL|LISBON')) return '🇵🇹 ' + name;
+  if (isMatch('TH|THA|BKK|DMK|CNX|HKT', '泰国|泰國|曼谷|清迈|清邁|普吉|THAILAND|BANGKOK')) return '🇹🇭 ' + name;
+  if (isMatch('MY|MYS|KUL|JHB|PEN|BKI', '马来西亚|馬來西亞|吉隆坡|新山|槟城|檳城|MALAYSIA|KUALA LUMPUR')) return '🇲🇾 ' + name;
+  if (isMatch('PH|PHL|MNL|CEB', '菲律宾|菲律賓|马尼拉|馬尼拉|宿务|宿霧|PHILIPPINES|MANILA')) return '🇵🇭 ' + name;
+  if (isMatch('ID|IDN|CGK|DPS', '印度尼西亚|印度尼西亞|印尼|雅加达|雅加達|巴厘岛|峇里島|泗水|INDONESIA|JAKARTA')) return '🇮🇩 ' + name;
+  if (isMatch('TR|TUR|IST|SAW|ESB|ADB', '土耳其|伊斯坦堡|伊斯坦布尔|伊斯坦布爾|安卡拉|TURKEY|ISTANBUL|ANKARA')) return '🇹🇷 ' + name;
+  if (isMatch('IN|IND|BOM|DEL|BLR|MAA|HYD|CCU', '印度|孟买|孟買|新德里|德里|班加罗尔|邦加羅爾|清奈|海得拉巴|加尔各答|INDIA|MUMBAI|NEW DELHI|BANGALORE')) return '🇮🇳 ' + name;
+  if (isMatch('CA|CAN|YVR|YYZ|YUL|YYC|YOW|YHZ|YWG|YEG', '加拿大|多伦多|多倫多|温哥华|溫哥華|蒙特利尔|蒙特婁|卡尔加里|卡加利|渥太华|渥太華|CANADA|TORONTO|VANCOUVER|MONTREAL|CALGARY')) return '🇨🇦 ' + name;
+  if (isMatch('AU|AUS|SYD|MEL|BNE|PER|ADL|CBR', '澳大利亚|澳大利亞|澳洲|悉尼|雪梨|墨尔本|墨爾本|墨本|布里斯班|布里斯本|珀斯|伯斯|阿德莱德|阿德萊德|堪培拉|坎培拉|AUSTRALIA|SYDNEY|MELBOURNE|BRISBANE|PERTH')) return '🇦🇺 ' + name;
+  if (isMatch('CN|CHN|SHA|PVG|PEK|PKX|SZX|CTU|HGH|NKG|WUH|CKG|XIY|XMN|CSX|TAO|DLC|TSN', '中国|中國|回国|回國|国内|國內|北京|上海|广州|廣州|深圳|杭州|成都|武汉|武漢|南京|重庆|重慶|CHINA')) return '🇨🇳 ' + name;
+  if (isMatch('NZ|NZL|AKL|CHC|WLG', '新西兰|新西蘭|纽西兰|紐西蘭|奥克兰|奧克蘭|基督城|惠灵顿|惠靈頓|NEW ZEALAND|AUCKLAND')) return '🇳🇿 ' + name;
+  if (isMatch('AE|ARE|DXB|AUH|SHJ', '阿联酋|阿聯酋|迪拜|杜拜|阿布扎比|阿布達比|UAE|DUBAI')) return '🇦🇪 ' + name;
+  if (isMatch('SA|SAU|RUH|JED|DMM', '沙特|沙烏地阿拉伯|沙地|利雅得|利雅德|吉达|吉達|SAUDI|RIYADH')) return '🇸🇦 ' + name;
+  if (isMatch('IL|ISR|TLV|HFA', '以色列|特拉维夫|特拉維夫|耶路撒冷|ISRAEL|TEL AVIV')) return '🇮🇱 ' + name;
+  if (isMatch('KZ|KAZ|ALA|NQZ|TSE', '哈萨克斯坦|哈薩克|阿拉木图|阿拉木圖|阿斯塔纳|阿斯塔納|KAZAKHSTAN|ALMATY')) return '🇰🇿 ' + name;
+  if (isMatch('PK|PAK|KHI|ISB|LHE', '巴基斯坦|卡拉奇|喀拉蚩|伊斯兰堡|伊斯蘭堡|拉合尔|拉合爾|PAKISTAN|KARACHI|ISLAMABAD')) return '🇵🇰 ' + name;
+  if (isMatch('ZA|ZAF|CPT|JNB|DUR', '南非|开普敦|開普敦|约翰内斯堡|約翰尼斯堡|SOUTH AFRICA|CAPE TOWN|JOHANNESBURG')) return '🇿🇦 ' + name;
+
+  // 歐洲、美洲、中東與亞太其餘常見代理地區
+  if (isMatch('AUT|VIE', '奥地利|奧地利|维也纳|維也納|AUSTRIA|VIENNA')) return '🇦🇹 ' + name;
+  if (isMatch('BE|BEL|BRU', '比利时|比利時|布鲁塞尔|布魯塞爾|BELGIUM|BRUSSELS')) return '🇧🇪 ' + name;
+  if (isMatch('CZ|CZE|PRG', '捷克|布拉格|CZECH|PRAGUE')) return '🇨🇿 ' + name;
+  if (isMatch('HU|HUN|BUD', '匈牙利|布达佩斯|布達佩斯|HUNGARY|BUDAPEST')) return '🇭🇺 ' + name;
+  if (isMatch('RO|ROU|OTP', '罗马尼亚|羅馬尼亞|布加勒斯特|ROMANIA|BUCHAREST')) return '🇷🇴 ' + name;
+  if (isMatch('BG|BGR|SOF', '保加利亚|保加利亞|索非亚|索菲亞|BULGARIA|SOFIA')) return '🇧🇬 ' + name;
+  if (isMatch('UA|UKR|KBP|IEV', '乌克兰|烏克蘭|基辅|基輔|UKRAINE|KYIV|KIEV')) return '🇺🇦 ' + name;
+  if (isMatch('MX|MEX|QRO|GDL|MTY', '墨西哥|墨西哥城|克雷塔罗|克雷塔羅|MEXICO')) return '🇲🇽 ' + name;
+  if (isMatch('ARG|EZE|AEP', '阿根廷|布宜诺斯艾利斯|布宜諾斯艾利斯|ARGENTINA')) return '🇦🇷 ' + name;
+  if (isMatch('CL|CHL|SCL', '智利|圣地亚哥|聖地牙哥|CHILE|SANTIAGO')) return '🇨🇱 ' + name;
+  if (isMatch('COL|BOG|MDE', '哥伦比亚|哥倫比亞|波哥大|麦德林|COLOMBIA|BOGOTA')) return '🇨🇴 ' + name;
+  if (isMatch('LIM', '秘鲁|秘魯|利马|利馬|PERU|LIMA')) return '🇵🇪 ' + name;
+  if (isMatch('NG|NGA|ABV', '尼日利亚|奈及利亞|拉各斯|NIGERIA|LAGOS')) return '🇳🇬 ' + name;
+  if (isMatch('KE|KEN|NBO', '肯尼亚|肯亞|内罗毕|奈洛比|KENYA|NAIROBI')) return '🇰🇪 ' + name;
+  if (isMatch('MA|MAR|CMN|RAK', '摩洛哥|卡萨布兰卡|卡薩布蘭卡|MOROCCO|CASABLANCA')) return '🇲🇦 ' + name;
+  if (isMatch('QA|QAT|DOH', '卡塔尔|卡達|多哈|杜哈|QATAR|DOHA')) return '🇶🇦 ' + name;
+  if (isMatch('KW|KWT|KWI', '科威特|KUWAIT')) return '🇰🇼 ' + name;
+  if (isMatch('OMN|MCT', '阿曼|马斯喀特|馬斯喀特|OMAN|MUSCAT')) return '🇴🇲 ' + name;
+  if (isMatch('BH|BHR|BAH', '巴林|BAHRAIN')) return '🇧🇭 ' + name;
+  if (isMatch('JO|JOR|AMM', '约旦|約旦|安曼|JORDAN|AMMAN')) return '🇯🇴 ' + name;
+  if (isMatch('GEO|TBS', '格鲁吉亚|喬治亞|第比利斯|GEORGIA|TBILISI')) return '🇬🇪 ' + name;
+  if (isMatch('ARM|EVN', '亚美尼亚|亞美尼亞|埃里温|葉里溫|ARMENIA|YEREVAN')) return '🇦🇲 ' + name;
+  if (isMatch('AZ|AZE|GYD', '阿塞拜疆|亞塞拜然|巴库|巴庫|AZERBAIJAN|BAKU')) return '🇦🇿 ' + name;
+  if (isMatch('UZ|UZB|TAS', '乌兹别克|烏茲別克|塔什干|UZBEKISTAN|TASHKENT')) return '🇺🇿 ' + name;
+  if (isMatch('MN|MNG|ULN', '蒙古|乌兰巴托|烏蘭巴托|MONGOLIA')) return '🇲🇳 ' + name;
+  if (isMatch('MM|MMR|RGN', '缅甸|緬甸|仰光|MYANMAR|YANGON')) return '🇲🇲 ' + name;
+  if (isMatch('LAO|VTE', '老挝|寮國|万象|永珍|LAOS')) return '🇱🇦 ' + name;
+  if (isMatch('BD|BGD|DAC', '孟加拉|达卡|達卡|BANGLADESH|DHAKA')) return '🇧🇩 ' + name;
+  if (isMatch('LK|LKA|CMB', '斯里兰卡|斯里蘭卡|科伦坡|可倫坡|SRI LANKA|COLOMBO')) return '🇱🇰 ' + name;
+  if (isMatch('NP|NPL|KTM', '尼泊尔|尼泊爾|加德满都|加德滿都|NEPAL|KATHMANDU')) return '🇳🇵 ' + name;
+  if (isMatch('ISL|KEF|REK', '冰岛|冰島|雷克雅未克|ICELAND|REYKJAVIK')) return '🇮🇸 ' + name;
+  if (isMatch('LUX', '卢森堡|盧森堡|LUXEMBOURG')) return '🇱🇺 ' + name;
+  if (isMatch('SRB|BEG', '塞尔维亚|塞爾維亞|贝尔格莱德|貝爾格萊德|SERBIA|BELGRADE')) return '🇷🇸 ' + name;
+  if (isMatch('HR|HRV|ZAG', '克罗地亚|克羅埃西亞|萨格勒布|札格瑞布|CROATIA|ZAGREB')) return '🇭🇷 ' + name;
+  if (isMatch('SVN|LJU', '斯洛文尼亚|斯洛維尼亞|卢布尔雅那|SLOVENIA')) return '🇸🇮 ' + name;
+  if (isMatch('SK|SVK|BTS', '斯洛伐克|布拉迪斯拉发|布拉提斯拉瓦|SLOVAKIA')) return '🇸🇰 ' + name;
+  if (isMatch('LT|LTU|VNO', '立陶宛|维尔纽斯|維爾紐斯|LITHUANIA|VILNIUS')) return '🇱🇹 ' + name;
+  if (isMatch('LV|LVA|RIX', '拉脱维亚|拉脫維亞|里加|LATVIA|RIGA')) return '🇱🇻 ' + name;
+  if (isMatch('EE|EST|TLL', '爱沙尼亚|愛沙尼亞|塔林|ESTONIA|TALLINN')) return '🇪🇪 ' + name;
+  if (isMatch('MDA|KIV', '摩尔多瓦|摩爾多瓦|MOLDOVA')) return '🇲🇩 ' + name;
+  if (isMatch('ALB|TIA', '阿尔巴尼亚|阿爾巴尼亞|ALBANIA')) return '🇦🇱 ' + name;
+  if (isMatch('MK|MKD|SKP', '北马其顿|北馬其頓|马其顿|馬其頓|MACEDONIA')) return '🇲🇰 ' + name;
+  if (isMatch('CY|CYP|LCA|PFO', '塞浦路斯|賽普勒斯|CYPRUS')) return '🇨🇾 ' + name;
+  if (isMatch('MT|MLT|MLA', '马耳他|馬爾他|MALTA')) return '🇲🇹 ' + name;
+
+  return '🇺🇳 ' + name;
+}
+
+// 按國旗進行歸類排序（🇺🇳 置於頂部）
+export function groupNodesByFlag(nodes: ProxyNode[]): ProxyNode[] {
+  const groups = new Map<string, ProxyNode[]>();
+  const flagOrder: string[] = [];
+
+  for (const node of nodes) {
+    const flaggedName = addFlag(node.name || 'node');
+
+    let flag = '🇺🇳';
+    const match = flaggedName.match(/^([\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF])/);
+    if (match) {
+      flag = match[1];
+    }
+
+    if (!groups.has(flag)) {
+      groups.set(flag, []);
+      flagOrder.push(flag);
+    }
+    groups.get(flag)!.push(node);
+  }
+
+  const standardOrder = [
+    '🇭🇰', '🇹🇼', '🇯🇵', '🇸🇬', '🇰🇷',
+    '🇺🇸', '🇬🇧', '🇨🇦', '🇦🇺',
+    '🇲🇴', '🇨🇳', '🇹🇭', '🇻🇳', '🇲🇾', '🇵🇭', '🇮🇩',
+    '🇩🇪', '🇫🇷', '🇳🇱', '🇷🇺', '🇮🇳', '🇹🇷'
+  ];
+
+  flagOrder.sort((a, b) => {
+    if (a === '🇺🇳' && b !== '🇺🇳') return -1;
+    if (b === '🇺🇳' && a !== '🇺🇳') return 1;
+
+    const idxA = standardOrder.indexOf(a);
+    const idxB = standardOrder.indexOf(b);
+
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+
+    return a.localeCompare(b);
+  });
+
+  const result: ProxyNode[] = [];
+  for (const flag of flagOrder) {
+    result.push(...groups.get(flag)!);
+  }
+  return result;
+}
+
+// 去重複命名與標籤對齊
+export function deduplicateNodeNames(nodes: ProxyNode[]): ProxyNode[] {
+  const seenKey = new Set<string>();
+  const nameCount = new Map<string, number>();
+
+  return nodes.filter(node => {
+    const credKey =
+      node.type === 'wireguard'
+        ? `${node.wireguard?.privateKey || ''}:${node.wireguard?.publicKey || ''}:${node.wireguard?.localAddress.join(',') || ''}`
+        : node.type === 'masque'
+          ? `${node.masque?.privateKey || ''}:${node.masque?.publicKey || ''}:${node.masque?.localIpv4 || ''}`
+          : `${node.uuid || ''}:${node.password || ''}:${node.cipher || ''}`;
+    const transportKey = `${node.network || ''}:${node.wsPath || node.xhttpPath || node.grpcServiceName || ''}:${node.sni || ''}:${node.wsHeaders?.Host || ''}`;
+    const key = `${node.type}:${node.server}:${node.port}:${credKey}:${transportKey}`;
+
+    if (seenKey.has(key)) return false;
+    seenKey.add(key);
+
+    let baseName = node.name || 'node';
+    baseName = addFlag(baseName);
+
+    if (!nameCount.has(baseName)) {
+      nameCount.set(baseName, 1);
+      node.name = baseName;
+    } else {
+      const count = nameCount.get(baseName)! + 1;
+      nameCount.set(baseName, count);
+      node.name = `${baseName}_${count}`;
+    }
+
+    if (node.singboxObj) {
+      node.singboxObj.tag = node.name;
+    }
+    if (node.clashObj) {
+      node.clashObj.name = node.name;
+    }
+
+    return true;
+  });
+}
+
+````
+
+## File: src/index.ts
+````ts
+// src/index.ts
+// @ts-ignore
+import packageJson from '../package.json';
+import { Env } from './types';
+import { handleArgoRoutes } from './routes/argo';
+import { handleAdminRoutes } from './routes/admin';
+import { handleFavsRoutes } from './routes/favs';
+import { handleSubRoute } from './routes/sub';
+
+const version = packageJson.version;
+
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, X-Password, X-Login-Attempt'
+        }
+      });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/version') {
+      return new Response(`subconverter v${version} ${url.host} backend\n`, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+
+    const argoResp = await handleArgoRoutes(request, env, url);
+    if (argoResp) return argoResp;
+
+    const adminResp = await handleAdminRoutes(request, env, ctx, url);
+    if (adminResp) return adminResp;
+
+    const favsResp = await handleFavsRoutes(request, env, ctx, url);
+    if (favsResp) return favsResp;
+
+    return handleSubRoute(request, env, ctx, url, version);
+  }
+};
+
+````
+
+## File: src/routes/sub.ts
+````ts
+// src/routes/sub.ts
+import { Env } from '../types';
+import { HTML_PAGE } from '../ui';
+import {
+  toSingBoxWithTemplate,
+  toClashWithTemplate,
+  toBase64,
+  toSurge,
+  toQuantumultX,
+  toLoon,
+  toHonk
+} from '../generators';
+import { loadNodesWithTraffic, filterAndRenameNodes } from '../services/node-loader';
+import { scheduleLog } from '../services/audit';
+import { timingSafeEqualStr } from '../utils';
+
+function buildExactBase64SubUrl(url: URL, storedToken: string): string {
+  const u = new URL(url.toString());
+  const isLocal = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+  if (!isLocal) {
+    u.protocol = 'https:';
+  }
+  u.searchParams.delete('force');
+  u.searchParams.delete('nocache');
+  if (storedToken && !u.searchParams.has('token')) {
+    u.searchParams.set('token', storedToken);
+  }
+  u.searchParams.set('target', 'base64');
+  return u.toString();
+}
+
+export async function handleSubRoute(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  url: URL,
+  version: string
+): Promise<Response> {
+  let urlParam = url.searchParams.get('url') || '';
+  let includeParam = url.searchParams.get('include') || '';
+  let excludeParam = url.searchParams.get('exclude') || '';
+  let renameParam = url.searchParams.get('rename') || '';
+  const nameParam = url.searchParams.get('name') || '';
+  const forceRefresh = url.searchParams.has('force') || url.searchParams.has('nocache');
+
+  const rawPath = url.pathname.replace(/^\/+/, '');
+  const path = decodeURIComponent(rawPath).trim();
+  let detectedProfileName = nameParam;
+  let storedToken = '';
+  let foundInKv = false;
+
+  if (path && path !== 'sub' && path !== 'favicon.ico' && path !== '') {
+    if (!detectedProfileName) {
+      detectedProfileName = path;
+    }
+
+    const candidateKeys = Array.from(new Set([path, path.toLowerCase(), path.toUpperCase()]));
+    const kvResults = await Promise.all(candidateKeys.map(k => env.SUB_CACHE.get(k)));
+    const stored = kvResults.find(v => Boolean(v)) || null;
+
+    if (stored) {
+      foundInKv = true;
+      try {
+        const parsed = JSON.parse(stored) as {
+          content?: string;
+          include?: string;
+          exclude?: string;
+          rename?: string;
+          token?: string;
+        };
+        if (parsed && parsed.content) {
+          urlParam = parsed.content;
+          if (!includeParam) includeParam = parsed.include || '';
+          if (!excludeParam) excludeParam = parsed.exclude || '';
+          if (!renameParam) renameParam = parsed.rename || '';
+          storedToken = (parsed.token || '').trim();
+        }
+      } catch {
+        urlParam = stored;
+      }
+    }
+
+    if (!urlParam || urlParam.trim() === '') {
+      try {
+        const favsData = await env.SUB_CACHE.get('favorites');
+        if (favsData) {
+          const favsList = JSON.parse(favsData) as Array<Record<string, string>>;
+          const matched = favsList.find(f => f.name && f.name.trim().toLowerCase() === path.toLowerCase());
+          if (matched && matched.url) {
+            foundInKv = true;
+            urlParam = matched.url;
+            if (!includeParam) includeParam = matched.include || '';
+            if (!excludeParam) excludeParam = matched.exclude || '';
+            if (!renameParam) renameParam = matched.rename || '';
+            storedToken = (matched.token || '').trim();
+            detectedProfileName = matched.name;
+          }
+        }
+      } catch {}
+    }
+
+    // 防掃描校驗：若配置設有 Token，無 Token 或錯誤 Token 統一回傳 404 Not Found（防列舉），並記為異常存取
+    if (foundInKv && storedToken) {
+      const providedToken = (url.searchParams.get('token') || '').trim();
+      if (!providedToken || !timingSafeEqualStr(providedToken, storedToken)) {
+        scheduleLog(request, env, ctx, '異常存取');
+        return new Response('Not Found', {
+          status: 404,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      }
+    }
+  }
+
+  if (!urlParam || urlParam.trim() === '') {
+    if (path === 'sub') {
+      return new Response('Error: Missing parameter "url"', { status: 400 });
+    }
+    if (path === 'favicon.ico') {
+      return new Response(null, { status: 204 });
+    }
+    if (path !== '') {
+      return new Response('Not Found', {
+        status: 404,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+    const dynamicHtml = HTML_PAGE.replace('id="appVersionBadge">PRO</span>', `id="appVersionBadge">v${version}</span>`);
+    return new Response(dynamicHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+
+  let target = url.searchParams.get('target');
+
+  if (!target) {
+    const ua = (request.headers.get('User-Agent') || '').toLowerCase();
+    if (ua.includes('clash') || ua.includes('mihomo') || ua.includes('stash') || ua.includes('surfboard')) {
+      target = 'clash';
+    } else if (ua.includes('sing-box') || ua.includes('singbox') || ua.includes('hiddify')) {
+      target = 'singbox';
+    } else if (ua.includes('surge')) {
+      target = 'surge';
+    } else if (ua.includes('quantumult')) {
+      target = 'quanx';
+    } else if (ua.includes('loon')) {
+      target = 'loon';
+    } else if (ua.includes('honk') || ua.includes('dae')) {
+      target = 'honk';
+    } else if (ua.includes('v2ray') || ua.includes('shadowrocket')) {
+      target = 'base64';
+    }
+  }
+
+  const finalProfileName = detectedProfileName || 'subscription';
+
+  // Honk / DAE 快速通道：僅需產出引用 Base64 訂閱的 config.dae，無需浪費時間重複抓取與解析所有上游節點
+  if (target === 'honk' || target === 'dae') {
+    try {
+      const base64SubUrl = buildExactBase64SubUrl(url, storedToken);
+      const result = await toHonk([], base64SubUrl, finalProfileName, forceRefresh);
+      scheduleLog(request, env, ctx, '獲取訂閱');
+
+      const filenameAscii = `${finalProfileName.replace(/[^a-zA-Z0-9_-]/g, '_')}.dae`;
+      const filenameUtf8 = encodeURIComponent(`${finalProfileName}.dae`);
+
+      return new Response(result, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Expose-Headers':
+            'Content-Disposition, Profile-Title, Subscription-Title, Profile-Update-Interval, subscription-userinfo',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Content-Disposition': `inline; filename="${filenameAscii}"; filename*=UTF-8''${filenameUtf8}`,
+          'Profile-Title': finalProfileName,
+          'Subscription-Title': finalProfileName,
+          'profile-update-interval': '3600'
+        }
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return new Response(`轉換配置失敗: ${msg}`, {
+        status: 500,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+  }
+
+  const { nodes: allNodes, errors, traffic } = await loadNodesWithTraffic(urlParam);
+
+  if (allNodes.length === 0) {
+    const errorMsg = errors.length > 0 ? errors.join('\n') : '未解析到任何有效節點。';
+    return new Response(errorMsg, { status: 400 });
+  }
+
+  const uniqueNodes = filterAndRenameNodes(allNodes, includeParam, excludeParam, renameParam);
+
+  if (uniqueNodes.length === 0) {
+    return new Response('所有節點均已被過濾條件排除，無可用節點。', { status: 400 });
+  }
+
+  if (!target) {
+    scheduleLog(request, env, ctx, '獲取訂閱');
+
+    const host = `https://${url.host}`;
+    let basePreview = `${host}/?url=${encodeURIComponent(urlParam)}`;
+    if (path && path !== 'sub' && path !== 'favicon.ico' && path !== '') {
+      basePreview = `${host}/${encodeURIComponent(path)}`;
+      if (storedToken) basePreview += `?token=${encodeURIComponent(storedToken)}`;
+    }
+    const sep = basePreview.includes('?') ? '&' : '?';
+
+    let filterQuery = '';
+    if (includeParam && !foundInKv) filterQuery += `&include=${encodeURIComponent(includeParam)}`;
+    if (excludeParam && !foundInKv) filterQuery += `&exclude=${encodeURIComponent(excludeParam)}`;
+    if (renameParam && !foundInKv) filterQuery += `&rename=${encodeURIComponent(renameParam)}`;
+    if (detectedProfileName && !foundInKv) filterQuery += `&name=${encodeURIComponent(detectedProfileName)}`;
+
+    const htmlInfo = `<!DOCTYPE html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>轉換完成</title><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: radial-gradient(ellipse at 50% 0%, #0d1633 0%, #040711 75%); color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative; overflow-x: hidden; }
+body::before, body::after { content: ""; position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: -1; }
+body::before { width: 420px; height: 420px; top: -100px; left: -80px; background: rgba(59, 130, 246, 0.34); }
+body::after { width: 440px; height: 440px; bottom: -120px; right: -80px; background: rgba(6, 182, 212, 0.25); }
+.glass-panel { background: linear-gradient(145deg, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 100%); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.16); border-radius: 24px; padding: 36px 28px; max-width: 680px; width: 100%; text-align: center; box-shadow: 0 24px 56px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.22); }
+h1 { font-size: 1.5rem; margin-bottom: 22px; font-weight: 700; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+a { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; background: linear-gradient(135deg, rgba(59,130,246,0.88), rgba(37,99,235,0.85)); color: #fff; text-decoration: none; border-radius: 14px; font-weight: 600; font-size: 0.92rem; border: 1px solid rgba(255,255,255,0.24); box-shadow: 0 8px 20px rgba(37,99,235,0.35), inset 0 1px 0 rgba(255,255,255,0.32); transition: transform 0.2s, box-shadow 0.2s; }
+a:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(59,130,246,0.48), inset 0 1px 0 rgba(255,255,255,0.4); }
+@media (prefers-reduced-motion: reduce) { a { transition: none; } }
+</style></head>
+<body>
+  <div class="glass-panel">
+    <h1>⚡ 成功轉換 ${uniqueNodes.length} 個節點</h1>
+    <div class="links">
+      <a href="${basePreview}${sep}target=clash${filterQuery}">Clash Meta (YAML)</a>
+      <a href="${basePreview}${sep}target=singbox${filterQuery}">Sing-Box (JSON)</a>
+      <a href="${basePreview}${sep}target=surge${filterQuery}">Surge 5</a>
+      <a href="${basePreview}${sep}target=quanx${filterQuery}">Quantumult X</a>
+      <a href="${basePreview}${sep}target=loon${filterQuery}">Loon</a>
+      <a href="${basePreview}${sep}target=base64${filterQuery}">Base64</a>
+      <a href="${basePreview}${sep}target=honk${filterQuery}">Honk / dae (config.dae)</a>
+    </div>
+  </div>
+</body></html>`;
+    return new Response(htmlInfo, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+
+  let result = '';
+  let contentType = 'text/plain';
+  let fileExt = '.txt';
+
+  try {
+    if (target === 'clash') {
+      result = await toClashWithTemplate(uniqueNodes, env, forceRefresh);
+      contentType = 'text/yaml';
+      fileExt = '.yaml';
+    } else if (target === 'surge') {
+      result = toSurge(uniqueNodes);
+      contentType = 'text/plain';
+      fileExt = '.conf';
+    } else if (target === 'quanx' || target === 'qx') {
+      result = toQuantumultX(uniqueNodes);
+      contentType = 'text/plain';
+      fileExt = '.txt';
+    } else if (target === 'loon') {
+      result = toLoon(uniqueNodes);
+      contentType = 'text/plain';
+      fileExt = '.conf';
+    } else if (target === 'base64') {
+      result = toBase64(uniqueNodes);
+      contentType = 'text/plain';
+      fileExt = '.txt';
+    } else {
+      result = await toSingBoxWithTemplate(uniqueNodes, env, forceRefresh);
+      contentType = 'application/json';
+      fileExt = '.json';
+    }
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return new Response(`轉換配置失敗: ${msg}`, {
+      status: 500,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
+    });
+  }
+
+  scheduleLog(request, env, ctx, '獲取訂閱');
+
+  const filenameAscii = `${finalProfileName.replace(/[^a-zA-Z0-9_-]/g, '_')}${fileExt}`;
+  const filenameUtf8 = encodeURIComponent(`${finalProfileName}${fileExt}`);
+
+  const responseHeaders: Record<string, string> = {
+    'Content-Type': `${contentType}; charset=utf-8`,
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Expose-Headers':
+      'Content-Disposition, Profile-Title, Subscription-Title, Profile-Update-Interval, subscription-userinfo',
+    'Cache-Control': 'no-store, no-cache, must-revalidate',
+    'Content-Disposition': `inline; filename="${filenameAscii}"; filename*=UTF-8''${filenameUtf8}`,
+    'Profile-Title': finalProfileName,
+    'Subscription-Title': finalProfileName,
+    'profile-update-interval': '3600'
+  };
+
+  if (traffic.hasTrafficInfo) {
+    let userInfoHeader = `upload=${traffic.totalUpload}; download=${traffic.totalDownload}; total=${traffic.totalTotal}`;
+    if (traffic.minExpire > 0) userInfoHeader += `; expire=${traffic.minExpire}`;
+    responseHeaders['subscription-userinfo'] = userInfoHeader;
+  }
+
+  return new Response(result, { headers: responseHeaders });
+}
+
+````
+
+## File: src/routes/argo.ts
+````ts
+// src/routes/argo.ts
+import { Env, ProxyNode } from '../types';
+import { utf8ToBase64 } from '../utils';
+import { loadNodes } from '../services/node-loader';
+
+function escapeBashDoubleQuoted(val: string): string {
+  return val
+    .replace(/[\r\n\0]/g, '')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\$/g, '\\$')
+    .replace(/`/g, '\\`');
+}
+
+function replaceAllTokens(template: string, token: string, value: string): string {
+  return template.split(token).join(escapeBashDoubleQuoted(value));
+}
+
+function formatHost(host: string): string {
+  return host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+}
+
+async function getArgoScriptFromGithub(
+  node: ProxyNode,
+  port: string,
+  token: string,
+  domain: string
+): Promise<string> {
+  const GITHUB_TEMPLATE_URL = `https://raw.githubusercontent.com/sammy0101/cf-sub-converter/main/argo.sh?t=${Date.now()}`;
+  let template = '';
+
+  try {
+    const res = await fetch(GITHUB_TEMPLATE_URL, { headers: { 'User-Agent': 'v2rayNG/1.8.5' } });
+    if (res.ok) {
+      template = await res.text();
+    } else {
+      throw new Error('GitHub Fetch Failed');
+    }
+  } catch {
+    template = `#!/bin/bash
+if ! command -v cloudflared &> /dev/null; then
+  curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared
+  chmod +x /usr/local/bin/cloudflared
+fi
+cloudflared tunnel --url http://127.0.0.1:{{VLESS_PORT}}
+`;
+  }
+
+  const vlessType = node.network || 'ws';
+  const vlessPath = node.wsPath || '/';
+  const argoNodeName = `${node.name}_Argo`;
+  const isTls = node.tls ? 'true' : 'false';
+  const realHost = node.wsHeaders?.Host || node.sni || node.server;
+  const safePort = String(parseInt(port, 10) || 8080);
+
+  let rendered = template;
+  rendered = replaceAllTokens(rendered, '{{NODE_TYPE}}', node.type);
+  rendered = replaceAllTokens(rendered, '{{VLESS_UUID}}', node.uuid || '');
+  rendered = replaceAllTokens(rendered, '{{VLESS_PATH}}', vlessPath);
+  rendered = replaceAllTokens(rendered, '{{VLESS_TYPE}}', vlessType);
+  rendered = replaceAllTokens(rendered, '{{VLESS_PORT}}', safePort);
+  rendered = replaceAllTokens(rendered, '{{NODE_NAME}}', argoNodeName);
+  rendered = replaceAllTokens(rendered, '{{TUNNEL_TOKEN}}', token.trim());
+  rendered = replaceAllTokens(rendered, '{{CUSTOM_DOMAIN}}', domain.trim());
+  rendered = replaceAllTokens(rendered, '{{VLESS_TLS}}', isTls);
+  rendered = replaceAllTokens(rendered, '{{ORIGIN_HOST}}', realHost);
+  return rendered;
+}
+
+export async function handleArgoRoutes(
+  request: Request,
+  env: Env,
+  url: URL
+): Promise<Response | null> {
+  if (request.method === 'GET' && url.pathname.startsWith('/argo/sh/')) {
+    const scriptId = url.pathname.split('/').pop();
+    if (env.SUB_CACHE && scriptId) {
+      const script = await env.SUB_CACHE.get(`script:${scriptId}`);
+      if (script) {
+        return new Response(script, {
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Access-Control-Allow-Origin': '*'
+          }
+        });
+      }
+    }
+    return new Response('# 錯誤: 該腳本不存在或已過期，請重新在網頁上生成。\nexit 1\n', {
+      status: 404,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' }
+    });
+  }
+
+  if (request.method === 'POST' && (url.pathname === '/api/parse-vless' || url.pathname === '/api/parse-argo')) {
+    try {
+      const body = (await request.json()) as { url?: string };
+      const rawUrl = body.url || '';
+      if (!rawUrl.trim()) {
+        return new Response(JSON.stringify({ error: '請輸入有效的節點內容' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      const allNodes = await loadNodes(rawUrl);
+      const argoCompatibleNodes = allNodes
+        .filter(n => n.type === 'vless' || n.type === 'vmess')
+        .map((n, idx) => ({
+          index: idx,
+          name: n.name,
+          server: n.server,
+          port: n.port,
+          type: n.type,
+          host: n.wsHeaders?.Host || n.sni || n.server
+        }));
+
+      return new Response(JSON.stringify(argoCompatibleNodes), {
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      return new Response(JSON.stringify({ error: msg }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/argo-generate') {
+    try {
+      const body = (await request.json()) as {
+        url?: string;
+        indices?: number[];
+        port?: string;
+        cleanIp?: string;
+        token?: string;
+        domain?: string;
+      };
+
+      const rawUrl = body.url || '';
+      const selectedIndices = body.indices || [];
+      const port = body.port || '8080';
+      const cleanIp = (body.cleanIp || '').trim();
+      const token = body.token || '';
+      const domain = body.domain || '';
+
+      if (!rawUrl.trim() || selectedIndices.length === 0) {
+        return new Response(JSON.stringify({ error: '無效的參數或未選擇節點' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      const allNodes = await loadNodes(rawUrl);
+      const compatibleNodes = allNodes.filter(n => n.type === 'vless' || n.type === 'vmess');
+      const selectedPairs = selectedIndices
+        .map(idx => ({ originalIndex: idx, node: compatibleNodes[idx] }))
+        .filter((item): item is { originalIndex: number; node: ProxyNode } => Boolean(item.node));
+
+      if (selectedPairs.length === 0) {
+        return new Response(JSON.stringify({ error: '找不到對應的節點索引' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      const scriptParts: string[] = [];
+      const generatedNodesData: Array<{ originalIndex: number; link: string }> = [];
+      const isFixedTunnel = Boolean(token.trim() && domain.trim());
+
+      for (let i = 0; i < selectedPairs.length; i++) {
+        const { originalIndex, node } = selectedPairs[i];
+
+        // 固定隧道僅有一個全域 cloudflared 服務實例，避免重複卸載與安裝
+        if (!isFixedTunnel || i === 0) {
+          scriptParts.push(await getArgoScriptFromGithub(node, port, token, domain));
+        }
+
+        const targetDomain = isFixedTunnel
+          ? domain.trim()
+          : '請在VPS執行一鍵安裝腳本獲取臨時域名.trycloudflare.com';
+        const connectionServer = formatHost(cleanIp || targetDomain);
+        const argoNodeName = `${node.name}_Argo${cleanIp ? '_優選' : ''}`;
+
+        let argoLink = '';
+        if (node.type === 'vless') {
+          const params = new URLSearchParams({
+            encryption: 'none',
+            security: 'tls',
+            type: node.network || 'ws',
+            host: targetDomain,
+            sni: targetDomain,
+            path: node.wsPath || '/'
+          });
+          argoLink = `vless://${encodeURIComponent(node.uuid || '')}@${connectionServer}:443?${params.toString()}#${encodeURIComponent(argoNodeName)}`;
+        } else {
+          const vmessObj = {
+            v: '2',
+            ps: argoNodeName,
+            add: cleanIp || targetDomain,
+            port: 443,
+            id: node.uuid,
+            aid: 0,
+            scy: 'auto',
+            net: node.network || 'ws',
+            type: 'none',
+            host: targetDomain,
+            path: node.wsPath || '/',
+            tls: 'tls',
+            sni: targetDomain
+          };
+          argoLink = 'vmess://' + utf8ToBase64(JSON.stringify(vmessObj));
+        }
+
+        generatedNodesData.push({ originalIndex, link: argoLink });
+      }
+
+      const scripts = scriptParts.join('\n\n');
+      let scriptId = '';
+      if (env.SUB_CACHE) {
+        scriptId = crypto.randomUUID();
+        await env.SUB_CACHE.put('script:' + scriptId, scripts, { expirationTtl: 3600 });
+      }
+
+      return new Response(
+        JSON.stringify({
+          scriptId,
+          argoNodes: generatedNodesData
+        }),
+        {
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        }
+      );
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      return new Response(JSON.stringify({ error: msg }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+  }
+
+  return null;
+}
+
+````
+
+## File: src/routes/admin.ts
+````ts
+// src/routes/admin.ts
+import { Env, OperationLogEntry, TgConfig } from '../types';
+import { hasPasswordConfigured, checkAuth } from '../services/auth';
+import { LOGS_KEY, getClientMeta, formatUtc8Time, appendOperationLog } from '../services/audit';
+import {
+  TG_CONFIG_KEY,
+  getStoredTgConfig,
+  toPublicTgView,
+  postTelegramMessage,
+  escapeHtmlForTg
+} from '../services/telegram';
+
+export async function handleAdminRoutes(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  url: URL
+): Promise<Response | null> {
+  // --- Telegram 通知設定 API ---
+  if (url.pathname === '/tg-config') {
+    if (!hasPasswordConfigured(env)) {
+      return new Response(
+        JSON.stringify({ error: '未設定管理密碼 (PAGE_PASSWORD)，禁止存取通知設定', unconfigured: true }),
+        {
+          status: 403,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+            'Access-Control-Allow-Origin': '*'
+          }
+        }
+      );
+    }
+    if (!checkAuth(request, env)) {
+      if ((request.headers.get('X-Password') || '').trim() !== '') {
+        await appendOperationLog(request, env, '登入失敗', ctx);
+      }
+      return new Response(JSON.stringify({ error: '密碼錯誤或未授權', locked: true }), {
+        status: 401,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+
+    if (request.method === 'GET') {
+      const cfg = await getStoredTgConfig(env);
+      return new Response(JSON.stringify(toPublicTgView(cfg)), {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+
+    if (request.method === 'POST') {
+      try {
+        const body = (await request.json()) as { enabled?: boolean; botToken?: string; chatId?: string };
+        const existing = await getStoredTgConfig(env);
+
+        const rawToken = typeof body.botToken === 'string' ? body.botToken.trim() : '';
+        const nextToken = rawToken && !rawToken.includes('***') ? rawToken : existing.botToken;
+        const nextChatId = typeof body.chatId === 'string' ? body.chatId.trim() : existing.chatId;
+        const nextEnabled = typeof body.enabled === 'boolean' ? body.enabled : existing.enabled;
+
+        if (nextEnabled && (!nextToken || !nextChatId)) {
+          return new Response(JSON.stringify({ error: '請先填寫有效的 Bot Token 與 Chat ID 後再啟用通知' }), {
+            status: 400,
+            headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+          });
+        }
+
+        const updated: TgConfig = {
+          enabled: nextEnabled,
+          botToken: nextToken,
+          chatId: nextChatId
+        };
+
+        if (env.SUB_CACHE) {
+          await env.SUB_CACHE.put(TG_CONFIG_KEY, JSON.stringify(updated));
+        }
+
+        return new Response(JSON.stringify(toPublicTgView(updated)), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+            'Access-Control-Allow-Origin': '*'
+          }
+        });
+      } catch {
+        return new Response(JSON.stringify({ error: '儲存 Telegram 設定失敗' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+    }
+
+    if (request.method === 'DELETE') {
+      if (env.SUB_CACHE) {
+        await env.SUB_CACHE.delete(TG_CONFIG_KEY);
+      }
+      return new Response(JSON.stringify(toPublicTgView({ enabled: false, botToken: '', chatId: '' })), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+  }
+
+  // --- Telegram 測試訊息發送 API ---
+  if (request.method === 'POST' && url.pathname === '/tg-test') {
+    if (!hasPasswordConfigured(env)) {
+      return new Response(JSON.stringify({ ok: false, error: '未設定管理密碼 (PAGE_PASSWORD)' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+    if (!checkAuth(request, env)) {
+      if ((request.headers.get('X-Password') || '').trim() !== '') {
+        await appendOperationLog(request, env, '登入失敗', ctx);
+      }
+      return new Response(JSON.stringify({ ok: false, error: '密碼錯誤或未授權' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+
+    try {
+      const body = (await request.json()) as { botToken?: string; chatId?: string };
+      const existing = await getStoredTgConfig(env);
+      const rawToken = typeof body.botToken === 'string' ? body.botToken.trim() : '';
+      const tokenToUse = rawToken && !rawToken.includes('***') ? rawToken : existing.botToken;
+      const chatIdToUse =
+        typeof body.chatId === 'string' && body.chatId.trim() ? body.chatId.trim() : existing.chatId;
+
+      if (!tokenToUse || !chatIdToUse) {
+        return new Response(JSON.stringify({ ok: false, error: '請先輸入 Bot Token 與 Chat ID' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      const meta = getClientMeta(request);
+      const testMsg = [
+        `✅ <b>SubConverter Pro Telegram 測試通知</b>`,
+        ``,
+        `🎉 恭喜！您的機器人連線正常，已準備好接收即時操作通知。`,
+        `🕒 <b>時間 (UTC+8)：</b><code>${escapeHtmlForTg(formatUtc8Time())}</code>`,
+        `🌐 <b>測試來源 IP：</b><code>${escapeHtmlForTg(meta.ip)}</code>`,
+        `📍 <b>地區：</b>${escapeHtmlForTg(meta.region)}`
+      ].join('\n');
+
+      const sendRes = await postTelegramMessage(tokenToUse, chatIdToUse, testMsg);
+      if (!sendRes.ok) {
+        return new Response(JSON.stringify({ ok: false, error: sendRes.error || 'Telegram API 回傳失敗' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return new Response(JSON.stringify({ ok: false, error: msg }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+  }
+
+  // --- 操作日誌 API ---
+  if (request.method === 'GET' && url.pathname === '/logs') {
+    if (!hasPasswordConfigured(env)) {
+      return new Response(
+        JSON.stringify({ error: '未設定管理密碼 (PAGE_PASSWORD)，日誌 API 預設禁止公開讀取', unconfigured: true }),
+        {
+          status: 403,
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+            'Access-Control-Allow-Origin': '*'
+          }
+        }
+      );
+    }
+    if (!checkAuth(request, env)) {
+      if ((request.headers.get('X-Password') || '').trim() !== '') {
+        await appendOperationLog(request, env, '登入失敗', ctx);
+      }
+      return new Response(JSON.stringify({ error: '密碼錯誤或未授權', locked: true }), {
+        status: 401,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+    const raw = env.SUB_CACHE ? await env.SUB_CACHE.get(LOGS_KEY) : null;
+    let logs: OperationLogEntry[] = [];
+    if (raw) {
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          logs = parsed as OperationLogEntry[];
+        }
+      } catch {}
+    }
+    return new Response(JSON.stringify(logs), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'Access-Control-Allow-Origin': '*'
+      }
+    });
+  }
+
+  if (request.method === 'DELETE' && url.pathname === '/logs') {
+    if (!hasPasswordConfigured(env)) {
+      return new Response(JSON.stringify({ error: '未設定 PAGE_PASSWORD，禁止操作', unconfigured: true }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+    if (!checkAuth(request, env)) {
+      if ((request.headers.get('X-Password') || '').trim() !== '') {
+        await appendOperationLog(request, env, '登入失敗', ctx);
+      }
+      return new Response(JSON.stringify({ error: '未授權' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+    if (env.SUB_CACHE) {
+      await env.SUB_CACHE.put(LOGS_KEY, '[]');
+    }
+    return new Response('OK', {
+      status: 200,
+      headers: { 'Access-Control-Allow-Origin': '*' }
+    });
+  }
+
+  return null;
+}
+
+````
+
+## File: src/routes/favs.ts
+````ts
+// src/routes/favs.ts
+import { Env } from '../types';
+import { hasPasswordConfigured, checkAuth } from '../services/auth';
+import { appendOperationLog } from '../services/audit';
+
+const FAVS_KEY = 'favorites';
+
+const RESERVED_EXACT_KEYS = new Set([
+  'favorites',
+  'operation_logs',
+  'tg_config',
+  'sub',
+  'logs',
+  'favs',
+  'tg-config',
+  'tg-test',
+  'version',
+  'favicon.ico',
+  'argo',
+  'api'
+]);
+
+const RESERVED_PREFIXES = ['script:', 'lkg:', 'argo/', 'api/'];
+
+function isReservedPath(name: string): boolean {
+  const lower = name.trim().toLowerCase();
+  if (!lower) return true;
+  if (RESERVED_EXACT_KEYS.has(lower)) return true;
+  if (RESERVED_PREFIXES.some(prefix => lower.startsWith(prefix))) return true;
+  if (lower.includes('/') || lower.includes('?') || lower.includes('#')) return true;
+  return false;
+}
+
+async function getFavs(env: Env): Promise<Array<Record<string, string>>> {
+  const data = await env.SUB_CACHE.get(FAVS_KEY);
+  return data ? (JSON.parse(data) as Array<Record<string, string>>) : [];
+}
+
+async function saveFavs(env: Env, favs: Array<Record<string, string>>): Promise<void> {
+  await env.SUB_CACHE.put(FAVS_KEY, JSON.stringify(favs));
+}
+
+function jsonError(error: string, status: number): Response {
+  return new Response(JSON.stringify({ error }), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*'
+    }
+  });
+}
+
+export async function handleFavsRoutes(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  url: URL
+): Promise<Response | null> {
+  if (request.method === 'POST' && url.pathname === '/save') {
+    try {
+      const body = (await request.json()) as {
+        path?: string;
+        content?: string;
+        include?: string;
+        exclude?: string;
+        rename?: string;
+        token?: string;
+      };
+      const cleanPath = (body.path || '').trim();
+      if (!cleanPath || !body.content) return jsonError('缺少短連結名稱或節點內容', 400);
+      if (isReservedPath(cleanPath)) {
+        return jsonError('該短連結名稱為系統保留字或包含不合法字元 (/, ?, #)', 400);
+      }
+
+      const cleanToken = (body.token || '').trim();
+      const passwordConfigured = hasPasswordConfigured(env);
+      const isAdmin = checkAuth(request, env);
+
+      // 安全防線 1：禁止未經授權透過 /save 覆蓋後台「已儲存的配置」所管理的短連結
+      const favs = await getFavs(env);
+      const matchedFavIdx = favs.findIndex(
+        f => f.name && f.name.trim().toLowerCase() === cleanPath.toLowerCase()
+      );
+      if (matchedFavIdx !== -1 && passwordConfigured && !isAdmin) {
+        return jsonError('該配置屬於後台管理收藏，需要管理密碼授權才可修改', 403);
+      }
+
+      // 安全防線 2：若該短連結已存在且設有 Token 保護，禁止未授權或 Token 不符的覆蓋
+      const existingRaw =
+        (await env.SUB_CACHE.get(cleanPath)) ||
+        (cleanPath !== cleanPath.toLowerCase() ? await env.SUB_CACHE.get(cleanPath.toLowerCase()) : null);
+      if (existingRaw) {
+        try {
+          const existingParsed = JSON.parse(existingRaw) as { token?: string };
+          const existingToken = (existingParsed.token || '').trim();
+          if (existingToken) {
+            if (passwordConfigured && !isAdmin) {
+              return jsonError('該短連結已受 Token 保護，需要管理密碼授權才可修改', 403);
+            }
+            if (!passwordConfigured && cleanToken !== existingToken) {
+              return jsonError('Token 不符，禁止覆蓋', 403);
+            }
+          }
+        } catch {}
+      }
+
+      const saveData = {
+        content: body.content,
+        include: body.include || '',
+        exclude: body.exclude || '',
+        rename: body.rename || '',
+        token: cleanToken
+      };
+      const jsonStr = JSON.stringify(saveData);
+
+      await env.SUB_CACHE.put(cleanPath, jsonStr);
+      if (cleanPath !== cleanPath.toLowerCase()) {
+        await env.SUB_CACHE.put(cleanPath.toLowerCase(), jsonStr);
+      }
+
+      // 若管理員已解鎖且該短連結存在於 favorites，同步更新 favorites 以避免前後端資料漂移
+      if (matchedFavIdx !== -1 && (!passwordConfigured || isAdmin)) {
+        favs[matchedFavIdx] = {
+          name: favs[matchedFavIdx].name || cleanPath,
+          url: body.content,
+          include: body.include || '',
+          exclude: body.exclude || '',
+          rename: body.rename || '',
+          token: cleanToken
+        };
+        await saveFavs(env, favs);
+      }
+
+      await appendOperationLog(request, env, '儲存短連結', ctx);
+
+      return new Response('OK', {
+        status: 200,
+        headers: { 'Access-Control-Allow-Origin': '*' }
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return jsonError(`儲存短連結失敗: ${msg}`, 500);
+    }
+  }
+
+  if (url.pathname !== '/favs') {
+    return null;
+  }
+
+  if (request.method === 'GET') {
+    if (!checkAuth(request, env)) {
+      if ((request.headers.get('X-Password') || '').trim() !== '') {
+        await appendOperationLog(request, env, '登入失敗', ctx);
+      }
+      return new Response(JSON.stringify({ error: '密碼錯誤或未授權', locked: true }), {
+        status: 401,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Access-Control-Allow-Origin': '*'
+        }
+      });
+    }
+    if (hasPasswordConfigured(env) && request.headers.get('X-Login-Attempt') === '1') {
+      await appendOperationLog(request, env, '登入後台', ctx);
+    }
+    const favs = await getFavs(env);
+    return new Response(JSON.stringify(favs), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'Access-Control-Allow-Origin': '*'
+      }
+    });
+  }
+
+  if (request.method === 'POST') {
+    if (!checkAuth(request, env)) {
+      if ((request.headers.get('X-Password') || '').trim() !== '') {
+        await appendOperationLog(request, env, '登入失敗', ctx);
+      }
+      return jsonError('密碼錯誤或未授權', 401);
+    }
+    try {
+      const body = (await request.json()) as Record<string, string>;
+      if (!body.name || !body.url) return jsonError('缺少配置名稱或節點內容', 400);
+      const cleanName = body.name.trim();
+      if (isReservedPath(cleanName)) {
+        return jsonError('該配置名稱為系統保留字或包含不合法字元 (/, ?, #)', 400);
+      }
+
+      const cleanToken = (body.token || '').trim();
+      const favs = await getFavs(env);
+      if (favs.some(f => f.name && f.name.trim().toLowerCase() === cleanName.toLowerCase())) {
+        return jsonError('已存在相同名稱的配置，請改用編輯或更換名稱', 400);
+      }
+
+      favs.push({
+        name: cleanName,
+        url: body.url,
+        include: body.include || '',
+        exclude: body.exclude || '',
+        rename: body.rename || '',
+        token: cleanToken
+      });
+      await saveFavs(env, favs);
+
+      const syncData = JSON.stringify({
+        content: body.url,
+        include: body.include || '',
+        exclude: body.exclude || '',
+        rename: body.rename || '',
+        token: cleanToken
+      });
+      await env.SUB_CACHE.put(cleanName, syncData);
+      if (cleanName !== cleanName.toLowerCase()) {
+        await env.SUB_CACHE.put(cleanName.toLowerCase(), syncData);
+      }
+
+      await appendOperationLog(request, env, '新增配置', ctx);
+
+      return new Response('OK', { status: 200, headers: { 'Access-Control-Allow-Origin': '*' } });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return jsonError(`新增配置寫入 KV 失敗: ${msg}`, 500);
+    }
+  }
+
+  if (request.method === 'PUT') {
+    if (!checkAuth(request, env)) {
+      if ((request.headers.get('X-Password') || '').trim() !== '') {
+        await appendOperationLog(request, env, '登入失敗', ctx);
+      }
+      return jsonError('密碼錯誤或未授權', 401);
+    }
+    try {
+      const body = (await request.json()) as {
+        index?: number;
+        origName?: string;
+        name?: string;
+        url?: string;
+        include?: string;
+        exclude?: string;
+        rename?: string;
+        token?: string;
+      };
+      if ((body.index === undefined && !body.origName) || !body.name || !body.url) {
+        return jsonError('缺少配置識別資訊、名稱或節點內容', 400);
+      }
+      const newName = body.name.trim();
+      if (isReservedPath(newName)) {
+        return jsonError('該配置名稱為系統保留字或包含不合法字元 (/, ?, #)', 400);
+      }
+
+      const cleanToken = (body.token || '').trim();
+      const favs = await getFavs(env);
+
+      let targetIdx =
+        typeof body.origName === 'string' && body.origName.trim() !== ''
+          ? favs.findIndex(f => f.name && f.name.trim() === body.origName!.trim())
+          : -1;
+      if (targetIdx === -1 && body.index !== undefined) {
+        targetIdx = body.index;
+      }
+
+      if (targetIdx < 0 || targetIdx >= favs.length) {
+        return jsonError('欲修改的配置不存在，請重新整理頁面', 400);
+      }
+
+      const duplicateIdx = favs.findIndex(
+        (f, idx) => idx !== targetIdx && f.name && f.name.trim().toLowerCase() === newName.toLowerCase()
+      );
+      if (duplicateIdx !== -1) {
+        return jsonError('已存在相同名稱的其他配置', 400);
+      }
+
+      const oldName = favs[targetIdx]?.name?.trim();
+
+      favs[targetIdx] = {
+        name: newName,
+        url: body.url,
+        include: body.include || '',
+        exclude: body.exclude || '',
+        rename: body.rename || '',
+        token: cleanToken
+      };
+      await saveFavs(env, favs);
+
+      if (oldName && oldName !== newName) {
+        await env.SUB_CACHE.delete(oldName);
+        if (oldName !== oldName.toLowerCase()) {
+          await env.SUB_CACHE.delete(oldName.toLowerCase());
+        }
+      }
+
+      const syncData = JSON.stringify({
+        content: body.url,
+        include: body.include || '',
+        exclude: body.exclude || '',
+        rename: body.rename || '',
+        token: cleanToken
+      });
+      await env.SUB_CACHE.put(newName, syncData);
+      if (newName !== newName.toLowerCase()) {
+        await env.SUB_CACHE.put(newName.toLowerCase(), syncData);
+      }
+
+      await appendOperationLog(request, env, '修改配置', ctx);
+
+      return new Response('OK', { status: 200, headers: { 'Access-Control-Allow-Origin': '*' } });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return jsonError(`修改配置寫入 KV 失敗: ${msg}`, 500);
+    }
+  }
+
+  if (request.method === 'DELETE') {
+    if (!checkAuth(request, env)) {
+      if ((request.headers.get('X-Password') || '').trim() !== '') {
+        await appendOperationLog(request, env, '登入失敗', ctx);
+      }
+      return jsonError('密碼錯誤或未授權', 401);
+    }
+    try {
+      const body = (await request.json()) as { index?: number; origName?: string };
+      if (body.index === undefined && !body.origName) return jsonError('缺少識別參數', 400);
+      const favs = await getFavs(env);
+
+      let targetIdx =
+        typeof body.origName === 'string' && body.origName.trim() !== ''
+          ? favs.findIndex(f => f.name && f.name.trim() === body.origName!.trim())
+          : -1;
+      if (targetIdx === -1 && body.index !== undefined) {
+        targetIdx = body.index;
+      }
+
+      if (targetIdx >= 0 && targetIdx < favs.length) {
+        const removed = favs.splice(targetIdx, 1)[0];
+        await saveFavs(env, favs);
+        if (removed && removed.name) {
+          const rName = removed.name.trim();
+          await env.SUB_CACHE.delete(rName);
+          if (rName !== rName.toLowerCase()) {
+            await env.SUB_CACHE.delete(rName.toLowerCase());
+          }
+        }
+        await appendOperationLog(request, env, '刪除配置', ctx);
+      }
+      return new Response('OK', { status: 200, headers: { 'Access-Control-Allow-Origin': '*' } });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return jsonError(`刪除配置失敗: ${msg}`, 500);
+    }
+  }
+
+  return null;
+}
+
+````
+
 ## File: src/types.ts
 ````ts
 export interface Env {
@@ -5618,511 +5253,6 @@ export interface TgConfigPublicView {
   maskedToken: string;
   chatId: string;
 }
-
-````
-
-## File: src/ui/styles.ts
-````ts
-// src/ui/styles.ts
-export const UI_STYLES = `
-    :root {
-      --bg-app: #040711;
-      --bg-panel: rgba(255, 255, 255, 0.06);
-      --bg-input: rgba(6, 10, 24, 0.68);
-      --bg-hover: rgba(255, 255, 255, 0.13);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.14);
-      --border-specular: rgba(255, 255, 255, 0.24);
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 22px;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 1px 0 0 rgba(255, 255, 255, 0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { background-color: var(--bg-app); }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(ellipse at 50% 0%, #0d1633 0%, #040711 70%);
-      color: var(--text-main);
-      line-height: 1.5;
-      min-height: 100vh;
-      position: relative;
-      z-index: 0;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* 背景流動極光光斑 (GPU 合成層渲染，不影響文字點擊與排版) */
-    body::before,
-    body::after {
-      content: "";
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(95px);
-      pointer-events: none;
-      z-index: -1;
-      will-change: transform;
-    }
-    body::before {
-      width: 540px;
-      height: 540px;
-      top: -150px;
-      left: -130px;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.36) 0%, rgba(139, 92, 246, 0.22) 55%, transparent 75%);
-      animation: liquidDriftA 18s ease-in-out infinite alternate;
-    }
-    body::after {
-      width: 580px;
-      height: 580px;
-      bottom: -170px;
-      right: -130px;
-      background: radial-gradient(circle, rgba(6, 182, 212, 0.28) 0%, rgba(59, 130, 246, 0.2) 55%, transparent 75%);
-      animation: liquidDriftB 22s ease-in-out infinite alternate;
-    }
-
-    @keyframes liquidDriftA {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(90px, 60px, 0) scale(1.12); }
-    }
-    @keyframes liquidDriftB {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(-80px, -70px, 0) scale(1.1); }
-    }
-
-    svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-    .header {
-      background: rgba(10, 15, 32, 0.56);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; }
-    .brand svg { color: #60a5fa; width: 1.75rem; height: 1.75rem; filter: drop-shadow(0 0 10px rgba(96, 165, 250, 0.45)); }
-    .badge {
-      background: rgba(59, 130, 246, 0.18);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #93c5fd;
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-weight: 600;
-      border: 1px solid rgba(96, 165, 250, 0.3);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    }
-
-    .container { max-width: 860px; margin: 2.5rem auto; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
-
-    .panel {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 100%);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.75rem;
-      box-shadow: var(--shadow);
-    }
-    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
-    .panel-title { font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-    .form-group { margin-bottom: 1.25rem; }
-    .form-group:last-child { margin-bottom: 0; }
-    label { display: block; font-size: 0.875rem; font-weight: 500; color: #cbd5e1; margin-bottom: 0.5rem; }
-
-    /* 輸入框：高對比深色玻璃保護 */
-    textarea, input[type="text"], input[type="password"] {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--text-main);
-      border-radius: var(--radius-md);
-      padding: 0.875rem 1rem;
-      font-size: 0.95rem;
-      outline: none;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.38);
-      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
-    }
-    textarea { font-family: 'JetBrains Mono', monospace; font-size: 0.875rem; min-height: 140px; resize: vertical; }
-    textarea:focus, input[type="text"]:focus, input[type="password"]:focus {
-      border-color: rgba(96, 165, 250, 0.78);
-      background-color: rgba(8, 13, 30, 0.85);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22), inset 0 2px 6px rgba(0, 0, 0, 0.38);
-    }
-    .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.45rem; display: flex; align-items: flex-start; gap: 6px; }
-
-    /* Liquid Pill / Specular 按鈕 */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 0.75rem 1.25rem; border-radius: var(--radius-md); font-weight: 600; font-size: 0.95rem;
-      border: none; cursor: pointer; user-select: none;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, box-shadow 0.2s, border-color 0.2s;
-    }
-    .btn:active { transform: scale(0.975); }
-    .btn-primary {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(37, 99, 235, 0.88));
-      color: white;
-      width: 100%;
-      padding: 1rem;
-      font-size: 1.05rem;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, rgba(96, 165, 250, 0.96), rgba(59, 130, 246, 0.92));
-      transform: translateY(-1px);
-      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    }
-    .btn-icon {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 0.6rem;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      transition: transform 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .btn-icon:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: #93c5fd;
-      border-color: rgba(255, 255, 255, 0.28);
-      transform: translateY(-1px);
-    }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #cbd5e1;
-      padding: 0.5rem 0.8rem;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.13);
-      color: var(--text-main);
-      border-color: rgba(255, 255, 255, 0.26);
-      transform: translateY(-1px);
-    }
-    .btn-danger:hover {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.18);
-    }
-
-    .results-wrapper { display: none; }
-    .results-wrapper.show { display: block; animation: slideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .result-item {
-      display: flex; align-items: center; gap: 1rem;
-      background: rgba(9, 14, 32, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      padding: 1rem;
-      border-radius: var(--radius-md);
-      margin-bottom: 1rem;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .result-item:hover {
-      border-color: rgba(255, 255, 255, 0.22);
-      background: rgba(14, 21, 46, 0.66);
-    }
-    .result-icon-box {
-      width: 44px; height: 44px; border-radius: var(--radius-sm);
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(96, 165, 250, 0.25);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      display: flex; align-items: center; justify-content: center; color: #60a5fa; flex-shrink: 0;
-    }
-    .result-info { flex: 1; min-width: 140px; }
-    .result-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
-    .result-desc { font-size: 0.8rem; color: var(--text-muted); }
-    .result-input-wrapper { flex: 2; position: relative; }
-    .result-input-wrapper input {
-      width: 100%; padding: 0.6rem 0.8rem;
-      background: rgba(4, 7, 18, 0.72);
-      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
-      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-sm); color: #cbd5e1;
-    }
-    .result-actions { display: flex; gap: 6px; flex-shrink: 0; }
-
-    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
-    .fav-card {
-      background: rgba(9, 14, 32, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-md);
-      padding: 1.25rem;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
-    }
-    .fav-card:hover {
-      border-color: rgba(96, 165, 250, 0.55);
-      background: rgba(16, 25, 54, 0.7);
-      transform: translateY(-3px);
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.26);
-    }
-    .fav-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-    .fav-url { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fav-actions { display: flex; gap: 8px; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.1); justify-content: flex-end; }
-    .empty-state {
-      text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.9rem;
-      border: 1px dashed rgba(255, 255, 255, 0.16); border-radius: var(--radius-md);
-      background: rgba(6, 10, 24, 0.42);
-    }
-
-    .lock-card {
-      background: linear-gradient(150deg, rgba(59, 130, 246, 0.12) 0%, rgba(10, 16, 36, 0.68) 100%);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid rgba(96, 165, 250, 0.3);
-      border-radius: var(--radius-lg);
-      padding: 1.75rem 1.5rem;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      max-width: 340px;
-      width: 100%;
-      margin: 0.75rem auto;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-    .lock-icon-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(37, 99, 235, 0.08));
-      border: 1px solid rgba(96, 165, 250, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 0.75rem;
-      color: #93c5fd;
-      box-shadow: 0 0 22px rgba(59, 130, 246, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
-    .lock-icon-badge svg { width: 22px; height: 22px; }
-    .lock-title { font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem; }
-    .lock-desc { font-size: 0.8rem; color: var(--text-muted); max-width: 280px; line-height: 1.4; margin-bottom: 1.25rem; }
-    .lock-form { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 280px; }
-    .lock-form input {
-      width: 100% !important; text-align: center; letter-spacing: 2px; font-size: 0.95rem; padding: 0.7rem 1rem;
-      background: rgba(4, 7, 18, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--radius-sm);
-    }
-    .lock-form .btn { width: 100% !important; padding: 0.75rem; font-size: 0.92rem; font-weight: 600; }
-
-    /* 操作日誌樣式：高對比玻璃容器 */
-    .logs-table-wrap {
-      width: 100%; overflow-x: auto;
-      background: rgba(6, 10, 24, 0.74);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-md);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
-    }
-    .logs-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
-    .logs-table th {
-      color: #cbd5e1; font-weight: 600; padding: 0.75rem 0.875rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(15, 23, 42, 0.78); white-space: nowrap;
-    }
-    .logs-table td {
-      padding: 0.75rem 0.875rem; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      color: var(--text-main); vertical-align: middle;
-    }
-    .logs-table tr:last-child td { border-bottom: none; }
-    .logs-table tr:hover td { background: rgba(255, 255, 255, 0.05); }
-    .logs-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #e2e8f0; }
-    .logs-url-cell { max-width: 260px; word-break: break-all; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #cbd5e1; }
-    .logs-ua-cell { max-width: 220px; word-break: break-word; font-size: 0.76rem; color: var(--text-muted); }
-    .log-badge {
-      display: inline-block; padding: 2px 10px; border-radius: 9999px;
-      font-size: 0.75rem; font-weight: 600; white-space: nowrap; color: #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
-    .log-badge-sub { background: rgba(16, 185, 129, 0.88); }
-    .log-badge-login { background: rgba(245, 158, 11, 0.9); }
-    .log-badge-fail { background: rgba(239, 68, 68, 0.9); }
-    .log-badge-edit { background: rgba(59, 130, 246, 0.9); }
-
-    .logs-footer {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 1rem; margin-top: 1.25rem; flex-wrap: wrap;
-    }
-    .logs-note { font-size: 0.8rem; color: var(--text-muted); }
-    .logs-modal-content { max-width: 1080px !important; width: 95% !important; padding: 1.75rem !important; }
-    .logs-modal-scroll {
-      max-height: 62vh; overflow: auto;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-md);
-      background: rgba(6, 10, 24, 0.76);
-    }
-
-    /* TG 消息通知設定樣式 */
-    .tg-control-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 1rem; flex-wrap: wrap;
-      background: rgba(9, 14, 32, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.25rem;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-    .tg-left-group { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .tg-label-text { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
-    .tg-checkbox-label {
-      display: inline-flex !important; align-items: center; gap: 6px;
-      margin-bottom: 0 !important; cursor: pointer; font-size: 0.9rem;
-      color: var(--text-main); user-select: none;
-    }
-    .tg-checkbox-label input[type="checkbox"] {
-      width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;
-    }
-    .tg-actions-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .tg-help-box {
-      background: rgba(6, 10, 24, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-md); padding: 1.2rem 1.35rem;
-      font-size: 0.88rem; color: var(--text-main); line-height: 1.7;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-    .tg-help-step { margin-bottom: 1rem; }
-    .tg-help-step:last-child { margin-bottom: 0; }
-    .tg-help-step-title { font-weight: 600; color: #60a5fa; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-    .tg-help-box code {
-      background: rgba(59, 130, 246, 0.16);
-      border: 1px solid rgba(96, 165, 250, 0.25);
-      padding: 1px 6px; border-radius: 6px; font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem; color: #93c5fd;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
-    }
-    .shake { animation: shake 0.4s ease-in-out; border-color: var(--danger) !important; }
-
-    /* 彈窗液態玻璃遮罩與浮層 */
-    .modal-overlay {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(3, 6, 16, 0.62);
-      backdrop-filter: blur(14px) saturate(140%);
-      -webkit-backdrop-filter: blur(14px) saturate(140%);
-      z-index: 100; display: none; align-items: center; justify-content: center;
-    }
-    .modal-overlay.show { display: flex; }
-    .modal-content {
-      background: linear-gradient(155deg, rgba(22, 33, 62, 0.84) 0%, rgba(10, 16, 34, 0.9) 100%);
-      backdrop-filter: blur(32px) saturate(190%);
-      -webkit-backdrop-filter: blur(32px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 24px;
-      width: 92%; max-width: 720px; padding: 2rem; max-height: 92vh; overflow-y: auto;
-      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    }
-    .modal-footer { display: flex; gap: 12px; margin-top: 2rem; justify-content: flex-end; }
-
-    .toast {
-      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
-      background: rgba(12, 18, 38, 0.84);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 0.8rem 1.5rem; border-radius: 999px; font-weight: 500; font-size: 0.9rem;
-      display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity 0.3s; z-index: 200; pointer-events: none;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-    .toast.show { opacity: 1; }
-    .toast.success svg { color: var(--success); }
-    .toast.error svg { color: var(--danger); }
-    .cmd-group { display: flex; gap: 8px; margin-top: 8px; align-items: center; width: 100%; }
-    .cmd-group input { flex: 1; }
-    .cmd-group .btn { flex-shrink: 0; }
-
-    /* 美化玻璃捲軸 */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
-
-    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    @media (max-width: 640px) {
-      .result-item { flex-direction: column; align-items: stretch; gap: 8px; padding: 1rem; }
-      .result-icon-box { display: none; }
-      .result-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-      .result-actions .btn-icon { height: 38px; display: flex; justify-content: center; align-items: center; }
-      .lock-card { padding: 1.5rem 1rem; }
-      .logs-footer { flex-direction: column; align-items: stretch; }
-      .tg-control-row { flex-direction: column; align-items: stretch; }
-      .tg-actions-group { justify-content: flex-end; }
-    }
-
-    /* 無障礙動效降級保護 (降低系統動態效果 / 省電模式時自動停用動畫) */
-    @media (prefers-reduced-motion: reduce) {
-      body::before, body::after { animation: none !important; }
-      .results-wrapper.show, .shake { animation: none !important; }
-      .btn, .btn-icon, .fav-card, .result-item, textarea, input { transition: none !important; }
-    }
-
-    /* 不支援 backdrop-filter 之舊瀏覽器容災保底 */
-    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .header, .panel, .modal-content, .toast, .lock-card {
-        background: rgba(15, 23, 42, 0.94);
-      }
-    }
-`;
-
-````
-
-## File: src/ui/index.ts
-````ts
-// src/ui/index.ts
-import { UI_STYLES } from './styles';
-import { UI_MARKUP } from './markup';
-import { UI_SCRIPT } from './script';
-
-export const HTML_PAGE = `<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SubConverter Pro | 全能訂閱轉換器</title>
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  
-  <style>
-${UI_STYLES}
-  </style>
-</head>
-<body>
-${UI_MARKUP}
-  <script>
-${UI_SCRIPT}
-  </script>
-</body>
-</html>
-`;
 
 ````
 
@@ -7217,6 +6347,511 @@ export const UI_SCRIPT = `
 
 ````
 
+## File: src/ui/styles.ts
+````ts
+// src/ui/styles.ts
+export const UI_STYLES = `
+    :root {
+      --bg-app: #040711;
+      --bg-panel: rgba(255, 255, 255, 0.06);
+      --bg-input: rgba(6, 10, 24, 0.68);
+      --bg-hover: rgba(255, 255, 255, 0.13);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-specular: rgba(255, 255, 255, 0.24);
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background-color: var(--bg-app); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(ellipse at 50% 0%, #0d1633 0%, #040711 70%);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      position: relative;
+      z-index: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 背景流動極光光斑 (GPU 合成層渲染，不影響文字點擊與排版) */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      pointer-events: none;
+      z-index: -1;
+      will-change: transform;
+    }
+    body::before {
+      width: 540px;
+      height: 540px;
+      top: -150px;
+      left: -130px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.36) 0%, rgba(139, 92, 246, 0.22) 55%, transparent 75%);
+      animation: liquidDriftA 18s ease-in-out infinite alternate;
+    }
+    body::after {
+      width: 580px;
+      height: 580px;
+      bottom: -170px;
+      right: -130px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.28) 0%, rgba(59, 130, 246, 0.2) 55%, transparent 75%);
+      animation: liquidDriftB 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes liquidDriftA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(90px, 60px, 0) scale(1.12); }
+    }
+    @keyframes liquidDriftB {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-80px, -70px, 0) scale(1.1); }
+    }
+
+    svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .header {
+      background: rgba(10, 15, 32, 0.56);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.32), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; }
+    .brand svg { color: #60a5fa; width: 1.75rem; height: 1.75rem; filter: drop-shadow(0 0 10px rgba(96, 165, 250, 0.45)); }
+    .badge {
+      background: rgba(59, 130, 246, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-weight: 600;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .container { max-width: 860px; margin: 2.5rem auto; padding: 0 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .panel {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .panel-title { font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: #cbd5e1; margin-bottom: 0.5rem; }
+
+    /* 輸入框：高對比深色玻璃保護 */
+    textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 0.875rem 1rem;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.38);
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+    textarea { font-family: 'JetBrains Mono', monospace; font-size: 0.875rem; min-height: 140px; resize: vertical; }
+    textarea:focus, input[type="text"]:focus, input[type="password"]:focus {
+      border-color: rgba(96, 165, 250, 0.78);
+      background-color: rgba(8, 13, 30, 0.85);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22), inset 0 2px 6px rgba(0, 0, 0, 0.38);
+    }
+    .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.45rem; display: flex; align-items: flex-start; gap: 6px; }
+
+    /* Liquid Pill / Specular 按鈕 */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 0.75rem 1.25rem; border-radius: var(--radius-md); font-weight: 600; font-size: 0.95rem;
+      border: none; cursor: pointer; user-select: none;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .btn:active { transform: scale(0.975); }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(37, 99, 235, 0.88));
+      color: white;
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.05rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.96), rgba(59, 130, 246, 0.92));
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.6rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #93c5fd;
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #cbd5e1;
+      padding: 0.5rem 0.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.13);
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.26);
+      transform: translateY(-1px);
+    }
+    .btn-danger:hover {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .results-wrapper { display: none; }
+    .results-wrapper.show { display: block; animation: slideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .result-item {
+      display: flex; align-items: center; gap: 1rem;
+      background: rgba(9, 14, 32, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .result-item:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(14, 21, 46, 0.66);
+    }
+    .result-icon-box {
+      width: 44px; height: 44px; border-radius: var(--radius-sm);
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      display: flex; align-items: center; justify-content: center; color: #60a5fa; flex-shrink: 0;
+    }
+    .result-info { flex: 1; min-width: 140px; }
+    .result-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
+    .result-desc { font-size: 0.8rem; color: var(--text-muted); }
+    .result-input-wrapper { flex: 2; position: relative; }
+    .result-input-wrapper input {
+      width: 100%; padding: 0.6rem 0.8rem;
+      background: rgba(4, 7, 18, 0.72);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-sm); color: #cbd5e1;
+    }
+    .result-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .fav-card {
+      background: rgba(9, 14, 32, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .fav-card:hover {
+      border-color: rgba(96, 165, 250, 0.55);
+      background: rgba(16, 25, 54, 0.7);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+    .fav-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .fav-url { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fav-actions { display: flex; gap: 8px; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.1); justify-content: flex-end; }
+    .empty-state {
+      text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.9rem;
+      border: 1px dashed rgba(255, 255, 255, 0.16); border-radius: var(--radius-md);
+      background: rgba(6, 10, 24, 0.42);
+    }
+
+    .lock-card {
+      background: linear-gradient(150deg, rgba(59, 130, 246, 0.12) 0%, rgba(10, 16, 36, 0.68) 100%);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 340px;
+      width: 100%;
+      margin: 0.75rem auto;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .lock-icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(37, 99, 235, 0.08));
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+      color: #93c5fd;
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .lock-icon-badge svg { width: 22px; height: 22px; }
+    .lock-title { font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.25rem; }
+    .lock-desc { font-size: 0.8rem; color: var(--text-muted); max-width: 280px; line-height: 1.4; margin-bottom: 1.25rem; }
+    .lock-form { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 280px; }
+    .lock-form input {
+      width: 100% !important; text-align: center; letter-spacing: 2px; font-size: 0.95rem; padding: 0.7rem 1rem;
+      background: rgba(4, 7, 18, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--radius-sm);
+    }
+    .lock-form .btn { width: 100% !important; padding: 0.75rem; font-size: 0.92rem; font-weight: 600; }
+
+    /* 操作日誌樣式：高對比玻璃容器 */
+    .logs-table-wrap {
+      width: 100%; overflow-x: auto;
+      background: rgba(6, 10, 24, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .logs-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    .logs-table th {
+      color: #cbd5e1; font-weight: 600; padding: 0.75rem 0.875rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.78); white-space: nowrap;
+    }
+    .logs-table td {
+      padding: 0.75rem 0.875rem; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-main); vertical-align: middle;
+    }
+    .logs-table tr:last-child td { border-bottom: none; }
+    .logs-table tr:hover td { background: rgba(255, 255, 255, 0.05); }
+    .logs-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #e2e8f0; }
+    .logs-url-cell { max-width: 260px; word-break: break-all; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #cbd5e1; }
+    .logs-ua-cell { max-width: 220px; word-break: break-word; font-size: 0.76rem; color: var(--text-muted); }
+    .log-badge {
+      display: inline-block; padding: 2px 10px; border-radius: 9999px;
+      font-size: 0.75rem; font-weight: 600; white-space: nowrap; color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .log-badge-sub { background: rgba(16, 185, 129, 0.88); }
+    .log-badge-login { background: rgba(245, 158, 11, 0.9); }
+    .log-badge-fail { background: rgba(239, 68, 68, 0.9); }
+    .log-badge-edit { background: rgba(59, 130, 246, 0.9); }
+
+    .logs-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; margin-top: 1.25rem; flex-wrap: wrap;
+    }
+    .logs-note { font-size: 0.8rem; color: var(--text-muted); }
+    .logs-modal-content { max-width: 1080px !important; width: 95% !important; padding: 1.75rem !important; }
+    .logs-modal-scroll {
+      max-height: 62vh; overflow: auto;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      background: rgba(6, 10, 24, 0.76);
+    }
+
+    /* TG 消息通知設定樣式 */
+    .tg-control-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+      background: rgba(9, 14, 32, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .tg-left-group { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .tg-label-text { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
+    .tg-checkbox-label {
+      display: inline-flex !important; align-items: center; gap: 6px;
+      margin-bottom: 0 !important; cursor: pointer; font-size: 0.9rem;
+      color: var(--text-main); user-select: none;
+    }
+    .tg-checkbox-label input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;
+    }
+    .tg-actions-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tg-help-box {
+      background: rgba(6, 10, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md); padding: 1.2rem 1.35rem;
+      font-size: 0.88rem; color: var(--text-main); line-height: 1.7;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .tg-help-step { margin-bottom: 1rem; }
+    .tg-help-step:last-child { margin-bottom: 0; }
+    .tg-help-step-title { font-weight: 600; color: #60a5fa; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .tg-help-box code {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      padding: 1px 6px; border-radius: 6px; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; color: #93c5fd;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.4s ease-in-out; border-color: var(--danger) !important; }
+
+    /* 彈窗液態玻璃遮罩與浮層 */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(3, 6, 16, 0.62);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      z-index: 100; display: none; align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-content {
+      background: linear-gradient(155deg, rgba(22, 33, 62, 0.84) 0%, rgba(10, 16, 34, 0.9) 100%);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      width: 92%; max-width: 720px; padding: 2rem; max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .modal-footer { display: flex; gap: 12px; margin-top: 2rem; justify-content: flex-end; }
+
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      background: rgba(12, 18, 38, 0.84);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.8rem 1.5rem; border-radius: 999px; font-weight: 500; font-size: 0.9rem;
+      display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity 0.3s; z-index: 200; pointer-events: none;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .toast.show { opacity: 1; }
+    .toast.success svg { color: var(--success); }
+    .toast.error svg { color: var(--danger); }
+    .cmd-group { display: flex; gap: 8px; margin-top: 8px; align-items: center; width: 100%; }
+    .cmd-group input { flex: 1; }
+    .cmd-group .btn { flex-shrink: 0; }
+
+    /* 美化玻璃捲軸 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
+
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 640px) {
+      .result-item { flex-direction: column; align-items: stretch; gap: 8px; padding: 1rem; }
+      .result-icon-box { display: none; }
+      .result-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .result-actions .btn-icon { height: 38px; display: flex; justify-content: center; align-items: center; }
+      .lock-card { padding: 1.5rem 1rem; }
+      .logs-footer { flex-direction: column; align-items: stretch; }
+      .tg-control-row { flex-direction: column; align-items: stretch; }
+      .tg-actions-group { justify-content: flex-end; }
+    }
+
+    /* 無障礙動效降級保護 (降低系統動態效果 / 省電模式時自動停用動畫) */
+    @media (prefers-reduced-motion: reduce) {
+      body::before, body::after { animation: none !important; }
+      .results-wrapper.show, .shake { animation: none !important; }
+      .btn, .btn-icon, .fav-card, .result-item, textarea, input { transition: none !important; }
+    }
+
+    /* 不支援 backdrop-filter 之舊瀏覽器容災保底 */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .header, .panel, .modal-content, .toast, .lock-card {
+        background: rgba(15, 23, 42, 0.94);
+      }
+    }
+`;
+
+````
+
+## File: src/ui/index.ts
+````ts
+// src/ui/index.ts
+import { UI_STYLES } from './styles';
+import { UI_MARKUP } from './markup';
+import { UI_SCRIPT } from './script';
+
+export const HTML_PAGE = `<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubConverter Pro | 全能訂閱轉換器</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  
+  <style>
+${UI_STYLES}
+  </style>
+</head>
+<body>
+${UI_MARKUP}
+  <script>
+${UI_SCRIPT}
+  </script>
+</body>
+</html>
+`;
+
+````
+
 ## File: src/ui/markup.ts
 ````ts
 // src/ui/markup.ts
@@ -7725,6 +7360,1368 @@ export const UI_MARKUP = `
 
 ````
 
+## File: src/services/node-loader.ts
+````ts
+// src/services/node-loader.ts
+import { ProxyNode } from '../types';
+import { parseContent } from '../parsers';
+import { deduplicateNodeNames, groupNodesByFlag } from '../utils';
+import { fetchWithTimeout } from '../generators/common';
+
+export interface TrafficInfo {
+  totalUpload: number;
+  totalDownload: number;
+  totalTotal: number;
+  minExpire: number;
+  hasTrafficInfo: boolean;
+}
+
+export interface LoadNodesResult {
+  nodes: ProxyNode[];
+  errors: string[];
+  traffic: TrafficInfo;
+}
+
+interface UpstreamFetchOutcome {
+  parsed: ProxyNode[];
+  hasInfo: boolean;
+  upload: number;
+  download: number;
+  total: number;
+  expire: number;
+  error?: string;
+}
+
+function parseUserInfoHeader(userInfo: string | null): {
+  hasInfo: boolean;
+  upload: number;
+  download: number;
+  total: number;
+  expire: number;
+} {
+  if (!userInfo) {
+    return { hasInfo: false, upload: 0, download: 0, total: 0, expire: 0 };
+  }
+  const uploadMatch = userInfo.match(/upload=(\d+)/i);
+  const downloadMatch = userInfo.match(/download=(\d+)/i);
+  const totalMatch = userInfo.match(/total=(\d+)/i);
+  const expireMatch = userInfo.match(/expire=(\d+)/i);
+
+  return {
+    hasInfo: true,
+    upload: uploadMatch ? parseInt(uploadMatch[1], 10) : 0,
+    download: downloadMatch ? parseInt(downloadMatch[1], 10) : 0,
+    total: totalMatch ? parseInt(totalMatch[1], 10) : 0,
+    expire: expireMatch ? parseInt(expireMatch[1], 10) : 0
+  };
+}
+
+async function fetchUpstreamDirect(upstreamUrl: string): Promise<UpstreamFetchOutcome> {
+  const userAgents = ['v2rayNG/1.8.5', 'clash.meta'];
+  let lastError = '無法獲取上游訂閱內容';
+
+  for (let attempt = 0; attempt < userAgents.length; attempt++) {
+    try {
+      const separator = upstreamUrl.includes('?') ? '&' : '?';
+      const fetchUrl = `${upstreamUrl}${separator}t=${Date.now()}`;
+      const resp = await fetchWithTimeout(
+        fetchUrl,
+        { headers: { 'User-Agent': userAgents[attempt], Accept: '*/*' } },
+        9000
+      );
+
+      if (!resp.ok) {
+        lastError = `HTTP ${resp.status}`;
+      } else {
+        const text = await resp.text();
+        if (!text || text.trim().startsWith('<')) {
+          lastError = '上游回傳空白或 HTML 頁面';
+        } else {
+          const parsed = await parseContent(text);
+          if (parsed.length > 0) {
+            const info = parseUserInfoHeader(resp.headers.get('subscription-userinfo'));
+            return { parsed, ...info };
+          }
+          lastError = '未解析到任何有效節點';
+        }
+      }
+    } catch (err: unknown) {
+      lastError = err instanceof Error ? err.message : String(err);
+    }
+
+    if (attempt === 0) {
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+  }
+
+  return {
+    parsed: [],
+    hasInfo: false,
+    upload: 0,
+    download: 0,
+    total: 0,
+    expire: 0,
+    error: `[${upstreamUrl}] 失敗原因: ${lastError}`
+  };
+}
+
+export async function loadNodes(urlParam: string): Promise<ProxyNode[]> {
+  const trimmed = urlParam.trim();
+  if (!trimmed) return [];
+
+  if (/\[Interface\]/i.test(trimmed) && /\[Peer\]/i.test(trimmed)) {
+    try {
+      return await parseContent(trimmed);
+    } catch {
+      return [];
+    }
+  }
+
+  if (/["']private_key["']/i.test(trimmed) && (trimmed.includes('{') || trimmed.includes('['))) {
+    try {
+      return await parseContent(trimmed);
+    } catch {
+      return [];
+    }
+  }
+
+  if (/(^|\n)\s*proxies\s*:/i.test(trimmed)) {
+    try {
+      return await parseContent(trimmed);
+    } catch {
+      return [];
+    }
+  }
+
+  const inputs = urlParam
+    .split(/[\n\r|]+/)
+    .map(i => i.trim())
+    .filter(Boolean);
+
+  const results = await Promise.all(
+    inputs.map(async t => {
+      if (t.startsWith('http')) {
+        const res = await fetchUpstreamDirect(t);
+        return res.parsed;
+      }
+      try {
+        return await parseContent(t);
+      } catch {
+        return [] as ProxyNode[];
+      }
+    })
+  );
+
+  return results.flat();
+}
+
+export async function loadNodesWithTraffic(urlParam: string): Promise<LoadNodesResult> {
+  const allNodes: ProxyNode[] = [];
+  const errors: string[] = [];
+  let totalUpload = 0;
+  let totalDownload = 0;
+  let totalTotal = 0;
+  let minExpire = 0;
+  let hasTrafficInfo = false;
+
+  const trimmedParam = urlParam.trim();
+
+  if (/\[Interface\]/i.test(trimmedParam) && /\[Peer\]/i.test(trimmedParam)) {
+    try {
+      const parsed = await parseContent(trimmedParam);
+      allNodes.push(...parsed);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      errors.push(`[WireGuard 配置] 失敗原因: ${msg}`);
+    }
+  } else if (/["']private_key["']/i.test(trimmedParam) && (trimmedParam.includes('{') || trimmedParam.includes('['))) {
+    try {
+      const parsed = await parseContent(trimmedParam);
+      allNodes.push(...parsed);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      errors.push(`[MASQUE 配置] 失敗原因: ${msg}`);
+    }
+  } else if (/(^|\n)\s*proxies\s*:/i.test(trimmedParam)) {
+    try {
+      const parsed = await parseContent(trimmedParam);
+      allNodes.push(...parsed);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      errors.push(`[Clash YAML 配置] 失敗原因: ${msg}`);
+    }
+  } else {
+    const inputs = urlParam
+      .split(/[\n\r|]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const batchResults = await Promise.all(
+      inputs.map(async (trimmed): Promise<UpstreamFetchOutcome> => {
+        if (trimmed.startsWith('http')) {
+          return fetchUpstreamDirect(trimmed);
+        }
+
+        try {
+          const parsed = await parseContent(trimmed);
+          return { parsed, hasInfo: false, upload: 0, download: 0, total: 0, expire: 0 };
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : String(err);
+          return { parsed: [], hasInfo: false, upload: 0, download: 0, total: 0, expire: 0, error: msg };
+        }
+      })
+    );
+
+    for (const item of batchResults) {
+      allNodes.push(...item.parsed);
+      if (item.error) {
+        errors.push(item.error);
+      }
+
+      if (item.hasInfo) {
+        hasTrafficInfo = true;
+        totalUpload += item.upload;
+        totalDownload += item.download;
+        totalTotal += item.total;
+        if (item.expire > 0 && (minExpire === 0 || item.expire < minExpire)) {
+          minExpire = item.expire;
+        }
+      }
+    }
+  }
+
+  return {
+    nodes: allNodes,
+    errors,
+    traffic: { totalUpload, totalDownload, totalTotal, minExpire, hasTrafficInfo }
+  };
+}
+
+function buildFilterRegex(param: string): RegExp {
+  const parts = param
+    .split('|')
+    .map(part => {
+      const trimmed = part.trim();
+      if (!trimmed) return '';
+      const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return escaped.replace(/[xXｘＸ×]/g, '[xXｘＸ×]');
+    })
+    .filter(Boolean);
+  return new RegExp(parts.join('|'), 'i');
+}
+
+export function filterAndRenameNodes(
+  nodes: ProxyNode[],
+  includeParam: string,
+  excludeParam: string,
+  renameParam: string
+): ProxyNode[] {
+  let filteredNodes = nodes;
+
+  if (renameParam) {
+    const rules = renameParam.split('|');
+    for (const rule of rules) {
+      const trimmedRule = rule.trim();
+      if (!trimmedRule) continue;
+
+      if (trimmedRule.startsWith('DEL-')) {
+        const search = trimmedRule.substring(4);
+        if (search) {
+          filteredNodes.forEach(node => {
+            if (node.name) node.name = node.name.split(search).join('');
+          });
+        }
+      } else if (trimmedRule.includes('-')) {
+        const idx = trimmedRule.indexOf('-');
+        const search = trimmedRule.substring(0, idx).trim();
+        const replace = trimmedRule.substring(idx + 1).trim();
+
+        if (search && replace !== undefined) {
+          if (search.toUpperCase() === 'ALL') {
+            filteredNodes.forEach(node => {
+              node.name = replace;
+            });
+          } else {
+            filteredNodes.forEach(node => {
+              if (node.name) node.name = node.name.split(search).join(replace);
+            });
+          }
+        }
+      }
+    }
+  }
+
+  if (includeParam) {
+    const includeRegex = buildFilterRegex(includeParam);
+    filteredNodes = filteredNodes.filter(node => includeRegex.test(node.name));
+  }
+
+  if (excludeParam) {
+    const excludeRegex = buildFilterRegex(excludeParam);
+    filteredNodes = filteredNodes.filter(node => !excludeRegex.test(node.name));
+  }
+
+  const sortedNodes = groupNodesByFlag(filteredNodes);
+  return deduplicateNodeNames(sortedNodes);
+}
+
+````
+
+## File: src/services/telegram.ts
+````ts
+// src/services/telegram.ts
+import {
+  Env,
+  OperationLogAction,
+  OperationLogEntry,
+  TgConfig,
+  TgConfigPublicView
+} from '../types';
+
+export const TG_CONFIG_KEY = 'tg_config';
+
+export function maskBotToken(token: string): string {
+  const t = token.trim();
+  if (!t) return '';
+  if (t.length <= 12) return '***';
+  return `${t.slice(0, 6)}***${t.slice(-4)}`;
+}
+
+export function escapeHtmlForTg(str: string): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function getActionEmoji(action: OperationLogAction): string {
+  if (action === '獲取訂閱') return '🟢';
+  if (action === '登入後台') return '🟠';
+  if (action === '登入失敗' || action === '異常存取') return '🔴';
+  return '🔵';
+}
+
+export async function getStoredTgConfig(env: Env): Promise<TgConfig> {
+  if (!env.SUB_CACHE) {
+    return { enabled: false, botToken: '', chatId: '' };
+  }
+  try {
+    const raw = await env.SUB_CACHE.get(TG_CONFIG_KEY);
+    if (!raw) return { enabled: false, botToken: '', chatId: '' };
+    const parsed = JSON.parse(raw) as Partial<TgConfig>;
+    return {
+      enabled: Boolean(parsed.enabled),
+      botToken: typeof parsed.botToken === 'string' ? parsed.botToken : '',
+      chatId: typeof parsed.chatId === 'string' ? parsed.chatId : ''
+    };
+  } catch {
+    return { enabled: false, botToken: '', chatId: '' };
+  }
+}
+
+export function toPublicTgView(cfg: TgConfig): TgConfigPublicView {
+  return {
+    enabled: cfg.enabled,
+    hasToken: Boolean(cfg.botToken),
+    maskedToken: maskBotToken(cfg.botToken),
+    chatId: cfg.chatId
+  };
+}
+
+export async function postTelegramMessage(
+  botToken: string,
+  chatId: string,
+  text: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const cleanToken = botToken.trim().replace(/[^a-zA-Z0-9:_-]/g, '');
+    if (!cleanToken) return { ok: false, error: 'Bot Token 格式無效' };
+    const resp = await fetch(`https://api.telegram.org/bot${cleanToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId.trim(),
+        text,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true
+      })
+    });
+    const data = (await resp.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
+    if (!resp.ok || !data?.ok) {
+      return { ok: false, error: data?.description || `HTTP ${resp.status}` };
+    }
+    return { ok: true };
+  } catch (err: unknown) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export async function sendTgNotification(env: Env, entry: OperationLogEntry): Promise<void> {
+  if (!env.SUB_CACHE) return;
+  try {
+    const cfg = await getStoredTgConfig(env);
+    if (!cfg.enabled || !cfg.botToken || !cfg.chatId) return;
+
+    const emoji = getActionEmoji(entry.action);
+    const msg = [
+      `🔔 <b>SubConverter Pro 操作通知</b>`,
+      ``,
+      `📌 <b>操作類型：</b>${emoji} ${escapeHtmlForTg(entry.action)}`,
+      `🕒 <b>時間 (UTC+8)：</b><code>${escapeHtmlForTg(entry.time)}</code>`,
+      `🌐 <b>IP：</b><code>${escapeHtmlForTg(entry.ip)}</code>`,
+      `📍 <b>地區：</b>${escapeHtmlForTg(entry.region)}`,
+      `🏢 <b>ASN：</b>${escapeHtmlForTg(entry.asn)}`,
+      `🔗 <b>URL：</b><code>${escapeHtmlForTg(entry.url)}</code>`,
+      `📱 <b>UA：</b><code>${escapeHtmlForTg(entry.ua)}</code>`
+    ].join('\n');
+
+    await postTelegramMessage(cfg.botToken, cfg.chatId, msg);
+  } catch {}
+}
+
+````
+
+## File: src/services/auth.ts
+````ts
+// src/services/auth.ts
+import { Env } from '../types';
+import { timingSafeEqualStr } from '../utils';
+
+export function hasPasswordConfigured(env: Env): boolean {
+  return Boolean(env.PAGE_PASSWORD && env.PAGE_PASSWORD.trim() !== '');
+}
+
+export function checkAuth(request: Request, env: Env): boolean {
+  if (!hasPasswordConfigured(env)) {
+    return true;
+  }
+  const clientPwd = request.headers.get('X-Password') || '';
+  return timingSafeEqualStr(clientPwd, env.PAGE_PASSWORD!.trim());
+}
+
+````
+
+## File: src/services/audit.ts
+````ts
+// src/services/audit.ts
+import { Env, OperationLogAction, OperationLogEntry } from '../types';
+import { sendTgNotification } from './telegram';
+
+export const LOGS_KEY = 'operation_logs';
+export const MAX_LOGS = 200;
+
+interface CfProperties {
+  country?: string;
+  city?: string;
+  asn?: number;
+  asOrganization?: string;
+}
+
+export function formatUtc8Time(date = new Date()): string {
+  const utc8 = new Date(date.getTime() + 8 * 60 * 60 * 1000);
+  const y = utc8.getUTCFullYear();
+  const m = String(utc8.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(utc8.getUTCDate()).padStart(2, '0');
+  const hh = String(utc8.getUTCHours()).padStart(2, '0');
+  const mm = String(utc8.getUTCMinutes()).padStart(2, '0');
+  const ss = String(utc8.getUTCSeconds()).padStart(2, '0');
+  return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+}
+
+export function sanitizeLogUrl(rawUrl: string): string {
+  try {
+    const u = new URL(rawUrl);
+    const urlVal = u.searchParams.get('url');
+    if (urlVal && urlVal.length > 48) {
+      u.searchParams.set('url', urlVal.slice(0, 48) + '...');
+    }
+    const tokenVal = u.searchParams.get('token');
+    if (tokenVal) {
+      const masked = tokenVal.length > 8 ? `${tokenVal.slice(0, 3)}***${tokenVal.slice(-3)}` : '***';
+      u.searchParams.set('token', masked);
+    }
+    const result = u.toString().replace(/%2A/g, '*');
+    return result.length > 160 ? result.slice(0, 157) + '...' : result;
+  } catch {
+    return rawUrl.length > 160 ? rawUrl.slice(0, 157) + '...' : rawUrl;
+  }
+}
+
+export function getClientMeta(request: Request): { ip: string; region: string; asn: string; ua: string } {
+  const ip =
+    request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    'Unknown';
+  const cf = (request as unknown as { cf?: CfProperties }).cf;
+  const country = cf?.country ? String(cf.country) : '';
+  const city = cf?.city ? String(cf.city) : '';
+  const region = [country, city].filter(Boolean).join(' ') || 'Unknown';
+  const asnNum = cf?.asn ? `AS${cf.asn}` : '';
+  const asOrg = cf?.asOrganization ? String(cf.asOrganization) : '';
+  const asn = [asnNum, asOrg].filter(Boolean).join(' ') || 'Unknown';
+  const rawUa = request.headers.get('User-Agent') || 'Unknown';
+  const ua = rawUa.length > 150 ? rawUa.slice(0, 147) + '...' : rawUa;
+  return { ip, region, asn, ua };
+}
+
+export async function appendOperationLog(
+  request: Request,
+  env: Env,
+  action: OperationLogAction,
+  ctxForTg?: ExecutionContext
+): Promise<void> {
+  if (!env.SUB_CACHE) return;
+  try {
+    const meta = getClientMeta(request);
+    const entry: OperationLogEntry = {
+      time: formatUtc8Time(),
+      ip: meta.ip,
+      region: meta.region,
+      asn: meta.asn,
+      action,
+      url: sanitizeLogUrl(request.url),
+      ua: meta.ua
+    };
+    const raw = await env.SUB_CACHE.get(LOGS_KEY);
+    let logs: OperationLogEntry[] = [];
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        logs = parsed as OperationLogEntry[];
+      }
+    }
+    logs.unshift(entry);
+    if (logs.length > MAX_LOGS) {
+      logs.length = MAX_LOGS;
+    }
+    await env.SUB_CACHE.put(LOGS_KEY, JSON.stringify(logs));
+
+    if (ctxForTg && typeof ctxForTg.waitUntil === 'function') {
+      ctxForTg.waitUntil(sendTgNotification(env, entry));
+    } else {
+      await sendTgNotification(env, entry);
+    }
+  } catch {}
+}
+
+export function scheduleLog(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext | undefined,
+  action: OperationLogAction
+): void {
+  const task = appendOperationLog(request, env, action);
+  if (ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(task);
+  } else {
+    void task;
+  }
+}
+
+````
+
+## File: argo.sh
+````sh
+#!/bin/bash
+# Cloudflare Argo Tunnel 一鍵部署腳本 (增強版 2.1)
+# 專案網址: https://github.com/sammy0101/cf-sub-converter
+
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+NC='\033[0m'
+
+NODE_TYPE="{{NODE_TYPE}}"
+VLESS_UUID="{{VLESS_UUID}}"
+VLESS_PATH="{{VLESS_PATH}}"
+VLESS_TYPE="{{VLESS_TYPE}}"
+VLESS_PORT="{{VLESS_PORT}}"
+NODE_NAME="{{NODE_NAME}}"
+TUNNEL_TOKEN="{{TUNNEL_TOKEN}}"
+CUSTOM_DOMAIN="{{CUSTOM_DOMAIN}}"
+VLESS_TLS="{{VLESS_TLS}}"
+ORIGIN_HOST="{{ORIGIN_HOST}}"
+
+echo -e "${GREEN}=== 開始部署 Cloudflare Argo 隧道 (${NODE_NAME}) ===${NC}"
+
+if [ "$EUID" -ne 0 ]; then
+  echo -e "${RED}錯誤: 請使用 root 權限執行此腳本！${NC}"
+  exit 1
+fi
+
+# 1. 偵測 CPU 架構並安裝 cloudflared
+if ! command -v cloudflared &> /dev/null; then
+    ARCH=$(uname -m)
+    case "$ARCH" in
+        x86_64|amd64) CF_ARCH="amd64" ;;
+        aarch64|arm64) CF_ARCH="arm64" ;;
+        armv7l|armhf) CF_ARCH="arm" ;;
+        i386|i686) CF_ARCH="386" ;;
+        *) CF_ARCH="amd64" ;;
+    esac
+    echo "正在下載安裝 cloudflared (linux-${CF_ARCH})..."
+    curl -L "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${CF_ARCH}" -o /usr/local/bin/cloudflared
+    chmod +x /usr/local/bin/cloudflared
+else
+    echo "cloudflared 已存在，跳過安裝。"
+fi
+
+NAME_HASH=$(printf '%s' "$NODE_NAME" | md5sum 2>/dev/null | cut -c1-6 || echo "0")
+SAFE_NODE_NAME="$(printf '%s' "$NODE_NAME" | sed 's/[^a-zA-Z0-9]/_/g')_${NAME_HASH}"
+
+# 2. 自動探測與修正連接埠
+DETECTED_PORT="$VLESS_PORT"
+if command -v ss &> /dev/null; then
+    if ! ss -tln | grep -qE ":$VLESS_PORT([[:space:]]|$)"; then
+        echo -e "${RED}警告: 本地轉發埠 $VLESS_PORT 未監聽，正在探測...${NC}"
+        if ss -tln | grep -qE ":443([[:space:]]|$)"; then
+            echo -e "${GREEN}自動修正：轉發目標為 443 埠。${NC}"
+            DETECTED_PORT="443"
+        elif ss -tln | grep -qE ":80([[:space:]]|$)"; then
+            echo -e "${GREEN}自動修正：轉發目標為 80 埠。${NC}"
+            DETECTED_PORT="80"
+        fi
+    fi
+fi
+
+# 3. 智慧探測 TLS（優先參考節點原始設定，再輔以本機探測）
+DETECTED_TLS="false"
+if [ "$VLESS_TLS" = "true" ] || curl -s -k --connect-timeout 2 "https://127.0.0.1:$DETECTED_PORT" &>/dev/null; then
+    echo "偵測到本地為 HTTPS/TLS 加密埠，開啟 TLS 轉發與 SNI 對齊。"
+    DETECTED_TLS="true"
+fi
+
+LOCAL_URL="http://127.0.0.1:$DETECTED_PORT"
+EXTRA_ARGS=""
+if [ "$DETECTED_TLS" = "true" ]; then
+    LOCAL_URL="https://127.0.0.1:$DETECTED_PORT"
+    EXTRA_ARGS="--no-tls-verify"
+fi
+
+if [ -n "$ORIGIN_HOST" ]; then
+    EXTRA_ARGS="$EXTRA_ARGS --http-host-header $ORIGIN_HOST"
+    if [ "$DETECTED_TLS" = "true" ]; then
+        EXTRA_ARGS="$EXTRA_ARGS --origin-server-name $ORIGIN_HOST"
+    fi
+fi
+
+# 4. 啟動隧道
+if [ -n "$TUNNEL_TOKEN" ]; then
+    echo -e "${GREEN}【固定隧道模式】正在啟動服務...${NC}"
+    cloudflared service uninstall &> /dev/null
+    cloudflared service install "$TUNNEL_TOKEN"
+    systemctl daemon-reload
+    systemctl enable cloudflared
+    systemctl restart cloudflared
+    echo -e "${GREEN}固定域名隧道部署完成！${NC}"
+else
+    echo -e "${GREEN}【臨時隧道模式】正在啟動 Quick Tunnel...${NC}"
+    systemctl stop "cloudflared-argo-${SAFE_NODE_NAME}" &> /dev/null
+
+    cat <<EOF > "/etc/systemd/system/cloudflared-argo-${SAFE_NODE_NAME}.service"
+[Unit]
+Description=Cloudflare Argo Tunnel for ${NODE_NAME}
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/bin/cloudflared tunnel --url $LOCAL_URL $EXTRA_ARGS
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+    systemctl daemon-reload
+    systemctl enable "cloudflared-argo-${SAFE_NODE_NAME}"
+    systemctl start "cloudflared-argo-${SAFE_NODE_NAME}"
+
+    echo "正在等待 Cloudflare 分配臨時域名..."
+    TEMP_DOMAIN=""
+    for i in {1..15}; do
+        sleep 1
+        TEMP_DOMAIN=$(journalctl -u "cloudflared-argo-${SAFE_NODE_NAME}" -n 50 --no-pager 2>/dev/null | grep -o 'https://[a-zA-Z0-9-]*\.trycloudflare\.com' | tail -n 1 | cut -d'/' -f3)
+        if [ -n "$TEMP_DOMAIN" ]; then
+            break
+        fi
+    done
+
+    if [ -n "$TEMP_DOMAIN" ]; then
+        echo -e "${GREEN}獲取臨時域名成功: $TEMP_DOMAIN${NC}"
+    else
+        echo -e "${RED}超時未獲取到域名，請手動檢查 journalctl -u cloudflared-argo-${SAFE_NODE_NAME}${NC}"
+    fi
+fi
+
+````
+
+## File: Honk_Rules.DAE
+````DAE
+# ==============================================================================
+# OpenWrt Honk-Core / DAE 完整設定檔 (由 CF Sub Converter 動態產生，適配 Honk 最新規範)
+# 儲存路徑: /etc/honk/config.dae
+# 可在 GitHub 倉庫直接修改此檔案，客戶端拉取時即時生效！
+# ==============================================================================
+
+global {
+    # 綁定外網介面 (預設 auto 自動偵測。若為 PPPoE 撥接上網，可能需手動改為 pppoe-wan)
+    wan_interface: auto
+    # 綁定內網介面 (請務必確認你的路由器 LAN 網卡名稱，預設為 br-lan。多網卡可用逗號隔開)
+    lan_interface: br-lan
+
+    dial_mode: domain
+    allow_insecure: false
+    auto_config_kernel_parameter: true
+    data_dir: '/etc/honk'
+    log_level: info
+    log_file: ''
+
+    tcp_check_url: 'https://www.gstatic.com/generate_204'
+    tcp_check_http_method: HEAD
+    # 個別獨立加上引號，並採用 Google Public DNS 官方正確域名 dns.google:53
+    udp_check_dns: 'dns.google:53', '8.8.8.8', '2001:4860:4860::8888'
+    check_interval: 300s
+    check_tolerance: 50ms
+
+    # 基礎引導 DNS (用於節點與訂閱連結的初始解析)
+    bootstrap_resolver: '1.1.1.1:53'
+
+    # 【Honk 最新特性】保存成功獲取的訂閱正文到運行目錄，重啟或斷網時可離線恢復節點
+    store_subscribe: true
+
+    # 【Honk 最新特性】持有有歧義 LAN 轉發 UDP 首包，徹底消除遊戲或 UDP 連線首包丟失
+    nfqueue_enable: true
+
+    # 【Honk 最新特性】預熱與撥號預算：大訂閱基線關閉額外 UDP/TCP 預熱，保護路由器記憶體
+    udp_warm_node_count: 0
+    preconnect_node_count: 0
+}
+
+# ==============================================================================
+# 原生 Web API 與 Doona Web UI (內網瀏覽 http://<路由器IP>:9527)
+# ==============================================================================
+experimental {
+    native_api {
+        enabled: true
+        # Doona 面板監聽位址 (0.0.0.0 代表允許內網所有設備透過路由器 IP 訪問)
+        listen: '0.0.0.0:9527'
+        password_auth: true
+        config_write: true
+        ui: 'embedded'
+    }
+    cache_file {
+        enabled: true
+        store_dns: true
+    }
+}
+
+# ==============================================================================
+# 訂閱配置 (直連下載，每 12 小時自動更新)
+# ==============================================================================
+subscription {
+    {{SUB_TAG}}: '{{SUB_URL}}' {
+        route: direct
+        # 訂閱自動更新間隔 (43200 秒 = 12 小時，可自行更改)
+        interval: 43200s
+    }
+}
+
+# ==============================================================================
+# 策略分流群組 (Group)
+# 全面採用 Honk 主打的 policy: score 自適應綜合評分策略
+# ==============================================================================
+group {
+    # AI 服務
+    AI {
+        policy: score
+    }
+
+    # 微軟服務
+    Microsoft {
+        policy: score
+    }
+
+    # 遊戲平台
+    Game {
+        policy: score
+    }
+
+    # 蘋果服務
+    Apple {
+        policy: score
+    }
+
+    # 國外主流網站 (非中國)
+    Global {
+        policy: score
+    }
+
+    # 漏網之魚 (預設兜底)
+    Fallback {
+        policy: score
+    }
+}
+
+# ==============================================================================
+# DNS 智慧解析 (localdns 走本機 dnsmasq，即 OpenWrt 原生 system DNS)
+# ==============================================================================
+dns {
+    # 向上游攜帶 ECS (客戶端近似網段)，改善國內 CDN 解析在地性
+    client_subnet: auto
+
+    upstream {
+        googledns: 'tcp+udp://8.8.8.8:53'
+        googledoh: 'https://8.8.8.8/dns-query'
+        cfdns: 'tcp+udp://1.1.1.1:53'
+        cfdoh: 'https://1.1.1.1/dns-query'
+        localdns: 'udp://127.0.0.1:53'
+    }
+    routing {
+        request {
+            # 拒絕 HTTPS 記錄查詢，防止客戶端因 ECH 握手異常中斷
+            qtype(https) -> reject
+            qname(geosite:category-ads-all) -> reject
+            qname(geosite:cn) -> localdns
+            fallback: googledoh
+        }
+        response {
+            # 漏網國內網域挽救：若海外 DoH 回傳中國大陸 IP，退回 localdns 重新解析以獲得最優 CDN
+            upstream(googledoh) && ip(geoip:cn) -> localdns
+            upstream(cfdoh) && ip(geoip:cn) -> localdns
+            fallback: accept
+        }
+    }
+}
+
+# ==============================================================================
+# eBPF 流量路由規則
+# ==============================================================================
+routing {
+    # 核心系統服務與 DNS 直連，防回環加固
+    pname(dnsmasq, systemd-resolved) && l4proto(udp) && dport(53) -> direct(must)
+    pname(NetworkManager, systemd-networkd, systemd-resolved, dhcpcd) -> direct
+    pname(sing-box, mihomo, frpc, einat) -> direct(must)
+
+    dip(224.0.0.0/3, 'ff00::/8') -> direct
+
+    # 1. 🏠 私有網絡 (旁路由環境採用純 direct，保留 eBPF 狀態追蹤)
+    dip(geoip:private) -> direct
+
+    # 2. 🛑 廣告攔截
+    domain(geosite:category-ads-all) -> block
+
+    # 3. 💬 AI 服務 (動態注入目標為 AI 組)
+    {{AI_RULES}}
+
+    # 4. Ⓜ️ 微軟服務
+    domain(geosite:microsoft) -> Microsoft
+
+    # 5. 🎮 遊戲平台
+    domain(geosite:steam, geosite:epicgames, geosite:ea, geosite:ubisoft, geosite:blizzard) -> Game
+
+    # 6. 🍎 蘋果服務
+    domain(geosite:apple) -> Apple
+
+    # 7. 🌐 非中國 (國外網站)
+    domain(geosite:geolocation-!cn) -> Global
+
+    # 8. 🇨🇳 國內服務 (中國國內網域與 IP 全部直連)
+    domain(geosite:cn) -> direct
+    dip(geoip:cn) -> direct
+
+    # 9. 🐟 漏網之魚 (最終兜底)
+    fallback: Fallback
+}
+
+````
+
+## File: Sing-Box_Rules.JSON
+````JSON
+{
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "http_clients": [
+    {
+      "tag": "default"
+    }
+  ],
+  "dns": {
+    "servers": [
+      {
+        "tag": "remote-dns",
+        "type": "https",
+        "server": "8.8.8.8",
+        "detour": "🚀 節點選擇"
+      },
+      {
+        "tag": "remote-cf-dns",
+        "type": "https",
+        "server": "1.1.1.1",
+        "detour": "🚀 節點選擇"
+      },
+      {
+        "tag": "system-dns",
+        "type": "local"
+      },
+      {
+        "tag": "local-dns",
+        "type": "local"
+      },
+      {
+        "tag": "fakeip-dns",
+        "type": "fakeip",
+        "inet4_range": "198.18.0.0/15"
+      }
+    ],
+    "rules": [
+      {
+        "clash_mode": "Direct",
+        "server": "system-dns"
+      },
+      {
+        "clash_mode": "Global",
+        "query_type": ["A", "AAAA"],
+        "server": "fakeip-dns"
+      },
+      {
+        "rule_set": [
+          "rs-private"
+        ],
+        "server": "system-dns"
+      },
+      {
+        "rule_set": [
+          "rs-cn"
+        ],
+        "server": "system-dns",
+        "disable_cache": true
+      },
+      {
+        "rule_set": [
+          "rs-apple"
+        ],
+        "server": "system-dns",
+        "disable_cache": true
+      },
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "rule_set": [
+          "rs-geolocation-!cn",
+          "rs-ai"
+        ],
+        "server": "fakeip-dns"
+      }
+    ],
+    "final": "remote-dns",
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "interface_name": "tun0",
+      "address": [
+        "172.19.0.1/30"
+      ],
+      "stack": "mixed",
+      "auto_route": true,
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    { "type": "selector", "tag": "🚀 節點選擇", "outbounds": ["⚡ 自動選擇", "DIRECT"] },
+    { "type": "urltest", "tag": "⚡ 自動選擇", "outbounds": [], "url": "https://www.gstatic.com/generate_204", "interval": "3m", "tolerance": 50 },
+    { "type": "selector", "tag": "💬 AI 服務", "outbounds": ["⚡ 自動選擇", "🚀 節點選擇"] },
+    { "type": "selector", "tag": "🍎 蘋果服務", "outbounds": ["DIRECT", "🚀 節點選擇"] },
+    { "type": "selector", "tag": "Ⓜ️ 微軟服務", "outbounds": ["DIRECT", "🚀 節點選擇"] },
+    { "type": "selector", "tag": "🎮 遊戲平台", "outbounds": ["DIRECT", "🚀 節點選擇"] },
+    { "type": "selector", "tag": "🌐 非中國", "outbounds": ["🚀 節點選擇", "DIRECT"] },
+    { "type": "selector", "tag": "🇨🇳 國內服務", "outbounds": ["DIRECT", "🚀 節點選擇"] },
+    { "type": "selector", "tag": "🏠 私有網絡", "outbounds": ["DIRECT"] },
+    { "type": "selector", "tag": "🐟 漏網之魚", "outbounds": ["🚀 節點選擇", "DIRECT"] },
+    { "type": "selector", "tag": "🛑 廣告攔截", "outbounds": ["REJECT", "DIRECT"] },
+    
+    { "type": "direct", "tag": "DIRECT" },
+    { "type": "block", "tag": "REJECT" }
+  ],
+  "route": {
+    "default_domain_resolver": "system-dns",
+    "default_http_client": "default",
+    "rule_set": [
+      { "type": "remote", "tag": "rs-ai", "format": "binary", "url": "https://raw.githubusercontent.com/sammy0101/myself/refs/heads/main/geosite_ai_hk_proxy.srs" },
+      { "type": "remote", "tag": "rs-apple", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/apple.srs" },
+      { "type": "remote", "tag": "rs-microsoft", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/microsoft.srs" },
+      { "type": "remote", "tag": "rs-steam", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/steam.srs" },
+      { "type": "remote", "tag": "rs-epicgames", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/epicgames.srs" },
+      { "type": "remote", "tag": "rs-ea", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/ea.srs" },
+      { "type": "remote", "tag": "rs-ubisoft", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/ubisoft.srs" },
+      { "type": "remote", "tag": "rs-blizzard", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/blizzard.srs" },
+      { "type": "remote", "tag": "rs-geolocation-!cn", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/geolocation-!cn.srs" },
+      { "type": "remote", "tag": "rs-cn", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/cn.srs" },
+      { "type": "remote", "tag": "ip-cn", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/cn.srs" },
+      { "type": "remote", "tag": "rs-ads", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/category-ads-all.srs" },
+      { "type": "remote", "tag": "rs-private", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/private.srs" },
+      { "type": "remote", "tag": "ip-private", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/private.srs" }
+    ],
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      { "protocol": "dns", "action": "hijack-dns" },
+      { "clash_mode": "Direct", "outbound": "DIRECT" },
+      { "clash_mode": "Global", "outbound": "🚀 節點選擇" },
+      { "rule_set": "rs-ads", "outbound": "🛑 廣告攔截" },
+      { "rule_set": ["rs-private", "ip-private"], "outbound": "🏠 私有網絡" },
+      { "rule_set": "rs-ai", "outbound": "💬 AI 服務" },
+      { "rule_set": "rs-microsoft", "outbound": "Ⓜ️ 微軟服務" },
+      { "rule_set": ["rs-steam", "rs-epicgames", "rs-ea", "rs-ubisoft", "rs-blizzard"], "outbound": "🎮 遊戲平台" },
+      { "rule_set": "rs-geolocation-!cn", "outbound": "🌐 非中國" },
+      { "rule_set": "rs-apple", "outbound": "🍎 蘋果服務" },
+      { "rule_set": ["rs-cn", "ip-cn"], "outbound": "🇨🇳 國內服務" },
+      { "outbound": "🐟 漏網之魚" }
+    ],
+    "auto_detect_interface": true
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_fakeip": true
+    },
+    "clash_api": {
+      "external_controller": "127.0.0.1:9090",
+      "external_ui": "ui",
+      "secret": "",
+      "default_mode": "rule"
+    }
+  }
+}
+
+````
+
+## File: scripts/argo-converter.ts
+````ts
+// scripts/argo-converter.ts
+import fs from 'fs';
+import path from 'path';
+import readline from 'readline';
+import { Buffer } from 'buffer';
+
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+
+const question = (query: string): Promise<string> => {
+  return new Promise((resolve) => rl.question(query, resolve));
+};
+
+interface VlessNode {
+  originalLink: string;
+  uuid: string;
+  server: string;
+  port: string;
+  type: string;
+  path: string;
+  host: string;
+  sni: string;
+  name: string;
+}
+
+// 簡易 VLESS 連結解析器
+function parseVlessLink(link: string): VlessNode | null {
+  try {
+    const urlStr = link.replace('vless://', 'http://');
+    const url = new URL(urlStr);
+    const params = url.searchParams;
+    return {
+      originalLink: link,
+      uuid: url.username,
+      server: url.hostname,
+      port: url.port,
+      type: params.get('type') || 'ws',
+      path: params.get('path') || '/',
+      host: params.get('host') || params.get('sni') || url.hostname,
+      sni: params.get('sni') || url.hostname,
+      name: decodeURIComponent(url.hash.slice(1)) || 'VLESS Node'
+    };
+  } catch {
+    return null;
+  }
+}
+
+// 獲取並解析訂閱
+async function fetchAndParse(input: string): Promise<VlessNode[]> {
+  let content = input.trim();
+  if (input.startsWith('http')) {
+    console.log('正在獲取網址內容...');
+    try {
+      const res = await fetch(input, {
+        headers: { 'User-Agent': 'v2rayNG/1.8.5' }
+      });
+      if (!res.ok) throw new Error(`HTTP 狀態碼 ${res.status}`);
+      content = await res.text();
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      console.log(`獲取訂閱失敗: ${msg}`);
+      return [];
+    }
+  }
+
+  // 嘗試 Base64 解碼
+  let decoded = content;
+  try {
+    const cleaned = content.replace(/[\s\r\n]+/g, '');
+    decoded = Buffer.from(cleaned, 'base64').toString('utf8');
+  } catch {
+    // 解碼失敗則視為純文字
+  }
+
+  const lines = decoded.split(/\r?\n/);
+  const vlessNodes: VlessNode[] = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('vless://')) {
+      const parsed = parseVlessLink(trimmed);
+      if (parsed) vlessNodes.push(parsed);
+    }
+  }
+  return vlessNodes;
+}
+
+// 生成 VPS 安裝腳本模板
+function generateVpsScript(node: VlessNode, port: string, token: string, domain: string): string {
+  return `#!/bin/bash
+# Cloudflare Argo Tunnel 一鍵部署腳本 (由 cf-sub-converter 自動生成)
+# 適用於已使用 mack-a v2ray-agent 部署之 Xray/Sing-box 環境
+
+GREEN='\\033[0;32m'
+RED='\\033[0;31m'
+NC='\\033[0m'
+
+echo -e "\${GREEN}=== 開始部署 Cloudflare Argo 隧道 ===\${NC}"
+
+if [ "$EUID" -ne 0 ]; then
+  echo -e "\${RED}錯誤: 請使用 root 權限執行此腳本！\${NC}"
+  exit 1
+fi
+
+# 節點參數配置
+VLESS_UUID="${node.uuid}"
+VLESS_PATH="${node.path}"
+VLESS_TYPE="${node.type}"
+VLESS_PORT="${port}"
+NODE_NAME="${node.name}"
+TUNNEL_TOKEN="${token.trim()}"
+CUSTOM_DOMAIN="${domain.trim()}"
+
+# 下載安裝 cloudflared
+if ! command -v cloudflared &> /dev/null; then
+    echo "正在下載安裝 cloudflared..."
+    curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared
+    chmod +x /usr/local/bin/cloudflared
+    echo "cloudflared 安裝完成！"
+else
+    echo "cloudflared 已存在，跳過安裝。"
+fi
+
+# 判斷是否使用固定隧道
+if [ -n "$TUNNEL_TOKEN" ]; then
+    echo -e "\${GREEN}【固定隧道模式】正在配置服務...\${NC}"
+    cloudflared service uninstall &> /dev/null
+    cloudflared service install "$TUNNEL_TOKEN"
+    systemctl daemon-reload
+    systemctl enable cloudflared
+    systemctl restart cloudflared
+    
+    echo -e "\${GREEN}部署成功！\${NC}"
+    echo "請確保已在 Cloudflare Dashboard 中將網域 '$CUSTOM_DOMAIN' 指向本地 'http://localhost:$VLESS_PORT'"
+    
+    # 輸出用戶端連結
+    FINAL_LINK="vless://$VLESS_UUID@$CUSTOM_DOMAIN:443?encryption=none&security=tls&type=$VLESS_TYPE&host=$CUSTOM_DOMAIN"
+    if [ "$VLESS_TYPE" = "ws" ]; then
+        FINAL_LINK="$FINAL_LINK&path=$(echo -n "$VLESS_PATH" | jq -s -R -r @uri 2>/dev/null || echo -n "$VLESS_PATH")"
+    fi
+    FINAL_LINK="$FINAL_LINK#Argo-$NODE_NAME"
+    echo -e "\n\${GREEN}您的 Argo VLESS 訂閱連結為:\${NC}"
+    echo -e "\${GREEN}$FINAL_LINK\${NC}\n"
+else
+    echo -e "\${GREEN}【臨時隧道模式】正在啟動 Quick Tunnel...\${NC}"
+    systemctl stop cloudflared-argo &> /dev/null
+    
+    # 寫入 systemd 臨時隧道服務
+    cat <<EOF > /etc/systemd/system/cloudflared-argo.service
+[Unit]
+Description=Cloudflare Argo Temporary Tunnel for VLESS
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/bin/cloudflared tunnel --url http://127.0.0.1:$VLESS_PORT
+Restart=always
+RestartSec=5
+StandardOutput=file:/var/log/cloudflared-argo.log
+StandardError=file:/var/log/cloudflared-argo.log
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+    touch /var/log/cloudflared-argo.log
+    systemctl daemon-reload
+    systemctl enable cloudflared-argo
+    systemctl start cloudflared-argo
+    
+    echo "正在等待 Cloudflare 分配臨時域名 (約需 10-15 秒)..."
+    TEMP_DOMAIN=""
+    for i in {1..15}; do
+        sleep 1
+        TEMP_DOMAIN=$(grep -oE 'https://[a-zA-Z0-9-]+\\.trycloudflare\\.com' /var/log/cloudflared-argo.log | head -n 1 | sed 's/https:\\/\\///')
+        if [ -n "$TEMP_DOMAIN" ]; then
+            break
+        fi
+    done
+    
+    if [ -n "$TEMP_DOMAIN" ]; then
+        echo -e "\${GREEN}獲取域名成功: \$TEMP_DOMAIN\${NC}"
+        FINAL_LINK="vless://$VLESS_UUID@\$TEMP_DOMAIN:443?encryption=none&security=tls&type=$VLESS_TYPE&host=\$TEMP_DOMAIN"
+        if [ "$VLESS_TYPE" = "ws" ]; then
+            FINAL_LINK="$FINAL_LINK&path=$(echo -n "$VLESS_PATH" | jq -s -R -r @uri 2>/dev/null || echo -n "$VLESS_PATH")"
+        fi
+        FINAL_LINK="$FINAL_LINK#Argo-Temp-$NODE_NAME"
+        
+        echo -e "\n\${GREEN}=== 部署成功 ===\${NC}"
+        echo -e "原節點名稱: $NODE_NAME"
+        echo -e "轉發連接埠: $VLESS_PORT"
+        echo -e "您的臨時 Argo 節點 VLESS 連結為 (注意：VPS 重啟或重開服務後域名會刷新):"
+        echo -e "\${GREEN}\$FINAL_LINK\${NC}\n"
+    else
+        echo -e "\${RED}錯誤: 獲取臨時域名超時！請執行 'cat /var/log/cloudflared-argo.log' 檢查日誌。\${NC}"
+    fi
+fi
+`;
+}
+
+async function main() {
+  console.log('==============================================');
+  console.log('      VLESS -> Cloudflare Argo 轉換工具');
+  console.log('==============================================');
+
+  const input = await question('請輸入訂閱地址、多個 VLESS 節點、或儲存配置的訂閱網址:\n> ');
+  if (!input.trim()) {
+    console.log('輸入不能為空。');
+    rl.close();
+    return;
+  }
+
+  const nodes = await fetchAndParse(input);
+  if (nodes.length === 0) {
+    console.log('未找到任何有效的 VLESS 節點。');
+    rl.close();
+    return;
+  }
+
+  console.log(`\n成功解析出 ${nodes.length} 個 VLESS 節點:`);
+  nodes.forEach((node, i) => {
+    console.log(`  [${i + 1}] ${node.name} (${node.server}:${node.port}, 傳輸協定: ${node.type})`);
+  });
+
+  const select = await question('\n請選擇要複製並轉換的節點 (輸入數字並用逗號隔開，例如: 1,3 ；或輸入 all 代表全部):\n> ');
+  let selectedNodes: VlessNode[] = [];
+  if (select.trim().toLowerCase() === 'all') {
+    selectedNodes = nodes;
+  } else {
+    const indices = select.split(',').map(s => parseInt(s.trim(), 10) - 1);
+    selectedNodes = indices.map(idx => nodes[idx]).filter((n): n is VlessNode => Boolean(n));
+  }
+
+  if (selectedNodes.length === 0) {
+    console.log('選擇無效，程式結束。');
+    rl.close();
+    return;
+  }
+
+  console.log(`\n已選擇 ${selectedNodes.length} 個節點進行轉換...`);
+
+  // 本地連接埠設定
+  const port = await question('\n1. 請輸入該 VLESS 節點在 VPS 上監聽的本地連接埠 (預設 8080，請與 mack-a 配置一致):\n> ') || '8080';
+
+  // Argo Tunnel 授權設定
+  console.log('\n2. 隧道設定（直接斷行即代表隨機生成臨時隧道）：');
+  const token = await question('   請貼上您的 Cloudflare Tunnel Token (選填):\n   > ');
+
+  let domain = '';
+  if (token.trim()) {
+    domain = await question('   請輸入該隧道綁定的自訂域名 (例如: vless.domain.com):\n   > ');
+    if (!domain.trim()) {
+      console.log('   錯誤: 固定隧道模式必須提供自訂域名。');
+      rl.close();
+      return;
+    }
+  }
+
+  // 建立腳本存放目錄
+  const outputDir = path.join(process.cwd(), 'argo_outputs');
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir);
+  }
+
+  const generatedNodes: string[] = [];
+
+  for (const node of selectedNodes) {
+    // 保留原本節點
+    generatedNodes.push(node.originalLink);
+
+    // 生成並寫入一鍵 VPS 腳本
+    const vpsScript = generateVpsScript(node, port, token, domain);
+    const safeNodeName = node.name.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_');
+    const scriptPath = path.join(outputDir, `argo-install-${safeNodeName}.sh`);
+    
+    fs.writeFileSync(scriptPath, vpsScript, { encoding: 'utf8', mode: 0o755 });
+    console.log(`\n[✓] 成功生成 VPS 安裝腳本: ${scriptPath}`);
+
+    // 如果是固定隧道，可以直接在本地計算出新的 Argo 節點
+    if (token.trim() && domain.trim()) {
+      const argoLink = `vless://${node.uuid}@${domain.trim()}:443?encryption=none&security=tls&type=${node.type}&host=${domain.trim()}${node.type === 'ws' ? `&path=${encodeURIComponent(node.path)}` : ''}#Argo-${node.name}`;
+      generatedNodes.push(argoLink);
+      console.log(`    └─ 同步生成 Argo 節點連結: ${argoLink}`);
+    } else {
+      console.log(`    └─ 臨時隧道模式：節點連結需在 VPS 上執行腳本後動態輸出。`);
+    }
+  }
+
+  // 如果有生成固定隧道的節點，將新舊節點整合寫入訂閱文件
+  if (generatedNodes.length > selectedNodes.length) {
+    const subPath = path.join(outputDir, 'argo_subscription.txt');
+    fs.writeFileSync(subPath, generatedNodes.join('\n'), 'utf8');
+    const base64Sub = Buffer.from(generatedNodes.join('\n')).toString('base64');
+    fs.writeFileSync(path.join(outputDir, 'argo_subscription_base64.txt'), base64Sub, 'utf8');
+    
+    console.log(`\n[✓] 整合訂閱已生成（含原節點 + 新 Argo 節點）:`);
+    console.log(`    - 明文列表: ${path.join(outputDir, 'argo_subscription.txt')}`);
+    console.log(`    - Base64 格式: ${path.join(outputDir, 'argo_subscription_base64.txt')}`);
+  }
+
+  console.log('\n==============================================');
+  console.log('部署說明：');
+  console.log('1. 請將 argo_outputs 目錄內對應的 .sh 腳本上傳至您的 VPS。');
+  console.log('2. 執行命令賦予執行權限並啟動：');
+  console.log('   chmod +x argo-install-*.sh && ./argo-install-*.sh');
+  console.log('==============================================');
+
+  rl.close();
+}
+
+main();
+
+````
+
 ## File: README.md
 ````md
 # ⚡ CF Sub Converter Pro
@@ -8090,648 +9087,22 @@ cf-sub-converter/
 
 ````
 
-## File: Clash_Rules.YAML
-````YAML
-port: 7890
-socks-port: 7891
-mixed-port: 7893
-redir-port: 7892
-tproxy-port: 7895
-allow-lan: true
-bind-address: "*"
-mode: rule
-log-level: info
-ipv6: false
-external-controller: 0.0.0.0:9090
-tcp-concurrent: true
-unified-delay: true
+## File: wrangler.toml
+````toml
+name = "my-sub-converter"
+main = "src/index.ts"
+compatibility_date = "2024-04-01"
 
-fast-open: false
+[placement]
+mode = "smart"
 
-profile:
-  store-selected: true
-  store-fake-ip: true
+[[kv_namespaces]]
+binding = "SUB_CACHE"
+id = "KV_ID_PLACEHOLDER"
 
-sniffer:
-  enable: true
-  override-destination: true
-  sniff:
-    QUIC:
-      ports: [443]
-    TLS:
-      ports: [443, 8443]
-    HTTP:
-      ports: [80, 8080, 8880]
-      override-destination: true
-  force-domain:
-    - "+.netflix.com"
-    - "+.nflxvideo.net"
-    - "+.amazonaws.com"
-    - "+.media.dssott.com"
-  skip-domain:
-    - "+.apple.com"
-    - "Mijia Cloud"
-    - "dlg.io.mi.com"
-    - "+.oray.com"
-    - "+.sunlogin.net"
-    - "+.push.apple.com"
-  parse-pure-ip: true
-  force-dns-mapping: true
-
-dns:
-  enable: true
-  ipv6: false
-  listen: 0.0.0.0:1053
-  enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.1/16
-  fake-ip-filter-mode: blacklist
-  respect-rules: true
-  fake-ip-filter:
-    # 1. 本地局域網與保留頂級域
-    - '*.lan'
-    - '*.localdomain'
-    - '*.example'
-    - '*.invalid'
-    - '*.localhost'
-    - '*.test'
-    - '*.local'
-    - '*.home.arpa'
-    # 2. 網絡連通性測試 (NCSI / 門戶認證)
-    - '*.msftconnecttest.com'
-    - '*.msftncsi.com'
-    - 'msftconnecttest.com'
-    - 'msftncsi.com'
-    - 'captive.apple.com'
-    - 'connectivitycheck.gstatic.com'
-    - 'connectivitycheck.platform.hicloud.com'
-    - 'detectportal.firefox.com'
-    - '+.market.xiaomi.com'
-    # 3. NTP 時間同步服務
-    - 'time.*.com'
-    - 'time.*.gov'
-    - 'time.*.edu.cn'
-    - 'time.*.apple.com'
-    - 'time.apple.com'
-    - 'time-ios.apple.com'
-    - 'ntp.*.com'
-    - '+.pool.ntp.org'
-    # 4. 主機遊戲聯機與 STUN NAT 穿透
-    - 'stun.*.*'
-    - 'stun.*.*.*'
-    - '+.stun.*.*'
-    - '+.stun.*.*.*'
-    - '*.srv.nintendo.net'
-    - '*.stun.playstation.net'
-    - '+.playstation.net'
-    - '+.playstation.com'
-    - '+.sonyentertainmentnetwork.com'
-    - 'xbox.*.microsoft.com'
-    - '*.xboxlive.com'
-    - '*.battlenet.com.cn'
-    - '*.wotblitz.cn'
-    - '*.wggames.cn'
-    - '*.wowsblitz.cn'
-    # 5. Aethersailor 專屬推薦：Google Play 商店更新防轉圈
-    - '+.services.googleapis.cn'
-    - '+.googleapis.cn'
-    - '+.xn--ngstr-lra8j.com'
-    - 'clientservices.googleapis.com'
-    # 6. 規則集直連 (國內域名與私有網段返回真實 IP)
-    - 'rule-set:cn'
-    - 'rule-set:private'
-    - 'rule-set:apple'
-
-  default-nameserver:
-    - system
-    - 119.29.29.29
-    - 223.5.5.5
-    - 1.1.1.1
-    - 8.8.8.8
-
-  direct-nameserver:
-    - system
-
-  proxy-server-nameserver:
-    - https://223.5.5.5/dns-query
-    - https://doh.pub/dns-query
-    - https://1.1.1.1/dns-query
-
-  nameserver-policy:
-    "rule-set:private":
-      - system
-    "rule-set:cn":
-      - system
-      - https://223.5.5.5/dns-query
-      - https://doh.pub/dns-query
-    "rule-set:apple":
-      - system
-
-  nameserver:
-    - https://8.8.8.8/dns-query
-    - https://1.1.1.1/dns-query
-
-proxies:
-
-proxy-groups:
-  - name: 🚀 節點選擇
-    type: select
-    proxies:
-      - ⚡ 自動選擇
-      - DIRECT
-
-  - name: ⚡ 自動選擇
-    type: url-test
-    url: http://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-    proxies:
-
-  - name: 💬 AI 服務
-    type: select
-    proxies:
-      - ⚡ 自動選擇
-      - 🚀 節點選擇
-
-  - name: 🍎 蘋果服務
-    type: select
-    proxies:
-      - DIRECT
-      - 🚀 節點選擇
-
-  - name: Ⓜ️ 微軟服務
-    type: select
-    proxies:
-      - DIRECT
-      - 🚀 節點選擇
-
-  - name: 🎮 遊戲平台
-    type: select
-    proxies:
-      - DIRECT
-      - 🚀 節點選擇
-
-  - name: 🌐 非中國
-    type: select
-    proxies:
-      - 🚀 節點選擇
-      - DIRECT
-
-  - name: 🇨🇳 國內服務
-    type: select
-    proxies:
-      - DIRECT
-      - 🚀 節點選擇
-
-  - name: 🏠 私有網絡
-    type: select
-    proxies:
-      - DIRECT
-
-  - name: 🐟 漏網之魚
-    type: select
-    proxies:
-      - 🚀 節點選擇
-      - DIRECT
-
-  - name: 🛑 廣告攔截
-    type: select
-    proxies:
-      - REJECT
-      - DIRECT
-
-rule-providers:
-  my-ai:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/sammy0101/myself/refs/heads/main/geosite_ai_hk_proxy.mrs"
-    path: ./ruleset/my-ai.mrs
-    interval: 86400
-
-  category-ads-all:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs"
-    path: ./ruleset/category-ads-all.mrs
-    interval: 86400
-
-  private:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"
-    path: ./ruleset/private.mrs
-    interval: 86400
-
-  private-ip:
-    type: http
-    behavior: ipcidr
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs"
-    path: ./ruleset/private-ip.mrs
-    interval: 86400
-
-  microsoft:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"
-    path: ./ruleset/microsoft.mrs
-    interval: 86400
-
-  steam:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs"
-    path: ./ruleset/steam.mrs
-    interval: 86400
-
-  epicgames:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/epicgames.mrs"
-    path: ./ruleset/epicgames.mrs
-    interval: 86400
-
-  ea:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ea.mrs"
-    path: ./ruleset/ea.mrs
-    interval: 86400
-
-  ubisoft:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ubisoft.mrs"
-    path: ./ruleset/ubisoft.mrs
-    interval: 86400
-
-  blizzard:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/blizzard.mrs"
-    path: ./ruleset/blizzard.mrs
-    interval: 86400
-
-  apple:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"
-    path: ./ruleset/apple.mrs
-    interval: 86400
-
-  geolocation-non-cn:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs"
-    path: ./ruleset/geolocation-non-cn.mrs
-    interval: 86400
-
-  cn:
-    type: http
-    behavior: domain
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
-    path: ./ruleset/cn.mrs
-    interval: 86400
-
-  cn-ip:
-    type: http
-    behavior: ipcidr
-    format: mrs
-    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"
-    path: ./ruleset/cn-ip.mrs
-    interval: 86400
-
-rules:
-  - RULE-SET,category-ads-all,🛑 廣告攔截
-  - RULE-SET,private,🏠 私有網絡
-  - RULE-SET,private-ip,🏠 私有網絡,no-resolve
-  - RULE-SET,my-ai,💬 AI 服務
-  - RULE-SET,microsoft,Ⓜ️ 微軟服務
-  - RULE-SET,steam,🎮 遊戲平台
-  - RULE-SET,epicgames,🎮 遊戲平台
-  - RULE-SET,ea,🎮 遊戲平台
-  - RULE-SET,ubisoft,🎮 遊戲平台
-  - RULE-SET,blizzard,🎮 遊戲平台
-  - RULE-SET,apple,🍎 蘋果服務
-  - RULE-SET,geolocation-non-cn,🌐 非中國
-  - RULE-SET,cn,🇨🇳 國內服務
-  - RULE-SET,cn-ip,🇨🇳 國內服務,no-resolve
-  - MATCH,🐟 漏網之魚
-
-````
-
-## File: argo.sh
-````sh
-#!/bin/bash
-# Cloudflare Argo Tunnel 一鍵部署腳本 (增強版 2.1)
-# 專案網址: https://github.com/sammy0101/cf-sub-converter
-
-GREEN='\033[0;32m'
-RED='\033[0;31m'
-NC='\033[0m'
-
-NODE_TYPE="{{NODE_TYPE}}"
-VLESS_UUID="{{VLESS_UUID}}"
-VLESS_PATH="{{VLESS_PATH}}"
-VLESS_TYPE="{{VLESS_TYPE}}"
-VLESS_PORT="{{VLESS_PORT}}"
-NODE_NAME="{{NODE_NAME}}"
-TUNNEL_TOKEN="{{TUNNEL_TOKEN}}"
-CUSTOM_DOMAIN="{{CUSTOM_DOMAIN}}"
-VLESS_TLS="{{VLESS_TLS}}"
-ORIGIN_HOST="{{ORIGIN_HOST}}"
-
-echo -e "${GREEN}=== 開始部署 Cloudflare Argo 隧道 (${NODE_NAME}) ===${NC}"
-
-if [ "$EUID" -ne 0 ]; then
-  echo -e "${RED}錯誤: 請使用 root 權限執行此腳本！${NC}"
-  exit 1
-fi
-
-# 1. 偵測 CPU 架構並安裝 cloudflared
-if ! command -v cloudflared &> /dev/null; then
-    ARCH=$(uname -m)
-    case "$ARCH" in
-        x86_64|amd64) CF_ARCH="amd64" ;;
-        aarch64|arm64) CF_ARCH="arm64" ;;
-        armv7l|armhf) CF_ARCH="arm" ;;
-        i386|i686) CF_ARCH="386" ;;
-        *) CF_ARCH="amd64" ;;
-    esac
-    echo "正在下載安裝 cloudflared (linux-${CF_ARCH})..."
-    curl -L "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${CF_ARCH}" -o /usr/local/bin/cloudflared
-    chmod +x /usr/local/bin/cloudflared
-else
-    echo "cloudflared 已存在，跳過安裝。"
-fi
-
-NAME_HASH=$(printf '%s' "$NODE_NAME" | md5sum 2>/dev/null | cut -c1-6 || echo "0")
-SAFE_NODE_NAME="$(printf '%s' "$NODE_NAME" | sed 's/[^a-zA-Z0-9]/_/g')_${NAME_HASH}"
-
-# 2. 自動探測與修正連接埠
-DETECTED_PORT="$VLESS_PORT"
-if command -v ss &> /dev/null; then
-    if ! ss -tln | grep -qE ":$VLESS_PORT([[:space:]]|$)"; then
-        echo -e "${RED}警告: 本地轉發埠 $VLESS_PORT 未監聽，正在探測...${NC}"
-        if ss -tln | grep -qE ":443([[:space:]]|$)"; then
-            echo -e "${GREEN}自動修正：轉發目標為 443 埠。${NC}"
-            DETECTED_PORT="443"
-        elif ss -tln | grep -qE ":80([[:space:]]|$)"; then
-            echo -e "${GREEN}自動修正：轉發目標為 80 埠。${NC}"
-            DETECTED_PORT="80"
-        fi
-    fi
-fi
-
-# 3. 智慧探測 TLS（優先參考節點原始設定，再輔以本機探測）
-DETECTED_TLS="false"
-if [ "$VLESS_TLS" = "true" ] || curl -s -k --connect-timeout 2 "https://127.0.0.1:$DETECTED_PORT" &>/dev/null; then
-    echo "偵測到本地為 HTTPS/TLS 加密埠，開啟 TLS 轉發與 SNI 對齊。"
-    DETECTED_TLS="true"
-fi
-
-LOCAL_URL="http://127.0.0.1:$DETECTED_PORT"
-EXTRA_ARGS=""
-if [ "$DETECTED_TLS" = "true" ]; then
-    LOCAL_URL="https://127.0.0.1:$DETECTED_PORT"
-    EXTRA_ARGS="--no-tls-verify"
-fi
-
-if [ -n "$ORIGIN_HOST" ]; then
-    EXTRA_ARGS="$EXTRA_ARGS --http-host-header $ORIGIN_HOST"
-    if [ "$DETECTED_TLS" = "true" ]; then
-        EXTRA_ARGS="$EXTRA_ARGS --origin-server-name $ORIGIN_HOST"
-    fi
-fi
-
-# 4. 啟動隧道
-if [ -n "$TUNNEL_TOKEN" ]; then
-    echo -e "${GREEN}【固定隧道模式】正在啟動服務...${NC}"
-    cloudflared service uninstall &> /dev/null
-    cloudflared service install "$TUNNEL_TOKEN"
-    systemctl daemon-reload
-    systemctl enable cloudflared
-    systemctl restart cloudflared
-    echo -e "${GREEN}固定域名隧道部署完成！${NC}"
-else
-    echo -e "${GREEN}【臨時隧道模式】正在啟動 Quick Tunnel...${NC}"
-    systemctl stop "cloudflared-argo-${SAFE_NODE_NAME}" &> /dev/null
-
-    cat <<EOF > "/etc/systemd/system/cloudflared-argo-${SAFE_NODE_NAME}.service"
-[Unit]
-Description=Cloudflare Argo Tunnel for ${NODE_NAME}
-After=network.target
-
-[Service]
-Type=simple
-User=root
-ExecStart=/usr/local/bin/cloudflared tunnel --url $LOCAL_URL $EXTRA_ARGS
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-    systemctl daemon-reload
-    systemctl enable "cloudflared-argo-${SAFE_NODE_NAME}"
-    systemctl start "cloudflared-argo-${SAFE_NODE_NAME}"
-
-    echo "正在等待 Cloudflare 分配臨時域名..."
-    TEMP_DOMAIN=""
-    for i in {1..15}; do
-        sleep 1
-        TEMP_DOMAIN=$(journalctl -u "cloudflared-argo-${SAFE_NODE_NAME}" -n 50 --no-pager 2>/dev/null | grep -o 'https://[a-zA-Z0-9-]*\.trycloudflare\.com' | tail -n 1 | cut -d'/' -f3)
-        if [ -n "$TEMP_DOMAIN" ]; then
-            break
-        fi
-    done
-
-    if [ -n "$TEMP_DOMAIN" ]; then
-        echo -e "${GREEN}獲取臨時域名成功: $TEMP_DOMAIN${NC}"
-    else
-        echo -e "${RED}超時未獲取到域名，請手動檢查 journalctl -u cloudflared-argo-${SAFE_NODE_NAME}${NC}"
-    fi
-fi
-
-````
-
-## File: Sing-Box_Rules.JSON
-````JSON
-{
-  "log": {
-    "level": "info",
-    "timestamp": true
-  },
-  "http_clients": [
-    {
-      "tag": "default"
-    }
-  ],
-  "dns": {
-    "servers": [
-      {
-        "tag": "remote-dns",
-        "type": "https",
-        "server": "8.8.8.8",
-        "detour": "🚀 節點選擇"
-      },
-      {
-        "tag": "remote-cf-dns",
-        "type": "https",
-        "server": "1.1.1.1",
-        "detour": "🚀 節點選擇"
-      },
-      {
-        "tag": "system-dns",
-        "type": "local"
-      },
-      {
-        "tag": "local-dns",
-        "type": "local"
-      },
-      {
-        "tag": "fakeip-dns",
-        "type": "fakeip",
-        "inet4_range": "198.18.0.0/15"
-      }
-    ],
-    "rules": [
-      {
-        "clash_mode": "Direct",
-        "server": "system-dns"
-      },
-      {
-        "clash_mode": "Global",
-        "query_type": ["A", "AAAA"],
-        "server": "fakeip-dns"
-      },
-      {
-        "rule_set": [
-          "rs-private"
-        ],
-        "server": "system-dns"
-      },
-      {
-        "rule_set": [
-          "rs-cn"
-        ],
-        "server": "system-dns",
-        "disable_cache": true
-      },
-      {
-        "rule_set": [
-          "rs-apple"
-        ],
-        "server": "system-dns",
-        "disable_cache": true
-      },
-      {
-        "query_type": [
-          "A",
-          "AAAA"
-        ],
-        "rule_set": [
-          "rs-geolocation-!cn",
-          "rs-ai"
-        ],
-        "server": "fakeip-dns"
-      }
-    ],
-    "final": "remote-dns",
-    "strategy": "ipv4_only"
-  },
-  "inbounds": [
-    {
-      "type": "tun",
-      "tag": "tun-in",
-      "interface_name": "tun0",
-      "address": [
-        "172.19.0.1/30"
-      ],
-      "stack": "mixed",
-      "auto_route": true,
-      "strict_route": true
-    }
-  ],
-  "outbounds": [
-    { "type": "selector", "tag": "🚀 節點選擇", "outbounds": ["⚡ 自動選擇", "DIRECT"] },
-    { "type": "urltest", "tag": "⚡ 自動選擇", "outbounds": [], "url": "https://www.gstatic.com/generate_204", "interval": "3m", "tolerance": 50 },
-    { "type": "selector", "tag": "💬 AI 服務", "outbounds": ["⚡ 自動選擇", "🚀 節點選擇"] },
-    { "type": "selector", "tag": "🍎 蘋果服務", "outbounds": ["DIRECT", "🚀 節點選擇"] },
-    { "type": "selector", "tag": "Ⓜ️ 微軟服務", "outbounds": ["DIRECT", "🚀 節點選擇"] },
-    { "type": "selector", "tag": "🎮 遊戲平台", "outbounds": ["DIRECT", "🚀 節點選擇"] },
-    { "type": "selector", "tag": "🌐 非中國", "outbounds": ["🚀 節點選擇", "DIRECT"] },
-    { "type": "selector", "tag": "🇨🇳 國內服務", "outbounds": ["DIRECT", "🚀 節點選擇"] },
-    { "type": "selector", "tag": "🏠 私有網絡", "outbounds": ["DIRECT"] },
-    { "type": "selector", "tag": "🐟 漏網之魚", "outbounds": ["🚀 節點選擇", "DIRECT"] },
-    { "type": "selector", "tag": "🛑 廣告攔截", "outbounds": ["REJECT", "DIRECT"] },
-    
-    { "type": "direct", "tag": "DIRECT" },
-    { "type": "block", "tag": "REJECT" }
-  ],
-  "route": {
-    "default_domain_resolver": "system-dns",
-    "default_http_client": "default",
-    "rule_set": [
-      { "type": "remote", "tag": "rs-ai", "format": "binary", "url": "https://raw.githubusercontent.com/sammy0101/myself/refs/heads/main/geosite_ai_hk_proxy.srs" },
-      { "type": "remote", "tag": "rs-apple", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/apple.srs" },
-      { "type": "remote", "tag": "rs-microsoft", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/microsoft.srs" },
-      { "type": "remote", "tag": "rs-steam", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/steam.srs" },
-      { "type": "remote", "tag": "rs-epicgames", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/epicgames.srs" },
-      { "type": "remote", "tag": "rs-ea", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/ea.srs" },
-      { "type": "remote", "tag": "rs-ubisoft", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/ubisoft.srs" },
-      { "type": "remote", "tag": "rs-blizzard", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/blizzard.srs" },
-      { "type": "remote", "tag": "rs-geolocation-!cn", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/geolocation-!cn.srs" },
-      { "type": "remote", "tag": "rs-cn", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/cn.srs" },
-      { "type": "remote", "tag": "ip-cn", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/cn.srs" },
-      { "type": "remote", "tag": "rs-ads", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/category-ads-all.srs" },
-      { "type": "remote", "tag": "rs-private", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/private.srs" },
-      { "type": "remote", "tag": "ip-private", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/private.srs" }
-    ],
-    "rules": [
-      {
-        "action": "sniff"
-      },
-      { "protocol": "dns", "action": "hijack-dns" },
-      { "clash_mode": "Direct", "outbound": "DIRECT" },
-      { "clash_mode": "Global", "outbound": "🚀 節點選擇" },
-      { "rule_set": "rs-ads", "outbound": "🛑 廣告攔截" },
-      { "rule_set": ["rs-private", "ip-private"], "outbound": "🏠 私有網絡" },
-      { "rule_set": "rs-ai", "outbound": "💬 AI 服務" },
-      { "rule_set": "rs-microsoft", "outbound": "Ⓜ️ 微軟服務" },
-      { "rule_set": ["rs-steam", "rs-epicgames", "rs-ea", "rs-ubisoft", "rs-blizzard"], "outbound": "🎮 遊戲平台" },
-      { "rule_set": "rs-geolocation-!cn", "outbound": "🌐 非中國" },
-      { "rule_set": "rs-apple", "outbound": "🍎 蘋果服務" },
-      { "rule_set": ["rs-cn", "ip-cn"], "outbound": "🇨🇳 國內服務" },
-      { "outbound": "🐟 漏網之魚" }
-    ],
-    "auto_detect_interface": true
-  },
-  "experimental": {
-    "cache_file": {
-      "enabled": true,
-      "store_fakeip": true
-    },
-    "clash_api": {
-      "external_controller": "127.0.0.1:9090",
-      "external_ui": "ui",
-      "secret": "",
-      "default_mode": "rule"
-    }
-  }
-}
+[vars]
+# 💥 私密管理密碼（選填）：設定後將保護「已儲存的配置」管理區域，避免他人檢視或竄改
+# PAGE_PASSWORD = "your_secret_password"
 
 ````
 
@@ -8758,324 +9129,6 @@ fi
     "wrangler": "^3.28.1"
   }
 }
-
-````
-
-## File: scripts/argo-converter.ts
-````ts
-// scripts/argo-converter.ts
-import fs from 'fs';
-import path from 'path';
-import readline from 'readline';
-import { Buffer } from 'buffer';
-
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
-});
-
-const question = (query: string): Promise<string> => {
-  return new Promise((resolve) => rl.question(query, resolve));
-};
-
-interface VlessNode {
-  originalLink: string;
-  uuid: string;
-  server: string;
-  port: string;
-  type: string;
-  path: string;
-  host: string;
-  sni: string;
-  name: string;
-}
-
-// 簡易 VLESS 連結解析器
-function parseVlessLink(link: string): VlessNode | null {
-  try {
-    const urlStr = link.replace('vless://', 'http://');
-    const url = new URL(urlStr);
-    const params = url.searchParams;
-    return {
-      originalLink: link,
-      uuid: url.username,
-      server: url.hostname,
-      port: url.port,
-      type: params.get('type') || 'ws',
-      path: params.get('path') || '/',
-      host: params.get('host') || params.get('sni') || url.hostname,
-      sni: params.get('sni') || url.hostname,
-      name: decodeURIComponent(url.hash.slice(1)) || 'VLESS Node'
-    };
-  } catch {
-    return null;
-  }
-}
-
-// 獲取並解析訂閱
-async function fetchAndParse(input: string): Promise<VlessNode[]> {
-  let content = input.trim();
-  if (input.startsWith('http')) {
-    console.log('正在獲取網址內容...');
-    try {
-      const res = await fetch(input, {
-        headers: { 'User-Agent': 'v2rayNG/1.8.5' }
-      });
-      if (!res.ok) throw new Error(`HTTP 狀態碼 ${res.status}`);
-      content = await res.text();
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : String(e);
-      console.log(`獲取訂閱失敗: ${msg}`);
-      return [];
-    }
-  }
-
-  // 嘗試 Base64 解碼
-  let decoded = content;
-  try {
-    const cleaned = content.replace(/[\s\r\n]+/g, '');
-    decoded = Buffer.from(cleaned, 'base64').toString('utf8');
-  } catch {
-    // 解碼失敗則視為純文字
-  }
-
-  const lines = decoded.split(/\r?\n/);
-  const vlessNodes: VlessNode[] = [];
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith('vless://')) {
-      const parsed = parseVlessLink(trimmed);
-      if (parsed) vlessNodes.push(parsed);
-    }
-  }
-  return vlessNodes;
-}
-
-// 生成 VPS 安裝腳本模板
-function generateVpsScript(node: VlessNode, port: string, token: string, domain: string): string {
-  return `#!/bin/bash
-# Cloudflare Argo Tunnel 一鍵部署腳本 (由 cf-sub-converter 自動生成)
-# 適用於已使用 mack-a v2ray-agent 部署之 Xray/Sing-box 環境
-
-GREEN='\\033[0;32m'
-RED='\\033[0;31m'
-NC='\\033[0m'
-
-echo -e "\${GREEN}=== 開始部署 Cloudflare Argo 隧道 ===\${NC}"
-
-if [ "$EUID" -ne 0 ]; then
-  echo -e "\${RED}錯誤: 請使用 root 權限執行此腳本！\${NC}"
-  exit 1
-fi
-
-# 節點參數配置
-VLESS_UUID="${node.uuid}"
-VLESS_PATH="${node.path}"
-VLESS_TYPE="${node.type}"
-VLESS_PORT="${port}"
-NODE_NAME="${node.name}"
-TUNNEL_TOKEN="${token.trim()}"
-CUSTOM_DOMAIN="${domain.trim()}"
-
-# 下載安裝 cloudflared
-if ! command -v cloudflared &> /dev/null; then
-    echo "正在下載安裝 cloudflared..."
-    curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared
-    chmod +x /usr/local/bin/cloudflared
-    echo "cloudflared 安裝完成！"
-else
-    echo "cloudflared 已存在，跳過安裝。"
-fi
-
-# 判斷是否使用固定隧道
-if [ -n "$TUNNEL_TOKEN" ]; then
-    echo -e "\${GREEN}【固定隧道模式】正在配置服務...\${NC}"
-    cloudflared service uninstall &> /dev/null
-    cloudflared service install "$TUNNEL_TOKEN"
-    systemctl daemon-reload
-    systemctl enable cloudflared
-    systemctl restart cloudflared
-    
-    echo -e "\${GREEN}部署成功！\${NC}"
-    echo "請確保已在 Cloudflare Dashboard 中將網域 '$CUSTOM_DOMAIN' 指向本地 'http://localhost:$VLESS_PORT'"
-    
-    # 輸出用戶端連結
-    FINAL_LINK="vless://$VLESS_UUID@$CUSTOM_DOMAIN:443?encryption=none&security=tls&type=$VLESS_TYPE&host=$CUSTOM_DOMAIN"
-    if [ "$VLESS_TYPE" = "ws" ]; then
-        FINAL_LINK="$FINAL_LINK&path=$(echo -n "$VLESS_PATH" | jq -s -R -r @uri 2>/dev/null || echo -n "$VLESS_PATH")"
-    fi
-    FINAL_LINK="$FINAL_LINK#Argo-$NODE_NAME"
-    echo -e "\n\${GREEN}您的 Argo VLESS 訂閱連結為:\${NC}"
-    echo -e "\${GREEN}$FINAL_LINK\${NC}\n"
-else
-    echo -e "\${GREEN}【臨時隧道模式】正在啟動 Quick Tunnel...\${NC}"
-    systemctl stop cloudflared-argo &> /dev/null
-    
-    # 寫入 systemd 臨時隧道服務
-    cat <<EOF > /etc/systemd/system/cloudflared-argo.service
-[Unit]
-Description=Cloudflare Argo Temporary Tunnel for VLESS
-After=network.target
-
-[Service]
-Type=simple
-User=root
-ExecStart=/usr/local/bin/cloudflared tunnel --url http://127.0.0.1:$VLESS_PORT
-Restart=always
-RestartSec=5
-StandardOutput=file:/var/log/cloudflared-argo.log
-StandardError=file:/var/log/cloudflared-argo.log
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-    touch /var/log/cloudflared-argo.log
-    systemctl daemon-reload
-    systemctl enable cloudflared-argo
-    systemctl start cloudflared-argo
-    
-    echo "正在等待 Cloudflare 分配臨時域名 (約需 10-15 秒)..."
-    TEMP_DOMAIN=""
-    for i in {1..15}; do
-        sleep 1
-        TEMP_DOMAIN=$(grep -oE 'https://[a-zA-Z0-9-]+\\.trycloudflare\\.com' /var/log/cloudflared-argo.log | head -n 1 | sed 's/https:\\/\\///')
-        if [ -n "$TEMP_DOMAIN" ]; then
-            break
-        fi
-    done
-    
-    if [ -n "$TEMP_DOMAIN" ]; then
-        echo -e "\${GREEN}獲取域名成功: \$TEMP_DOMAIN\${NC}"
-        FINAL_LINK="vless://$VLESS_UUID@\$TEMP_DOMAIN:443?encryption=none&security=tls&type=$VLESS_TYPE&host=\$TEMP_DOMAIN"
-        if [ "$VLESS_TYPE" = "ws" ]; then
-            FINAL_LINK="$FINAL_LINK&path=$(echo -n "$VLESS_PATH" | jq -s -R -r @uri 2>/dev/null || echo -n "$VLESS_PATH")"
-        fi
-        FINAL_LINK="$FINAL_LINK#Argo-Temp-$NODE_NAME"
-        
-        echo -e "\n\${GREEN}=== 部署成功 ===\${NC}"
-        echo -e "原節點名稱: $NODE_NAME"
-        echo -e "轉發連接埠: $VLESS_PORT"
-        echo -e "您的臨時 Argo 節點 VLESS 連結為 (注意：VPS 重啟或重開服務後域名會刷新):"
-        echo -e "\${GREEN}\$FINAL_LINK\${NC}\n"
-    else
-        echo -e "\${RED}錯誤: 獲取臨時域名超時！請執行 'cat /var/log/cloudflared-argo.log' 檢查日誌。\${NC}"
-    fi
-fi
-`;
-}
-
-async function main() {
-  console.log('==============================================');
-  console.log('      VLESS -> Cloudflare Argo 轉換工具');
-  console.log('==============================================');
-
-  const input = await question('請輸入訂閱地址、多個 VLESS 節點、或儲存配置的訂閱網址:\n> ');
-  if (!input.trim()) {
-    console.log('輸入不能為空。');
-    rl.close();
-    return;
-  }
-
-  const nodes = await fetchAndParse(input);
-  if (nodes.length === 0) {
-    console.log('未找到任何有效的 VLESS 節點。');
-    rl.close();
-    return;
-  }
-
-  console.log(`\n成功解析出 ${nodes.length} 個 VLESS 節點:`);
-  nodes.forEach((node, i) => {
-    console.log(`  [${i + 1}] ${node.name} (${node.server}:${node.port}, 傳輸協定: ${node.type})`);
-  });
-
-  const select = await question('\n請選擇要複製並轉換的節點 (輸入數字並用逗號隔開，例如: 1,3 ；或輸入 all 代表全部):\n> ');
-  let selectedNodes: VlessNode[] = [];
-  if (select.trim().toLowerCase() === 'all') {
-    selectedNodes = nodes;
-  } else {
-    const indices = select.split(',').map(s => parseInt(s.trim(), 10) - 1);
-    selectedNodes = indices.map(idx => nodes[idx]).filter((n): n is VlessNode => Boolean(n));
-  }
-
-  if (selectedNodes.length === 0) {
-    console.log('選擇無效，程式結束。');
-    rl.close();
-    return;
-  }
-
-  console.log(`\n已選擇 ${selectedNodes.length} 個節點進行轉換...`);
-
-  // 本地連接埠設定
-  const port = await question('\n1. 請輸入該 VLESS 節點在 VPS 上監聽的本地連接埠 (預設 8080，請與 mack-a 配置一致):\n> ') || '8080';
-
-  // Argo Tunnel 授權設定
-  console.log('\n2. 隧道設定（直接斷行即代表隨機生成臨時隧道）：');
-  const token = await question('   請貼上您的 Cloudflare Tunnel Token (選填):\n   > ');
-
-  let domain = '';
-  if (token.trim()) {
-    domain = await question('   請輸入該隧道綁定的自訂域名 (例如: vless.domain.com):\n   > ');
-    if (!domain.trim()) {
-      console.log('   錯誤: 固定隧道模式必須提供自訂域名。');
-      rl.close();
-      return;
-    }
-  }
-
-  // 建立腳本存放目錄
-  const outputDir = path.join(process.cwd(), 'argo_outputs');
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir);
-  }
-
-  const generatedNodes: string[] = [];
-
-  for (const node of selectedNodes) {
-    // 保留原本節點
-    generatedNodes.push(node.originalLink);
-
-    // 生成並寫入一鍵 VPS 腳本
-    const vpsScript = generateVpsScript(node, port, token, domain);
-    const safeNodeName = node.name.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_');
-    const scriptPath = path.join(outputDir, `argo-install-${safeNodeName}.sh`);
-    
-    fs.writeFileSync(scriptPath, vpsScript, { encoding: 'utf8', mode: 0o755 });
-    console.log(`\n[✓] 成功生成 VPS 安裝腳本: ${scriptPath}`);
-
-    // 如果是固定隧道，可以直接在本地計算出新的 Argo 節點
-    if (token.trim() && domain.trim()) {
-      const argoLink = `vless://${node.uuid}@${domain.trim()}:443?encryption=none&security=tls&type=${node.type}&host=${domain.trim()}${node.type === 'ws' ? `&path=${encodeURIComponent(node.path)}` : ''}#Argo-${node.name}`;
-      generatedNodes.push(argoLink);
-      console.log(`    └─ 同步生成 Argo 節點連結: ${argoLink}`);
-    } else {
-      console.log(`    └─ 臨時隧道模式：節點連結需在 VPS 上執行腳本後動態輸出。`);
-    }
-  }
-
-  // 如果有生成固定隧道的節點，將新舊節點整合寫入訂閱文件
-  if (generatedNodes.length > selectedNodes.length) {
-    const subPath = path.join(outputDir, 'argo_subscription.txt');
-    fs.writeFileSync(subPath, generatedNodes.join('\n'), 'utf8');
-    const base64Sub = Buffer.from(generatedNodes.join('\n')).toString('base64');
-    fs.writeFileSync(path.join(outputDir, 'argo_subscription_base64.txt'), base64Sub, 'utf8');
-    
-    console.log(`\n[✓] 整合訂閱已生成（含原節點 + 新 Argo 節點）:`);
-    console.log(`    - 明文列表: ${path.join(outputDir, 'argo_subscription.txt')}`);
-    console.log(`    - Base64 格式: ${path.join(outputDir, 'argo_subscription_base64.txt')}`);
-  }
-
-  console.log('\n==============================================');
-  console.log('部署說明：');
-  console.log('1. 請將 argo_outputs 目錄內對應的 .sh 腳本上傳至您的 VPS。');
-  console.log('2. 執行命令賦予執行權限並啟動：');
-  console.log('   chmod +x argo-install-*.sh && ./argo-install-*.sh');
-  console.log('==============================================');
-
-  rl.close();
-}
-
-main();
 
 ````
 

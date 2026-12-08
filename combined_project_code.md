@@ -1,5 +1,5 @@
 # Complete Project Codebase
-Generated on: Tue Dec  8 16:59:46 UTC 2026
+Generated on: Tue Dec  8 17:00:14 UTC 2026
 
 ## File: Honk_Rules.DAE
 ````DAE
@@ -1892,9 +1892,10 @@ export async function toClashWithTemplate(
 
     if (n.ech) {
       const echOpts: Record<string, unknown> = { enable: true };
-      if (n.echQueryServerName && !isIpAddress(n.echQueryServerName)) {
-        echOpts['query-server-name'] = n.echQueryServerName;
-      }
+      const queryDomain = n.echQueryServerName && !isIpAddress(n.echQueryServerName)
+        ? n.echQueryServerName
+        : 'cloudflare-ech.com';
+      echOpts['query-server-name'] = queryDomain;
       obj['ech-opts'] = echOpts;
     }
 
@@ -1943,12 +1944,12 @@ export async function toClashWithTemplate(
     const proxyPolicy = dnsObj['proxy-server-nameserver-policy'] as Record<string, string[]> | undefined;
 
     for (const n of nodesWithCustomDoh) {
-      const domain = n.echQueryServerName || n.sni || n.server;
-      if (domain && !isIpAddress(domain)) {
-        policy[domain] = [n.echDoh!];
-        if (proxyPolicy) {
-          proxyPolicy[domain] = [n.echDoh!];
-        }
+      const domain = n.echQueryServerName && !isIpAddress(n.echQueryServerName)
+        ? n.echQueryServerName
+        : 'cloudflare-ech.com';
+      policy[domain] = [n.echDoh!];
+      if (proxyPolicy) {
+        proxyPolicy[domain] = [n.echDoh!];
       }
     }
   }

@@ -1,5 +1,5 @@
 # Complete Project Codebase
-Generated on: Mon Dec  7 13:16:04 UTC 2026
+Generated on: Tue Dec  8 16:59:46 UTC 2026
 
 ## File: Honk_Rules.DAE
 ````DAE
@@ -1400,9 +1400,12 @@ export async function toSingBoxWithTemplate(
     if (nodesWithCustomDoh.length > 0) {
       const dohMap = new Map<string, string>();
       for (const n of nodesWithCustomDoh) {
-        const domain = n.echQueryServerName || n.sni || n.server;
+        // 核心防呆：若未指定 ECH 查詢域名，一律指向 Cloudflare 官方 ECH 專用密鑰域名 cloudflare-ech.com
+        const domain = n.echQueryServerName && !isIpAddress(n.echQueryServerName)
+          ? n.echQueryServerName
+          : 'cloudflare-ech.com';
         const dohUrl = n.echDoh!;
-        if (domain && !isIpAddress(domain) && !dohMap.has(domain)) {
+        if (!dohMap.has(domain)) {
           dohMap.set(domain, dohUrl);
         }
       }
@@ -1516,9 +1519,11 @@ export async function toSingBoxWithTemplate(
 
       if (n.ech && obj.tls) {
         const echObj: Record<string, unknown> = { enabled: true };
-        if (n.echQueryServerName && !isIpAddress(n.echQueryServerName)) {
-          echObj.query_server_name = n.echQueryServerName;
-        }
+        // 核心防呆：在 outbound 裡明確宣告 query_server_name 為 cloudflare-ech.com
+        const queryDomain = n.echQueryServerName && !isIpAddress(n.echQueryServerName)
+          ? n.echQueryServerName
+          : 'cloudflare-ech.com';
+        echObj.query_server_name = queryDomain;
         obj.tls.ech = echObj;
       }
 

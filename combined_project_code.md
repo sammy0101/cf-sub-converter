@@ -1,5 +1,5 @@
 # Complete Project Codebase
-Generated on: Tue Dec  8 17:00:38 UTC 2026
+Generated on: Tue Dec  8 17:22:03 UTC 2026
 
 ## File: Honk_Rules.DAE
 ````DAE
@@ -1400,12 +1400,10 @@ export async function toSingBoxWithTemplate(
     if (nodesWithCustomDoh.length > 0) {
       const dohMap = new Map<string, string>();
       for (const n of nodesWithCustomDoh) {
-        // 核心防呆：若未指定 ECH 查詢域名，一律指向 Cloudflare 官方 ECH 專用密鑰域名 cloudflare-ech.com
-        const domain = n.echQueryServerName && !isIpAddress(n.echQueryServerName)
-          ? n.echQueryServerName
-          : 'cloudflare-ech.com';
+        // 退回原生邏輯：自動獲取時直接使用節點的偽裝網域名稱 (SNI / servername)
+        const domain = n.echQueryServerName || n.sni || n.server;
         const dohUrl = n.echDoh!;
-        if (!dohMap.has(domain)) {
+        if (domain && !isIpAddress(domain) && !dohMap.has(domain)) {
           dohMap.set(domain, dohUrl);
         }
       }
@@ -1519,11 +1517,10 @@ export async function toSingBoxWithTemplate(
 
       if (n.ech && obj.tls) {
         const echObj: Record<string, unknown> = { enabled: true };
-        // 核心防呆：在 outbound 裡明確宣告 query_server_name 為 cloudflare-ech.com
-        const queryDomain = n.echQueryServerName && !isIpAddress(n.echQueryServerName)
-          ? n.echQueryServerName
-          : 'cloudflare-ech.com';
-        echObj.query_server_name = queryDomain;
+        // 僅當來源有特別指定查詢網域且非 IP 時才注入 query_server_name，否則交由核心按 SNI 自動獲取
+        if (n.echQueryServerName && !isIpAddress(n.echQueryServerName)) {
+          echObj.query_server_name = n.echQueryServerName;
+        }
         obj.tls.ech = echObj;
       }
 

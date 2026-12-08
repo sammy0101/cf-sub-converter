@@ -20,10 +20,9 @@ export async function toClashWithTemplate(
 
     if (n.ech) {
       const echOpts: Record<string, unknown> = { enable: true };
-      const queryDomain = n.echQueryServerName && !isIpAddress(n.echQueryServerName)
-        ? n.echQueryServerName
-        : 'cloudflare-ech.com';
-      echOpts['query-server-name'] = queryDomain;
+      if (n.echQueryServerName && !isIpAddress(n.echQueryServerName)) {
+        echOpts['query-server-name'] = n.echQueryServerName;
+      }
       obj['ech-opts'] = echOpts;
     }
 
@@ -72,12 +71,13 @@ export async function toClashWithTemplate(
     const proxyPolicy = dnsObj['proxy-server-nameserver-policy'] as Record<string, string[]> | undefined;
 
     for (const n of nodesWithCustomDoh) {
-      const domain = n.echQueryServerName && !isIpAddress(n.echQueryServerName)
-        ? n.echQueryServerName
-        : 'cloudflare-ech.com';
-      policy[domain] = [n.echDoh!];
-      if (proxyPolicy) {
-        proxyPolicy[domain] = [n.echDoh!];
+      // 退回原生邏輯：使用偽裝域名 (SNI / servername)
+      const domain = n.echQueryServerName || n.sni || n.server;
+      if (domain && !isIpAddress(domain)) {
+        policy[domain] = [n.echDoh!];
+        if (proxyPolicy) {
+          proxyPolicy[domain] = [n.echDoh!];
+        }
       }
     }
   }

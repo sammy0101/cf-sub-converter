@@ -1,5 +1,5 @@
 # Complete Project Codebase
-Generated on: Tue Dec  8 17:00:14 UTC 2026
+Generated on: Tue Dec  8 17:00:38 UTC 2026
 
 ## File: Honk_Rules.DAE
 ````DAE
@@ -489,7 +489,7 @@ fi
 ````json
 {
   "name": "cf-sub-converter",
-  "version": "4.1.2",
+  "version": "4.1.3",
   "private": true,
   "scripts": {
     "deploy": "wrangler deploy",
